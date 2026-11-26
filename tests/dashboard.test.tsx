@@ -51,4 +51,11 @@ describe('Dashboard', () => {
     expect(screen.getByRole('region', { name: /deficit status/i })).toHaveTextContent(/over/i);
     expect(screen.getByText(/over the deficit budget, not a failure/i)).toBeInTheDocument();
   });
+
+  it('renders a legacy plan without a warnings array', () => {
+    const legacy = { ...plan, warnings: undefined } as unknown as WeekPlan;
+    expect(() => render(<Dashboard budget={budget} plan={legacy} />)).not.toThrow();
+    expect(screen.getByRole('region', { name: /^BMI$/ })).toHaveTextContent('26.1');
+    expect(screen.queryByText(/things to know/i)).not.toBeInTheDocument();
+  });
 });

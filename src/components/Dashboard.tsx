@@ -25,7 +25,7 @@ export interface DashboardProps {
 
 /** Headline numbers, the deficit ring, and every safety/planning caveat. */
 export function Dashboard({ budget, plan }: DashboardProps) {
-  const warnings = [budget.warning, plan.targetMiss, ...plan.warnings]
+  const warnings = [budget.warning, plan.targetMiss, ...(plan.warnings ?? [])]
     .filter((message): message is string => typeof message === 'string' && message.length > 0);
 
   return (

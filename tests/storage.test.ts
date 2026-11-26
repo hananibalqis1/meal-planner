@@ -79,4 +79,26 @@ describe('versioned localStorage state', () => {
     localStorage.setItem('meal-planner', JSON.stringify({ version: 1, profile }));
     expect(loadState()).toBeNull();
   });
+
+  it('returns null for a structurally corrupt version-1 payload', () => {
+    localStorage.setItem('meal-planner', JSON.stringify({
+      version: 1, profile: {}, budget: {}, plan: {}, basket: {}, cheatLog: {},
+    }));
+    expect(loadState()).toBeNull();
+  });
+
+  it.each<[string, unknown]>([
+    ['profile.age', { version: 1, profile: { ...profile, age: '30' }, budget, plan, basket, cheatLog: {} }],
+    ['budget.bmi', { version: 1, profile, budget: { ...budget, bmi: '26.1' }, plan, basket, cheatLog: {} }],
+    ['plan.warnings', { version: 1, profile, budget, plan: { ...plan, warnings: null }, basket, cheatLog: {} }],
+    ['plan.days', { version: 1, profile, budget, plan: { ...plan, days: {} }, basket, cheatLog: {} }],
+    ['plan.budget', { version: 1, profile, budget, plan: { ...plan, budget: {} }, basket, cheatLog: {} }],
+    ['basket.stores', { version: 1, profile, budget, plan, basket: { ...basket, stores: {} }, cheatLog: {} }],
+    ['basket.grandTotal', { version: 1, profile, budget, plan, basket: { ...basket, grandTotal: '10' }, cheatLog: {} }],
+    ['basket.unpriced', { version: 1, profile, budget, plan, basket: { ...basket, unpriced: {} }, cheatLog: {} }],
+    ['cheatLog', { version: 1, profile, budget, plan, basket, cheatLog: [] }],
+  ])('returns null when %s has the wrong type', (_field, payload) => {
+    localStorage.setItem('meal-planner', JSON.stringify(payload));
+    expect(loadState()).toBeNull();
+  });
 });
