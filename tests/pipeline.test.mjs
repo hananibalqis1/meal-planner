@@ -4,9 +4,9 @@ import { readFileSync } from 'node:fs';
 import { test as nodeTest } from 'node:test';
 import { it as vitestIt } from 'vitest';
 import assert from 'node:assert/strict';
+import { parseCsv } from '../scripts/csv.mjs';
 
-// The brief runs this file with `node --test`; `npm test` (vitest run) also
-// picks it up, so use Vitest's runner there while keeping the same assertions.
+// Harness alias: `node --test` uses node:test, while `npm test` (vitest run) also loads this file, so use Vitest's `it` there.
 const test = process.env.VITEST ? vitestIt : nodeTest;
 
 const output = '/tmp/opencode/meal-planner-prices-test.json';
@@ -30,4 +30,13 @@ test('uses median of recent window and records asOf', () => {
 test('emits meta with source URLs and CC BY 4.0', () => {
   assert.match(data.meta.license, /CC BY 4.0/i);
   assert.ok(data.meta.sourceUrls.length === 3);
+});
+test('selects the expected test function for the active harness', () => {
+  assert.equal(test, process.env.VITEST ? vitestIt : nodeTest);
+});
+test('parseCsv handles quoted commas, doubled quotes, CRLF and a UTF-8 BOM', () => {
+  assert.deepEqual(
+    parseCsv('\uFEFFa,b\r\n"x,y","he said ""hi"""\r\n1,2\r\n'),
+    [{ a: 'x,y', b: 'he said "hi"' }, { a: '1', b: '2' }],
+  );
 });

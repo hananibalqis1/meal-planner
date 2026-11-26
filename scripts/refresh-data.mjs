@@ -87,6 +87,12 @@ function round2(value) {
   return Math.round((value + Number.EPSILON) * 100) / 100;
 }
 
+function isValidDate(value) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const parsed = new Date(`${value}T00:00:00Z`);
+  return Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
+}
+
 function median(values) {
   const sorted = [...values].sort((a, b) => a - b);
   const middle = Math.floor(sorted.length / 2);
@@ -161,7 +167,7 @@ function buildSnapshot({ inputDir, windowDays }) {
     for (const row of readCsv(join(inputDir, file))) {
       stats.priceRows += 1;
       const date = (row.date ?? '').trim();
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) { stats.invalidDateRows += 1; continue; }
+      if (!isValidDate(date)) { stats.invalidDateRows += 1; continue; }
       dates.add(date);
       if (date > newestDate) newestDate = date;
 
