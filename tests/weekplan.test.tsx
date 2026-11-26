@@ -1,0 +1,125 @@
+// tests/weekplan.test.tsx
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { WeekPlanView } from '../src/components/WeekPlan';
+import { RECIPES } from '../src/data/recipes';
+import prices from '../src/data/generated/prices.json';
+import { districtCatalog } from '../src/lib/catalog';
+import { generateWeekPlan } from '../src/lib/plan';
+import { calculateBudget } from '../src/lib/profile';
+import type {
+  Budget, DistrictCatalog, PriceData, Profile, WeekPlan, Weekday,
+} from '../src/lib/types';
+
+afterEach(cleanup);
+
+const profile: Profile = {
+  sex: 'male', age: 30, weightKg: 80, heightCm: 175,
+  activity: 'moderate', cheatDay: 'sunday', state: 'Selangor', district: 'Petaling',
+};
+const budget: Budget = calculateBudget(profile);
+const catalog: DistrictCatalog = districtCatalog(
+  prices as PriceData, profile.state, profile.district,
+);
+const plan: WeekPlan = generateWeekPlan(profile, budget, catalog, RECIPES);
+const WEEKDAYS: Weekday[] = [
+  'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday',
+];
+const title = (day: string): string => day.charAt(0).toUpperCase() + day.slice(1);
+
+describe('WeekPlanView', () => {
+  it('renders seven Monday-to-Sunday cards with a distinct cheat card', () => {
+    render(<WeekPlanView plan={plan} profile={profile} budget={budget} catalog={catalog} onChange={vi.fn()} />);
+    const cards = screen.getAllByRole('article');
+    expect(cards).toHaveLength(7);
+    expect(cards.map(card => within(card).getByRole('heading', { level: 3 }).textContent))
+      .toEqual(WEEKDAYS.map(title));
+    const cheat = screen.getByRole('article', { name: /cheat card/i });
+    expect(cheat).toHaveClass('cheat-card');
+    expect(within(cheat).getByLabelText(/cheat kcal/i)).toBeInTheDocument();
+  });
+
+  it('moves the cheat day after confirmation and resets the log', async () => {
+    const user = userEvent.setup();
+    const fn = vi.fn();
+    render(<WeekPlanView plan={plan} profile={profile} budget={budget} catalog={catalog} onChange={fn} />);
+    await user.click(screen.getByLabelText(/cheat day/i));
+    await user.selectOptions(screen.getByLabelText(/cheat day/i), 'wednesday');
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /move and reset log/i }));
+    expect(fn).toHaveBeenCalled();
+    expect(screen.getByText(/Wednesday/i)).toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.getByLabelText(/cheat day/i)).toHaveValue('wednesday');
+    const [movedPlan, movedLog] = fn.mock.calls[0] as [WeekPlan, Record<Weekday, number>];
+    expect(movedPlan.days.find(day => day.isCheat)?.day).toBe('wednesday');
+    expect(movedPlan.cheatLogKcal).toBe(0);
+    expect(movedLog.wednesday).toBe(0);
+  });
+
+  it('keeps the current cheat day when the move is cancelled', async () => {
+    const user = userEvent.setup();
+    const fn = vi.fn();
+    render(<WeekPlanView plan={plan} profile={profile} budget={budget} catalog={catalog} onChange={fn} />);
+    await user.selectOptions(screen.getByLabelText(/cheat day/i), 'wednesday');
+    await user.click(screen.getByRole('button', { name: /cancel/i }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.getByLabelText(/cheat day/i)).toHaveValue('sunday');
+    expect(fn).not.toHaveBeenCalled();
+  });
+
+  it('logs cheat kcal loosely and flags an overage without blocking', async () => {
+    const user = userEvent.setup();
+    const fn = vi.fn();
+    render(<WeekPlanView plan={plan} profile={profile} budget={budget} catalog={catalog} onChange={fn} />);
+    await user.type(screen.getByLabelText(/cheat kcal/i), '3200');
+    expect(screen.getByText(/over by/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/cheat kcal/i)).toHaveValue(3200);
+    expect(screen.getByText(/logged without blocking/i)).toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    const [loggedPlan, loggedLog] = fn.mock.calls.at(-1) as [WeekPlan, Record<Weekday, number>];
+    expect(loggedPlan.cheatLogKcal).toBe(3200);
+    expect(loggedLog.sunday).toBe(3200);
+  });
+
+  it('rolls planned days plus logged cheat kcal into the weekly status', async () => {
+    const user = userEvent.setup();
+    render(<WeekPlanView plan={plan} profile={profile} budget={budget} catalog={catalog} onChange={vi.fn()} />);
+    const planned = plan.days.filter(day => !day.isCheat)
+      .reduce((sum, day) => sum + day.totalKcal, 0);
+    const rollup = screen.getByRole('region', { name: /weekly roll-up/i });
+    expect(rollup).toHaveTextContent(String(Math.round(planned)));
+    expect(rollup).toHaveTextContent(String(budget.weeklyBudget));
+    expect(rollup).toHaveTextContent(/under/i);
+    await user.type(screen.getByLabelText(/cheat kcal/i), '3200');
+    expect(rollup).toHaveTextContent(String(Math.round(planned) + 3200));
+    expect(rollup).toHaveTextContent(/over/i);
+  });
+
+  it('clears a logged cheat kcal when the cheat day moves', async () => {
+    const user = userEvent.setup();
+    const fn = vi.fn();
+    render(<WeekPlanView plan={plan} profile={profile} budget={budget} catalog={catalog} onChange={fn} />);
+    await user.type(screen.getByLabelText(/cheat kcal/i), '3200');
+    await user.selectOptions(screen.getByLabelText(/cheat day/i), 'wednesday');
+    await user.click(screen.getByRole('button', { name: /move and reset log/i }));
+    const [, log] = fn.mock.calls.at(-1) as [WeekPlan, Record<Weekday, number>];
+    expect(log.sunday).toBe(0);
+    expect(log.wednesday).toBe(0);
+    expect((screen.getByLabelText(/cheat kcal/i) as HTMLInputElement).value).toBe('');
+  });
+
+  it('shows plan warnings and explains a maintenance overage', () => {
+    const maintenance: Budget = { ...budget, maintenance: true, weeklyBudget: 10000 };
+    const warned: WeekPlan = {
+      ...plan,
+      status: 'over',
+      warnings: ['Protein rotation relaxed', 'Supper cap relaxed'],
+    };
+    render(<WeekPlanView plan={warned} profile={profile} budget={maintenance} catalog={catalog} onChange={vi.fn()} />);
+    expect(screen.getByText('Protein rotation relaxed')).toBeInTheDocument();
+    expect(screen.getByText('Supper cap relaxed')).toBeInTheDocument();
+    expect(screen.getByText(/over the deficit budget, not a failure/i)).toBeInTheDocument();
+  });
+});

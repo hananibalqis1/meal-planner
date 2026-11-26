@@ -1,3 +1,59 @@
+import { useState } from 'react';
+import Dashboard from './components/Dashboard';
+import Onboarding from './components/Onboarding';
+import WeekPlanView from './components/WeekPlan';
+import { RECIPES } from './data/recipes';
+import prices from './data/generated/prices.json';
+import { buildBasket } from './lib/basket';
+import { districtCatalog } from './lib/catalog';
+import { generateWeekPlan } from './lib/plan';
+import { calculateBudget } from './lib/profile';
+import { loadState, saveState } from './lib/storage';
+import type { AppState } from './lib/storage';
+import type { PriceData, Profile, WeekPlan, Weekday } from './lib/types';
+
+const data = prices as PriceData;
+const EMPTY_CHEAT_LOG: Record<Weekday, number> = {
+  monday: 0, tuesday: 0, wednesday: 0, thursday: 0,
+  friday: 0, saturday: 0, sunday: 0,
+};
+
 export default function App() {
-  return <h1>Halal Meal Planner</h1>;
+  const [state, setState] = useState<AppState | null>(() => loadState());
+
+  const persist = (next: AppState): void => {
+    saveState(next);
+    setState(next);
+  };
+
+  const start = (profile: Profile): void => {
+    const budget = calculateBudget(profile);
+    const catalog = districtCatalog(data, profile.state, profile.district);
+    const plan = generateWeekPlan(profile, budget, catalog, RECIPES);
+    const basket = buildBasket(plan, catalog);
+    persist({ version: 1, profile, budget, plan, basket, cheatLog: EMPTY_CHEAT_LOG });
+  };
+
+  const handlePlanChange = (plan: WeekPlan, cheatLog: Record<Weekday, number>): void => {
+    if (!state) return;
+    const catalog = districtCatalog(data, state.profile.state, state.profile.district);
+    const basket = buildBasket(plan, catalog);
+    persist({ ...state, plan, basket, cheatLog });
+  };
+
+  if (!state) return <Onboarding onComplete={start} />;
+
+  const catalog = districtCatalog(data, state.profile.state, state.profile.district);
+  return (
+    <>
+      <Dashboard budget={state.budget} plan={state.plan} />
+      <WeekPlanView
+        plan={state.plan}
+        profile={state.profile}
+        budget={state.budget}
+        catalog={catalog}
+        onChange={handlePlanChange}
+      />
+    </>
+  );
 }
