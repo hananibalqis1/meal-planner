@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import Dashboard from './components/Dashboard';
 import Onboarding from './components/Onboarding';
+import Settings from './components/Settings';
+import ShoppingList from './components/ShoppingList';
 import WeekPlanView from './components/WeekPlan';
 import { RECIPES } from './data/recipes';
 import prices from './data/generated/prices.json';
@@ -20,6 +22,9 @@ const EMPTY_CHEAT_LOG: Record<Weekday, number> = {
 
 export default function App() {
   const [state, setState] = useState<AppState | null>(() => loadState());
+  // Settings regenerates the whole week; bumping this (with the cheat day in
+  // the key) remounts WeekPlanView so its locally seeded log cannot go stale.
+  const [planVersion, setPlanVersion] = useState(0);
 
   const persist = (next: AppState): void => {
     saveState(next);
@@ -31,7 +36,10 @@ export default function App() {
     const catalog = districtCatalog(data, profile.state, profile.district);
     const plan = generateWeekPlan(profile, budget, catalog, RECIPES);
     const basket = buildBasket(plan, catalog);
-    persist({ version: 1, profile, budget, plan, basket, cheatLog: EMPTY_CHEAT_LOG });
+    persist({
+      version: 1, profile, budget, plan, basket,
+      cheatLog: { ...EMPTY_CHEAT_LOG },
+    });
   };
 
   const handlePlanChange = (plan: WeekPlan, cheatLog: Record<Weekday, number>): void => {
@@ -41,6 +49,18 @@ export default function App() {
     persist({ ...state, plan, basket, cheatLog });
   };
 
+  const handleSettingsChange = (profile: Profile): void => {
+    const budget = calculateBudget(profile);
+    const catalog = districtCatalog(data, profile.state, profile.district);
+    const plan = generateWeekPlan(profile, budget, catalog, RECIPES);
+    const basket = buildBasket(plan, catalog);
+    setPlanVersion(version => version + 1);
+    persist({
+      version: 1, profile, budget, plan, basket,
+      cheatLog: { ...EMPTY_CHEAT_LOG },
+    });
+  };
+
   if (!state) return <Onboarding onComplete={start} />;
 
   const catalog = districtCatalog(data, state.profile.state, state.profile.district);
@@ -48,11 +68,18 @@ export default function App() {
     <>
       <Dashboard budget={state.budget} plan={state.plan} />
       <WeekPlanView
+        key={`${state.profile.cheatDay}-${planVersion}`}
         plan={state.plan}
         profile={state.profile}
         budget={state.budget}
         catalog={catalog}
         onChange={handlePlanChange}
+      />
+      <ShoppingList basket={state.basket} />
+      <Settings
+        profile={state.profile}
+        catalog={catalog}
+        onChange={handleSettingsChange}
       />
     </>
   );

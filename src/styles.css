@@ -2,6 +2,11 @@
   font-family: system-ui, sans-serif;
   color: #1b5e20;
   background: #e8f5e9;
+  line-height: 1.5;
+}
+
+* {
+  box-sizing: border-box;
 }
 
 body {
@@ -9,4 +14,344 @@ body {
   min-height: 100vh;
   color: #1b5e20;
   background: #e8f5e9;
+}
+
+main,
+.onboarding,
+.dashboard,
+.week-plan,
+.shopping-list,
+.settings {
+  max-width: 64rem;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+h1 {
+  font-size: 1.6rem;
+}
+
+h2 {
+  font-size: 1.2rem;
+}
+
+.card {
+  background: #ffffff;
+  border: 1px solid #c8e6c9;
+  border-radius: 10px;
+  padding: 1rem;
+  margin: 1rem 0;
+  box-shadow: 0 1px 3px rgb(27 94 32 / 10%);
+}
+
+.cards,
+.day-cards,
+.store-list {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.75rem;
+  margin: 1rem 0;
+}
+
+.cards .card,
+.day-cards .day-card,
+.store-list .store-card {
+  margin: 0;
+}
+
+.metric-value {
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin: 0.25rem 0;
+}
+
+.intro,
+.source-note,
+.store-meta,
+.store-address,
+.price-date {
+  margin: 0.25rem 0;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin: 0.75rem 0;
+}
+
+.field label {
+  font-weight: 600;
+}
+
+.field input,
+.field select {
+  width: 100%;
+  padding: 0.6rem;
+  border: 1px solid #81c784;
+  border-radius: 6px;
+  background: #ffffff;
+  color: inherit;
+  font: inherit;
+}
+
+button {
+  padding: 0.6rem 1rem;
+  border: 1px solid #1b5e20;
+  border-radius: 6px;
+  background: #1b5e20;
+  color: #ffffff;
+  font: inherit;
+  cursor: pointer;
+  margin: 0.25rem 0.25rem 0.25rem 0;
+}
+
+button:hover {
+  background: #2e7d32;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 3px solid #ff8f00;
+  outline-offset: 2px;
+}
+
+a {
+  color: #1b5e20;
+}
+
+.status-ring {
+  display: inline-block;
+  margin: 0.25rem 0;
+  padding: 0.3rem 0.8rem;
+  border-radius: 999px;
+  font-weight: 700;
+  background: #e8f5e9;
+  border: 2px solid currentColor;
+}
+
+.status-met {
+  color: #1b5e20;
+}
+
+.status-over {
+  color: #b71c1c;
+  background: #ffebee;
+}
+
+.status-under {
+  color: #ef6c00;
+  background: #fff3e0;
+}
+
+.warnings,
+.maintenance-note,
+.unpriced,
+.cheat-over {
+  border-left: 4px solid #ef6c00;
+  background: #fff8e1;
+  padding: 0.75rem 1rem;
+  border-radius: 6px;
+}
+
+.day-card {
+  background: #ffffff;
+  border: 1px solid #c8e6c9;
+  border-radius: 10px;
+  padding: 0.75rem;
+}
+
+.day-card h3 {
+  margin: 0 0 0.5rem;
+}
+
+.cheat-card {
+  background-color: #fff8e1;
+  border: 2px solid #1b5e20;
+}
+
+.cheat-badge,
+.day-kcal {
+  font-weight: 600;
+  margin: 0.25rem 0;
+}
+
+.cheat-log,
+.cheat-buckets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.cheat-buckets button {
+  font-size: 0.9rem;
+  padding: 0.4rem 0.6rem;
+}
+
+.meals,
+.unpriced ul,
+.source-urls {
+  padding-left: 1.2rem;
+  margin: 0.5rem 0;
+}
+
+.meals li,
+.unpriced li,
+.source-urls li {
+  margin: 0.25rem 0;
+}
+
+.confirm-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgb(0 0 0 / 45%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  z-index: 10;
+}
+
+.confirm-backdrop [role='dialog'] {
+  background: #ffffff;
+  border-radius: 10px;
+  padding: 1.25rem;
+  max-width: 30rem;
+  width: 100%;
+}
+
+.list-summary {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  align-items: baseline;
+}
+
+.grand-total {
+  font-size: 1.3rem;
+  font-weight: 700;
+  margin: 0.5rem 0;
+}
+
+.as-of,
+.copy-status,
+.attribution {
+  font-size: 0.9rem;
+  margin: 0.5rem 0;
+}
+
+.store-card h2 {
+  margin-top: 0;
+}
+
+.table-scroll {
+  overflow-x: auto;
+  margin: 0.75rem 0;
+}
+
+.basket-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+
+.basket-table th,
+.basket-table td {
+  border-bottom: 1px solid #c8e6c9;
+  padding: 0.5rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+.basket-table th {
+  background: #f1f8e9;
+  white-space: nowrap;
+}
+
+.basket-table td:nth-child(n + 3) {
+  white-space: nowrap;
+}
+
+.ingredient {
+  display: block;
+  font-size: 0.8rem;
+  color: #436b47;
+}
+
+.subtotal {
+  font-weight: 700;
+  text-align: right;
+  margin: 0.5rem 0 0;
+}
+
+.list-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1rem 0;
+}
+
+.settings-form {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0 1rem;
+}
+
+.settings-form .bmi-preview {
+  grid-column: 1 / -1;
+}
+
+.settings-form button[type='submit'] {
+  grid-column: 1 / -1;
+  justify-self: start;
+}
+
+.source-urls {
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 40rem) {
+  .cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .day-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .store-list {
+    grid-template-columns: repeat(auto-fit, minmax(22rem, 1fr));
+  }
+
+  .settings-form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 64rem) {
+  .day-cards {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media print {
+  body {
+    background: #ffffff;
+  }
+
+  .list-actions,
+  .copy-status,
+  .confirm-backdrop {
+    display: none;
+  }
+
+  .store-card,
+  .card {
+    box-shadow: none;
+    break-inside: avoid;
+  }
 }
