@@ -11,6 +11,18 @@ export function ingredientKcal(name: string, grams: number): number {
   return Math.round(grams * entry.kcalPer100g / 100);
 }
 
+/**
+ * Grams to buy for `grams` of prepared ingredient. Defaults to 1:1, except
+ * where a yield conversion is recorded (rice: 200 g cooked needs 80 g raw).
+ */
+export function purchaseGrams(name: string, grams: number): number {
+  const entry = nutrition[name];
+  if (!entry) {
+    throw new Error(`No nutrition entry for ingredient: ${name}`);
+  }
+  return Math.round(grams * (entry.purchaseGramsPerGram ?? 1));
+}
+
 /** Sum of the kcal of every ingredient in a recipe serving. */
 export function recipeKcal(recipe: Pick<Recipe, 'ingredients'>): number {
   return recipe.ingredients.reduce(

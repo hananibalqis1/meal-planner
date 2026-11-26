@@ -6,6 +6,8 @@
 export interface NutritionEntry {
   kcalPer100g: number;
   gramsPerUnit?: Record<string, number>;
+  /** Raw/purchased grams needed per gram of edible prepared food (default 1). */
+  purchaseGramsPerGram?: number;
   source: string;
 }
 
@@ -47,7 +49,11 @@ export const nutrition: Record<string, NutritionEntry> = {
   'tempeh': { kcalPer100g: 193, source: `${STANDARD}; tempeh (no priced item code in snapshot)` },
 
   // Carbohydrates and fats
-  'rice': { kcalPer100g: 130, source: `${MALAYSIAN}; white rice, cooked (grams are cooked weight)` },
+  'rice': {
+    kcalPer100g: 130,
+    purchaseGramsPerGram: 0.4,
+    source: `${MALAYSIAN}; white rice, cooked (grams are cooked weight); ~2.5x yield from raw grain`,
+  },
   'rice vermicelli': { kcalPer100g: 360, source: `${MALAYSIAN}; bihun, dry weight` },
   'egg noodles': { kcalPer100g: 350, source: `${MALAYSIAN}; mee kuning, dry weight` },
   'potato': { kcalPer100g: 77, source: `${STANDARD}; potato, raw` },

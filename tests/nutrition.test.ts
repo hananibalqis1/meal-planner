@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { gramsForUnit, ingredientKcal, recipeKcal } from '../src/lib/nutrition';
+import { gramsForUnit, ingredientKcal, purchaseGrams, recipeKcal } from '../src/lib/nutrition';
 import { ALIAS_GRAMS_PER_UNIT, ITEM_ALIASES } from '../src/data/item-aliases';
 import { nutrition } from '../src/data/nutrition';
 import { RECIPES } from '../src/data/recipes';
@@ -31,6 +31,10 @@ describe('nutrition data', () => {
   });
   it('maps a canonical ingredient to several item codes for pack sizes', () => {
     expect(ITEM_ALIASES['rice'].length).toBeGreaterThan(1);
+  });
+  it('converts cooked rice grams to raw purchase grams and leaves other ingredients unchanged', () => {
+    expect(purchaseGrams('rice', 200)).toBe(80);
+    expect(purchaseGrams('chicken breast', 200)).toBe(200);
   });
   it('uses only catalogue-available ingredients', () => {
     const names = RECIPES.flatMap(r => r.ingredients.map(i => i.name));
