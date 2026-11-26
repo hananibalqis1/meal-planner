@@ -57,7 +57,11 @@ export function Onboarding({ onComplete }: OnboardingProps) {
     // Incomplete or implausible input: the preview stays blank until corrected.
   }
 
+  /** Any field edit makes a previously shown validation message stale. */
+  const edited = (): void => setError(null);
+
   const changeState = (next: string): void => {
+    edited();
     setState(next);
     setDistrict(districtsFor(next)[0] ?? '');
   };
@@ -81,7 +85,7 @@ export function Onboarding({ onComplete }: OnboardingProps) {
 
       <div className="field">
         <label htmlFor="sex">Sex</label>
-        <select id="sex" value={sex} onChange={event => setSex(event.target.value as Sex)}>
+        <select id="sex" value={sex} onChange={event => { edited(); setSex(event.target.value as Sex); }}>
           <option value="male">Male</option>
           <option value="female">Female</option>
         </select>
@@ -89,22 +93,22 @@ export function Onboarding({ onComplete }: OnboardingProps) {
       <div className="field">
         <label htmlFor="age">Age</label>
         <input id="age" type="number" value={age}
-          onChange={event => setAge(event.target.value)} />
+          onChange={event => { edited(); setAge(event.target.value); }} />
       </div>
       <div className="field">
         <label htmlFor="weight">Weight (kg)</label>
         <input id="weight" type="number" value={weightKg}
-          onChange={event => setWeight(event.target.value)} />
+          onChange={event => { edited(); setWeight(event.target.value); }} />
       </div>
       <div className="field">
         <label htmlFor="height">Height (cm)</label>
         <input id="height" type="number" value={heightCm}
-          onChange={event => setHeight(event.target.value)} />
+          onChange={event => { edited(); setHeight(event.target.value); }} />
       </div>
       <div className="field">
         <label htmlFor="activity">Activity</label>
         <select id="activity" value={activity}
-          onChange={event => setActivity(event.target.value as ActivityLevel)}>
+          onChange={event => { edited(); setActivity(event.target.value as ActivityLevel); }}>
           {ACTIVITIES.map(option =>
             <option key={option.value} value={option.value}>{option.label}</option>,
           )}
@@ -119,14 +123,14 @@ export function Onboarding({ onComplete }: OnboardingProps) {
       <div className="field">
         <label htmlFor="district">District</label>
         <select id="district" value={district}
-          onChange={event => setDistrict(event.target.value)}>
+          onChange={event => { edited(); setDistrict(event.target.value); }}>
           {districtsFor(state).map(name => <option key={name} value={name}>{name}</option>)}
         </select>
       </div>
       <div className="field">
         <label htmlFor="cheat-day">Cheat day</label>
         <select id="cheat-day" value={cheatDay}
-          onChange={event => setCheatDay(event.target.value as Weekday)}>
+          onChange={event => { edited(); setCheatDay(event.target.value as Weekday); }}>
           {WEEKDAYS.map(day =>
             <option key={day} value={day}>
               {day.charAt(0).toUpperCase() + day.slice(1)}

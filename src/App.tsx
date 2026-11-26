@@ -46,18 +46,32 @@ export default function App() {
     if (!state) return;
     const catalog = districtCatalog(data, state.profile.state, state.profile.district);
     const basket = buildBasket(plan, catalog);
-    persist({ ...state, plan, basket, cheatLog });
+    const movedDay = plan.days.find(day => day.isCheat)?.day;
+    const cheatDayChanged = movedDay !== undefined && movedDay !== state.profile.cheatDay;
+    const profile = cheatDayChanged
+      ? { ...state.profile, cheatDay: movedDay as Weekday }
+      : state.profile;
+    // Only a real cheat-day move remounts WeekPlanView; logging must not reset
+    // its locally held kcal input on every keystroke.
+    if (cheatDayChanged) setPlanVersion(version => version + 1);
+    persist({ ...state, profile, plan, basket, cheatLog });
   };
 
   const handleSettingsChange = (profile: Profile): void => {
+    if (!state) return;
     const budget = calculateBudget(profile);
     const catalog = districtCatalog(data, profile.state, profile.district);
     const plan = generateWeekPlan(profile, budget, catalog, RECIPES);
     const basket = buildBasket(plan, catalog);
-    setPlanVersion(version => version + 1);
+    // The dialog promises a log reset only for cheat-day/location changes.
+    const regenerates =
+      profile.cheatDay !== state.profile.cheatDay ||
+      profile.state !== state.profile.state ||
+      profile.district !== state.profile.district;
+    if (regenerates) setPlanVersion(version => version + 1);
     persist({
       version: 1, profile, budget, plan, basket,
-      cheatLog: { ...EMPTY_CHEAT_LOG },
+      cheatLog: regenerates ? { ...EMPTY_CHEAT_LOG } : state.cheatLog,
     });
   };
 

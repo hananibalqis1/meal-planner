@@ -1,0 +1,65 @@
+// End-to-end persistence flow: onboarding -> move cheat day -> reload -> body-stat save.
+import { afterEach, describe, expect, it } from 'vitest';
+import { cleanup, render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import App from '../src/App';
+import { STORAGE_KEY } from '../src/lib/storage';
+import type { AppState } from '../src/lib/storage';
+import type { Weekday } from '../src/lib/types';
+
+afterEach(() => {
+  cleanup();
+  localStorage.clear();
+});
+
+function savedState(): AppState {
+  const raw = localStorage.getItem(STORAGE_KEY);
+  expect(raw).not.toBeNull();
+  return JSON.parse(raw as string) as AppState;
+}
+
+function weekRegion() {
+  return within(screen.getByRole('region', { name: 'Week plan' }));
+}
+
+describe('App state persistence', () => {
+  it('keeps a moved cheat day and its log through reload and a later body-stat save', async () => {
+    const user = userEvent.setup();
+    const { unmount } = render(<App />);
+    await user.click(screen.getByRole('button', { name: /start my plan/i }));
+
+    let week = weekRegion();
+    await user.selectOptions(week.getByLabelText(/cheat day/i), 'wednesday');
+    await user.click(week.getByRole('button', { name: /move and reset log/i }));
+    week = weekRegion(); // the cheat-day change intentionally remounts the view
+    expect(week.getByRole('article', { name: /cheat card/i })).toHaveTextContent('Wednesday');
+
+    await user.type(week.getByLabelText(/cheat kcal/i), '2500');
+    expect(savedState().profile.cheatDay).toBe('wednesday');
+    expect(savedState().cheatLog.wednesday).toBe(2500);
+
+    // Simulate a browser reload: the persisted state is the only source of truth.
+    unmount();
+    render(<App />);
+    week = weekRegion();
+    expect(week.getByLabelText(/cheat day/i)).toHaveValue('wednesday');
+    expect(week.getByRole('article', { name: /cheat card/i })).toHaveTextContent('Wednesday');
+    expect(week.getByLabelText(/cheat kcal/i)).toHaveValue(2500);
+
+    // A body-stat-only edit must not move the cheat day back or wipe the log.
+    const settings = within(screen.getByRole('region', { name: 'Settings' }));
+    await user.clear(settings.getByLabelText(/weight/i));
+    await user.type(settings.getByLabelText(/weight/i), '79');
+    await user.click(settings.getByRole('button', { name: /save settings/i }));
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    const state = savedState();
+    expect(state.profile.cheatDay).toBe('wednesday');
+    expect(state.profile.weightKg).toBe(79);
+    expect(state.cheatLog.wednesday).toBe(2500);
+    expect(state.plan.days.find(day => day.isCheat)?.day).toBe('wednesday' as Weekday);
+    week = weekRegion();
+    expect(week.getByRole('article', { name: /cheat card/i })).toHaveTextContent('Wednesday');
+    expect(week.getByLabelText(/cheat kcal/i)).toHaveValue(2500);
+  });
+});

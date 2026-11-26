@@ -59,8 +59,13 @@ export function Settings({ profile, catalog, onChange }: SettingsProps) {
     draft.state !== profile.state ||
     draft.district !== profile.district;
 
+  const update = (patch: Partial<Profile>): void => {
+    setDraft(current => ({ ...current, ...patch }));
+    setError(null);
+  };
+
   const changeState = (next: string): void => {
-    setDraft(current => ({ ...current, state: next, district: districtsFor(next)[0] ?? '' }));
+    update({ state: next, district: districtsFor(next)[0] ?? '' });
   };
 
   const submit = (event: FormEvent<HTMLFormElement>): void => {
@@ -91,7 +96,7 @@ export function Settings({ profile, catalog, onChange }: SettingsProps) {
         <div className="field">
           <label htmlFor="settings-sex">Sex</label>
           <select id="settings-sex" value={draft.sex}
-            onChange={event => setDraft({ ...draft, sex: event.target.value as Sex })}>
+            onChange={event => update({ sex: event.target.value as Sex })}>
             <option value="male">Male</option>
             <option value="female">Female</option>
           </select>
@@ -99,23 +104,23 @@ export function Settings({ profile, catalog, onChange }: SettingsProps) {
         <div className="field">
           <label htmlFor="settings-age">Age</label>
           <input id="settings-age" type="number" value={draft.age}
-            onChange={event => setDraft({ ...draft, age: Number(event.target.value) })} />
+            onChange={event => update({ age: Number(event.target.value) })} />
         </div>
         <div className="field">
           <label htmlFor="settings-weight">Weight (kg)</label>
           <input id="settings-weight" type="number" value={draft.weightKg}
-            onChange={event => setDraft({ ...draft, weightKg: Number(event.target.value) })} />
+            onChange={event => update({ weightKg: Number(event.target.value) })} />
         </div>
         <div className="field">
           <label htmlFor="settings-height">Height (cm)</label>
           <input id="settings-height" type="number" value={draft.heightCm}
-            onChange={event => setDraft({ ...draft, heightCm: Number(event.target.value) })} />
+            onChange={event => update({ heightCm: Number(event.target.value) })} />
         </div>
         <div className="field">
           <label htmlFor="settings-activity">Activity</label>
           <select id="settings-activity" value={draft.activity}
             onChange={event =>
-              setDraft({ ...draft, activity: event.target.value as ActivityLevel })}>
+              update({ activity: event.target.value as ActivityLevel })}>
             {ACTIVITIES.map(option =>
               <option key={option.value} value={option.value}>{option.label}</option>,
             )}
@@ -131,7 +136,7 @@ export function Settings({ profile, catalog, onChange }: SettingsProps) {
         <div className="field">
           <label htmlFor="settings-district">District</label>
           <select id="settings-district" value={draft.district}
-            onChange={event => setDraft({ ...draft, district: event.target.value })}>
+            onChange={event => update({ district: event.target.value })}>
             {districtsFor(draft.state).map(name =>
               <option key={name} value={name}>{name}</option>,
             )}
@@ -140,7 +145,7 @@ export function Settings({ profile, catalog, onChange }: SettingsProps) {
         <div className="field">
           <label htmlFor="settings-cheat-day">Cheat day</label>
           <select id="settings-cheat-day" value={draft.cheatDay}
-            onChange={event => setDraft({ ...draft, cheatDay: event.target.value as Weekday })}>
+            onChange={event => update({ cheatDay: event.target.value as Weekday })}>
             {WEEKDAYS.map(day =>
               <option key={day} value={day}>{titleCase(day)}</option>,
             )}

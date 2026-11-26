@@ -59,4 +59,13 @@ describe('Onboarding', () => {
     expect(screen.getByRole('alert')).toHaveTextContent(/invalid age/i);
     expect(fn).not.toHaveBeenCalled();
   });
+
+  it('clears the validation error as soon as any field is edited', () => {
+    render(<Onboarding onComplete={vi.fn()} />);
+    fireEvent.change(screen.getByLabelText(/age/i), { target: { value: '12' } });
+    fireEvent.click(screen.getByRole('button', { name: /start my plan/i }));
+    expect(screen.getByRole('alert')).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText(/height/i), { target: { value: '180' } });
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
 });
