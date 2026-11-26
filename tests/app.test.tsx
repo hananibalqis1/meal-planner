@@ -1,5 +1,5 @@
 // End-to-end persistence flow: onboarding -> move cheat day -> reload -> body-stat save.
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import App from '../src/App';
@@ -61,5 +61,20 @@ describe('App state persistence', () => {
     week = weekRegion();
     expect(week.getByRole('article', { name: /cheat card/i })).toHaveTextContent('Wednesday');
     expect(week.getByLabelText(/cheat kcal/i)).toHaveValue(2500);
+  });
+
+  it('surfaces an actionable warning when the browser refuses to persist', async () => {
+    const user = userEvent.setup();
+    const spy = vi.spyOn(Storage.prototype, 'setItem')
+      .mockImplementationOnce(() => { throw new DOMException('full', 'QuotaExceededError'); });
+    try {
+      render(<App />);
+      await user.click(screen.getByRole('button', { name: /start my plan/i }));
+      expect(screen.getByRole('alert')).toHaveTextContent(/could not save/i);
+      expect(screen.getByRole('alert')).toHaveTextContent(/storage is full/i);
+      expect(screen.getByRole('region', { name: 'Week plan' })).toBeInTheDocument();
+    } finally {
+      spy.mockRestore();
+    }
   });
 });

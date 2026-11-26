@@ -343,9 +343,15 @@ a {
     background: #ffffff;
   }
 
+  /* Only the shopping list belongs on paper: hide dashboard, week plan and settings. */
+  #root > :not(.shopping-list) {
+    display: none !important;
+  }
+
   .list-actions,
   .copy-status,
-  .confirm-backdrop {
+  .confirm-backdrop,
+  .storage-error {
     display: none;
   }
 

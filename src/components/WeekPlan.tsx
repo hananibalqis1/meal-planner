@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import Dialog from './Dialog';
 import { RECIPES } from '../data/recipes';
 import { generateWeekPlan } from '../lib/plan';
 import type {
@@ -220,18 +221,18 @@ export function WeekPlanView({ plan, profile, budget, catalog, onChange }: WeekP
       )}
 
       {pendingDay !== null && (
-        <div className="confirm-backdrop">
-          <div role="dialog" aria-modal="true" aria-labelledby="move-cheat-title"
-            aria-describedby="move-cheat-desc">
-            <h2 id="move-cheat-title">Move cheat day?</h2>
-            <p id="move-cheat-desc">
-              Moving the cheat day to {titleCase(pendingDay)} regenerates the week and
-              resets the logged cheat kcal to zero.
-            </p>
-            <button type="button" onClick={() => setPendingDay(null)}>Cancel</button>
-            <button type="button" onClick={confirmMove}>Move and reset log</button>
-          </div>
-        </div>
+        <Dialog
+          titleId="move-cheat-title"
+          descriptionId="move-cheat-desc"
+          title="Move cheat day?"
+          description={
+            `Moving the cheat day to ${titleCase(pendingDay)} regenerates the week and ` +
+            'resets the logged cheat kcal to zero.'
+          }
+          confirmLabel="Move and reset log"
+          onCancel={() => setPendingDay(null)}
+          onConfirm={confirmMove}
+        />
       )}
     </section>
   );

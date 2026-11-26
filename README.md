@@ -96,9 +96,10 @@ Copy-to-clipboard and print buttons are provided.
 
 - `npm run build` emits `dist/` with `index.html`, `manifest.webmanifest`, icons
   (`favicon.svg`, `icon-192.png`, `icon-512.png`) and a generated service worker (`sw.js`).
-- The service worker uses `registerType: 'autoUpdate'`; a newly deployed build takes over
-  on reload. The manifest declares the app name, short name, `/` start URL, standalone
-  display and green theme colour.
+- The service worker uses `registerType: 'autoUpdate'` (`skipWaiting` + `clientsClaim`): a
+  newly deployed build takes over as soon as it activates, so an open tab can switch to the
+  new version without waiting for a manual reload. The manifest declares the app name, short
+  name, `/` start URL, standalone display and green theme colour.
 - The shell and bundled price snapshot are cached, so after the first install the app
   works with no network. Profile, budget, week plan, basket, cheat-day selection and
   cheat log are stored in `localStorage` under the versioned key `meal-planner` and are

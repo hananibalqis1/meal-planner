@@ -69,6 +69,24 @@ describe('WeekPlanView', () => {
     expect(fn).not.toHaveBeenCalled();
   });
 
+  it('cancels on Escape and keeps focus inside the confirmation dialog', async () => {
+    const user = userEvent.setup();
+    const fn = vi.fn();
+    render(<WeekPlanView plan={plan} profile={profile} budget={budget} catalog={catalog} onChange={fn} />);
+    const select = screen.getByLabelText(/cheat day/i);
+    await user.selectOptions(select, 'wednesday');
+    const dialog = screen.getByRole('dialog');
+    expect(dialog).toContainElement(document.activeElement as HTMLElement);
+    await user.tab();
+    expect(screen.getByRole('button', { name: /move and reset log/i })).toHaveFocus();
+    await user.tab(); // wraps back to the first control
+    expect(screen.getByRole('button', { name: /cancel/i })).toHaveFocus();
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(fn).not.toHaveBeenCalled();
+    expect(select).toHaveFocus();
+  });
+
   it('logs cheat kcal loosely and flags an overage without blocking', async () => {
     const user = userEvent.setup();
     const fn = vi.fn();

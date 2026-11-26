@@ -1,5 +1,5 @@
 // tests/storage.test.ts
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { loadState, saveState } from '../src/lib/storage';
 import type { AppState } from '../src/lib/storage';
 import type { Basket, Budget, Profile, WeekPlan, Weekday } from '../src/lib/types';
@@ -88,6 +88,11 @@ describe('versioned localStorage state', () => {
   });
 
   it.each<[string, unknown]>([
+    ['profile.sex', { version: 1, profile: { ...profile, sex: 'other' }, budget, plan, basket, cheatLog: {} }],
+    ['profile.activity', { version: 1, profile: { ...profile, activity: 'superhuman' }, budget, plan, basket, cheatLog: {} }],
+    ['profile.cheatDay', { version: 1, profile: { ...profile, cheatDay: 'funday' }, budget, plan, basket, cheatLog: {} }],
+    ['profile.state', { version: 1, profile: { ...profile, state: 42 }, budget, plan, basket, cheatLog: {} }],
+    ['profile.district', { version: 1, profile: { ...profile, district: '' }, budget, plan, basket, cheatLog: {} }],
     ['profile.age', { version: 1, profile: { ...profile, age: '30' }, budget, plan, basket, cheatLog: {} }],
     ['budget.bmi', { version: 1, profile, budget: { ...budget, bmi: '26.1' }, plan, basket, cheatLog: {} }],
     ['plan.warnings', { version: 1, profile, budget, plan: { ...plan, warnings: null }, basket, cheatLog: {} }],
@@ -100,5 +105,19 @@ describe('versioned localStorage state', () => {
   ])('returns null when %s has the wrong type', (_field, payload) => {
     localStorage.setItem('meal-planner', JSON.stringify(payload));
     expect(loadState()).toBeNull();
+  });
+
+  it('throws an actionable error when localStorage rejects a write', () => {
+    const spy = vi.spyOn(Storage.prototype, 'setItem')
+      .mockImplementationOnce(() => { throw new DOMException('full', 'QuotaExceededError'); });
+    const state: AppState = {
+      version: 1, profile, budget, plan, basket,
+      cheatLog: {} as Record<Weekday, number>,
+    };
+    try {
+      expect(() => saveState(state)).toThrow(/could not save.*storage is full/i);
+    } finally {
+      spy.mockRestore();
+    }
   });
 });

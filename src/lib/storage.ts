@@ -29,8 +29,31 @@ function isNullableString(value: unknown): boolean {
   return value === null || typeof value === 'string';
 }
 
+const SEXES = ['male', 'female'] as const;
+const ACTIVITIES = ['sedentary', 'light', 'moderate', 'active', 'veryActive'] as const;
+const WEEKDAYS = [
+  'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday',
+] as const;
+
+function isEnum<T extends string>(value: unknown, allowed: readonly T[]): boolean {
+  return typeof value === 'string' && (allowed as readonly string[]).includes(value);
+}
+
+function isInRange(value: unknown, min: number, max: number): boolean {
+  return typeof value === 'number' && Number.isFinite(value) && value >= min && value <= max;
+}
+
 function isProfile(value: unknown): value is Profile {
-  return hasNumbers(value, ['age', 'weightKg', 'heightCm']);
+  return hasNumbers(value, ['age', 'weightKg', 'heightCm']) &&
+    isRecord(value) &&
+    isEnum(value.sex, SEXES) &&
+    isEnum(value.activity, ACTIVITIES) &&
+    isEnum(value.cheatDay, WEEKDAYS) &&
+    typeof value.state === 'string' && value.state.trim().length > 0 &&
+    typeof value.district === 'string' && value.district.trim().length > 0 &&
+    isInRange(value.age, 18, 59) &&
+    isInRange(value.weightKg, 30, 300) &&
+    isInRange(value.heightCm, 100, 250);
 }
 
 function isBudget(value: unknown): value is Budget {
@@ -77,8 +100,20 @@ function isAppState(value: unknown): value is AppState {
     isCheatLog(value.cheatLog);
 }
 
+/** Throws an actionable message so the UI can explain why persistence failed. */
 export function saveState(state: AppState): void {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (cause) {
+    const reason = cause instanceof DOMException &&
+      (cause.name === 'QuotaExceededError' || cause.code === 22)
+      ? 'browser storage is full'
+      : 'browser storage is blocked (check your privacy settings)';
+    throw new Error(
+      `Could not save your plan locally: ${reason}. Changes will be lost on reload.`,
+      { cause },
+    );
+  }
 }
 
 /** Missing, corrupt, incompatible or structurally invalid data is a fresh start. */

@@ -54,6 +54,20 @@ describe('Settings dialog and validation', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
+  it('cancels a pending regeneration on Escape and restores focus', async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    render(<Settings profile={profile} catalog={catalog} onChange={onChange} />);
+    await user.selectOptions(screen.getByLabelText(/cheat day/i), 'tuesday');
+    const save = screen.getByRole('button', { name: /save settings/i });
+    await user.click(save);
+    expect(screen.getByRole('dialog')).toContainElement(document.activeElement as HTMLElement);
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(onChange).not.toHaveBeenCalled();
+    expect(save).toHaveFocus();
+  });
+
   it('discards a pending regeneration when cancelled', async () => {
     const user = userEvent.setup();
     const onChange = vi.fn();

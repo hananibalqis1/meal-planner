@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
+import Dialog from './Dialog';
 import prices from '../data/generated/prices.json';
 import { calculateBudget } from '../lib/profile';
 import type {
@@ -175,18 +176,18 @@ export function Settings({ profile, catalog, onChange }: SettingsProps) {
       </section>
 
       {pending !== null && (
-        <div className="confirm-backdrop">
-          <div role="dialog" aria-modal="true" aria-labelledby="settings-regenerate-title"
-            aria-describedby="settings-regenerate-desc">
-            <h2 id="settings-regenerate-title">Regenerate your plan?</h2>
-            <p id="settings-regenerate-desc">
-              Changing the cheat day, state or district regenerates the week and resets the
-              logged cheat kcal to zero. Your other profile changes are saved too.
-            </p>
-            <button type="button" onClick={() => setPending(null)}>Cancel</button>
-            <button type="button" onClick={confirm}>Regenerate plan</button>
-          </div>
-        </div>
+        <Dialog
+          titleId="settings-regenerate-title"
+          descriptionId="settings-regenerate-desc"
+          title="Regenerate your plan?"
+          description={
+            'Changing the cheat day, state or district regenerates the week and resets ' +
+            'the logged cheat kcal to zero. Your other profile changes are saved too.'
+          }
+          confirmLabel="Regenerate plan"
+          onCancel={() => setPending(null)}
+          onConfirm={confirm}
+        />
       )}
     </section>
   );

@@ -25,10 +25,17 @@ export default function App() {
   // Settings regenerates the whole week; bumping this (with the cheat day in
   // the key) remounts WeekPlanView so its locally seeded log cannot go stale.
   const [planVersion, setPlanVersion] = useState(0);
+  const [saveError, setSaveError] = useState<string | null>(null);
 
   const persist = (next: AppState): void => {
-    saveState(next);
+    // Keep the in-memory plan usable even when the browser refuses to store it.
     setState(next);
+    try {
+      saveState(next);
+      setSaveError(null);
+    } catch (cause) {
+      setSaveError(cause instanceof Error ? cause.message : String(cause));
+    }
   };
 
   const start = (profile: Profile): void => {
@@ -80,6 +87,7 @@ export default function App() {
   const catalog = districtCatalog(data, state.profile.state, state.profile.district);
   return (
     <>
+      {saveError !== null && <p className="storage-error" role="alert">{saveError}</p>}
       <Dashboard budget={state.budget} plan={state.plan} />
       <WeekPlanView
         key={`${state.profile.cheatDay}-${planVersion}`}
