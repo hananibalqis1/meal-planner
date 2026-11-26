@@ -37,12 +37,14 @@ interface DayResult {
   total: number;
   deviation: number;
   distance: number;
+  capRelaxed: boolean;
 }
 
 interface WeekResult {
   results: DayResult[];
   totalDeviation: number;
   misses: number;
+  capRelaxed: boolean;
 }
 
 function wrap(index: number, length: number): number {
@@ -60,16 +62,21 @@ function eligible(recipes: Recipe[], slot: MealSlot, catalog: DistrictCatalog): 
 /**
  * Backtracking keeps the 12 lunches/dinners rotation-safe: no family adjacent
  * to itself and no family used more than three times, when the catalogue can
- * supply enough families. The step cap keeps a degenerate catalogue bounded.
+ * supply enough families. The step cap keeps a degenerate catalogue bounded;
+ * an unsatisfiable rotation is reported through `warnings`.
  */
 function chooseMains(
   pools: { lunch: Recipe[]; dinner: Recipe[] },
   offset: number,
+  warnings: string[],
 ): (Recipe | null)[] {
   const slots: MealSlot[] = Array.from(
     { length: 12 },
     (_, index) => index % 2 === 0 ? 'lunch' : 'dinner',
   );
+  const distinctFamilies = new Set(
+    [...pools.lunch, ...pools.dinner].map(recipe => recipe.proteinFamily),
+  ).size;
 
   const counts = new Map<ProteinFamily, number>();
   const picked: (Recipe | null)[] = [];
@@ -112,7 +119,20 @@ function chooseMains(
     return false;
   };
 
+  if (distinctFamilies < 4) {
+    warnings.push(
+      `Protein rotation could not be satisfied in this area: only ${distinctFamilies} ` +
+      `distinct main protein ${distinctFamilies === 1 ? 'family is' : 'families are'} priced here.`,
+    );
+  }
+
   if (!search(0)) {
+    if (distinctFamilies >= 4) {
+      warnings.push(
+        'Protein rotation could not be satisfied in this area: the 20,000-step ' +
+        'search limit was reached before a valid sequence was found.',
+      );
+    }
     counts.clear();
     picked.length = 0;
     last = null;
@@ -123,9 +143,16 @@ function chooseMains(
         continue;
       }
       const ordered = pool.map((_, i) => pool[wrap(offset + index * 3 + i, pool.length)]);
-      const recipe = ordered.find(candidate => candidate.proteinFamily !== last) ?? ordered[0];
+      // Keep the 3-use cap wherever the catalogue can actually support it.
+      const recipe =
+        ordered.find(candidate =>
+          candidate.proteinFamily !== last && (counts.get(candidate.proteinFamily) ?? 0) < 3,
+        ) ??
+        ordered.find(candidate => candidate.proteinFamily !== last) ??
+        ordered[0];
       picked.push(recipe);
       last = recipe.proteinFamily;
+      counts.set(recipe.proteinFamily, (counts.get(recipe.proteinFamily) ?? 0) + 1);
     }
   }
   return picked;
@@ -217,6 +244,7 @@ function scaleDay(
                 total,
                 deviation,
                 distance,
+                capRelaxed: !cap,
               };
             }
           }
@@ -242,6 +270,7 @@ function scoreWeek(
     results,
     totalDeviation: results.reduce((sum, result) => sum + result.deviation, 0),
     misses: results.filter(result => result.deviation >= target * TOLERANCE).length,
+    capRelaxed: results.some(result => result.capRelaxed),
   };
 }
 
@@ -261,7 +290,8 @@ export function generateWeekPlan(
     SLOTS.map(slot => [slot, eligible(recipes, slot, catalog)]),
   ) as Record<MealSlot, Recipe[]>;
 
-  const mains = chooseMains({ lunch: pools.lunch, dinner: pools.dinner }, 0);
+  const warnings: string[] = [];
+  const mains = chooseMains({ lunch: pools.lunch, dinner: pools.dinner }, 0, warnings);
   const variants: Template[][] = Array.from({ length: MAX_VARIANTS }, (_, offset) =>
     buildVariants(pools, mains, offset),
   );
@@ -329,6 +359,13 @@ export function generateWeekPlan(
       `(${usedWide ? '60-140%' : '70-130%'} gram bounds); closest: ${detail}.`;
   }
 
+  if (chosen.capRelaxed) {
+    warnings.push(
+      'Supper could not be kept at or below 20% of daily kcal in this area; ' +
+      'the closest plan was kept with the cap relaxed.',
+    );
+  }
+
   return {
     days,
     budget: { ...budget },
@@ -336,5 +373,6 @@ export function generateWeekPlan(
     weeklyActualKcal,
     status: Math.abs(delta) <= 0.01 ? 'met' : delta > 0 ? 'over' : 'under',
     targetMiss,
+    warnings,
   };
 }

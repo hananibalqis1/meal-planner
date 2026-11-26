@@ -5,7 +5,9 @@ import { districtCatalog } from '../src/lib/catalog';
 import { recipeKcal } from '../src/lib/nutrition';
 import { RECIPES } from '../src/data/recipes';
 import prices from '../src/data/generated/prices.json';
-import type { PriceData, Profile, Weekday } from '../src/lib/types';
+import type {
+  MealSlot, PriceData, Profile, ProteinFamily, Recipe, Weekday,
+} from '../src/lib/types';
 
 const base: Profile = {
   sex: 'male', age: 30, weightKg: 80, heightCm: 175,
@@ -16,6 +18,19 @@ const catalog = districtCatalog(prices as PriceData, 'Selangor', 'Petaling');
 const WEEKDAYS: Weekday[] = [
   'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday',
 ];
+
+function tinyRecipe(id: string, slot: MealSlot, proteinFamily: ProteinFamily, grams: number): Recipe {
+  return {
+    id,
+    name: id,
+    slots: [slot],
+    proteinFamily,
+    ingredients: [{ name: 'oats', grams }],
+    note: 'test fixture',
+    tags: ['test'],
+    kcalPerServing: 0,
+  };
+}
 
 describe('generateWeekPlan', () => {
   it('produces 6 planned days of 4 meals plus one cheat day', () => {
@@ -120,10 +135,9 @@ describe('generateWeekPlan', () => {
     const expected = p.days.filter(d => !d.isCheat).reduce((sum, d) => sum + d.totalKcal, 0);
     expect(p.weeklyActualKcal).toBe(expected);
     expect(p.cheatLogKcal).toBe(0);
-    const delta = (p.weeklyActualKcal - budget.weeklyBudget) / budget.weeklyBudget;
-    expect(p.status).toBe(
-      Math.abs(delta) <= 0.01 ? 'met' : delta > 0 ? 'over' : 'under',
-    );
+    // Known budget: six days at ~2078 kcal are well below the 15179 kcal
+    // weekly budget while the cheat-day log is still empty.
+    expect(p.status).toBe('under');
   });
 
   it('never plans a deficit when maintenance applies', () => {
@@ -134,6 +148,42 @@ describe('generateWeekPlan', () => {
     expect(p.budget.warning).toMatch(/maintenance/i);
     expect(p.days.filter(d => !d.isCheat).every(d => d.targetKcal === p.budget.tdee)).toBe(true);
     expect(p.budget.tdee).toBeGreaterThan(p.budget.plannedDayTarget);
+  });
+
+  it('reports no warnings when every invariant can be satisfied', () => {
+    const p = generateWeekPlan(base, budget, catalog, RECIPES);
+    expect(p.warnings).toEqual([]);
+  });
+
+  it('warns when this area cannot supply enough main families for rotation', () => {
+    const thinRecipes: Recipe[] = [
+      tinyRecipe('thin-breakfast', 'breakfast', 'egg', 40),
+      tinyRecipe('thin-lunch', 'lunch', 'seafood', 40),
+      tinyRecipe('thin-dinner', 'dinner', 'seafood', 40),
+      tinyRecipe('thin-supper', 'supper', 'egg', 10),
+    ];
+    const p = generateWeekPlan(base, budget, catalog, thinRecipes);
+    expect(p.warnings).toEqual(expect.arrayContaining([
+      expect.stringMatching(/rotation could not be satisfied/i),
+    ]));
+    expect(p.warnings.join(' ')).toMatch(/area/i);
+  });
+
+  it('warns when the supper 20% cap had to be relaxed to keep a plan', () => {
+    const families: ProteinFamily[] = ['chicken', 'fish', 'seafood', 'legume'];
+    const recipes: Recipe[] = [
+      tinyRecipe('cap-breakfast', 'breakfast', 'egg', 1),
+      ...families.map((family, i) => tinyRecipe(`cap-lunch-${i}`, 'lunch', family, 1)),
+      ...families.map((family, i) => tinyRecipe(`cap-dinner-${i}`, 'dinner', family, 1)),
+      tinyRecipe('cap-supper', 'supper', 'egg', 1000),
+    ];
+    const p = generateWeekPlan(base, budget, catalog, recipes);
+    expect(p.days.filter(day => !day.isCheat)
+      .every(day => day.meals.find(meal => meal.slot === 'supper')!.kcal > 0)).toBe(true);
+    expect(p.warnings).toEqual(expect.arrayContaining([
+      expect.stringMatching(/supper/i),
+    ]));
+    expect(p.warnings.join(' ')).toMatch(/20%/);
   });
 
   it('still returns four slots per day and a target miss when no prices are available', () => {

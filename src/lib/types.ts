@@ -92,6 +92,8 @@ export interface WeekPlan {
   weeklyActualKcal: number;
   status: WeekPlanStatus;
   targetMiss: string | null;
+  /** Non-calorie planning limitations (e.g. rotation or supper-cap relaxation). */
+  warnings: string[];
 }
 
 export interface PriceRecord {
