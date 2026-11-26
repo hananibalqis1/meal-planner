@@ -1,5 +1,6 @@
 import { ITEM_ALIASES } from '../data/item-aliases';
-import { gramsForUnit, purchaseGrams } from './nutrition';
+import { purchaseGrams } from './nutrition';
+import { packGrams } from './packs';
 import type {
   Basket, BasketLine, DistrictCatalog, PremisePrice, StoreBasket, WeekPlan,
 } from './types';
@@ -32,20 +33,6 @@ const EPSILON = 1e-9;
 
 function round2(value: number): number {
   return Math.round((value + Number.EPSILON) * 100) / 100;
-}
-
-/**
- * Edible grams in one pack. Plain weights are parsed directly (including the
- * snapshot's '+- 500g' spelling); piece/volume units need a curated override.
- * Returns null for anything else so the caller can report it, never guess.
- */
-function packGrams(name: string, unit: string): number | null {
-  const weight = /^\s*(?:\+-\s*|±\s*)?(\d+(?:\.\d+)?)\s*(kg|g)\s*$/i.exec(unit);
-  if (weight) {
-    const grams = Number(weight[1]) * (weight[2].toLowerCase() === 'kg' ? 1000 : 1);
-    return grams > 0 ? grams : null;
-  }
-  return gramsForUnit(name, unit);
 }
 
 /** Ingredient grams summed over the whole week, converted to purchase grams. */

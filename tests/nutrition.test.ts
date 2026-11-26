@@ -3,22 +3,16 @@ import { gramsForUnit, ingredientKcal, purchaseGrams, recipeKcal } from '../src/
 import { ALIAS_GRAMS_PER_UNIT, ITEM_ALIASES } from '../src/data/item-aliases';
 import { nutrition } from '../src/data/nutrition';
 import { RECIPES } from '../src/data/recipes';
-import type { MealSlot, ProteinFamily } from '../src/lib/types';
+import prices from '../src/data/generated/prices.json';
+import type { MealSlot, PriceData, ProteinFamily } from '../src/lib/types';
 
-// The 132 item codes present in src/data/generated/prices.json (also listed in
-// .superpowers/sdd/meal-planner-implementation-plan/available-items.txt).
-const AVAILABLE_CODES = new Set([
-  1, 2, 9, 10, 11, 16, 18, 19, 20, 21, 22, 24, 25, 26, 27, 38, 39, 43, 47, 55,
-  92, 93, 94, 96, 97, 98, 101, 102, 103, 104, 105, 109, 114, 129, 131, 132, 191,
-  193, 224, 246, 254, 260, 263, 266, 267, 716, 849, 850, 861, 904, 918, 992,
-  1086, 1087, 1088, 1089, 1090, 1091, 1093, 1094, 1095, 1100, 1101, 1109, 1110,
-  1111, 1131, 1132, 1142, 1151, 1367, 1369, 1391, 1396, 1412, 1440, 1441, 1442,
-  1443, 1444, 1445, 1458, 1475, 1476, 1479, 1481, 1482, 1483, 1491, 1492, 1554,
-  1555, 1556, 1559, 1582, 1583, 1584, 1585, 1588, 1589, 1590, 1595, 1596, 1597,
-  1598, 1600, 1601, 1602, 1610, 1611, 1612, 1825, 1826, 1832, 1919, 1929, 1931,
-  1937, 1938, 1939, 1940, 1941, 1942, 1955, 1960, 1964, 2003, 2020, 2045, 2068,
-  2087, 2107,
-]);
+// Derived from the committed snapshot so a data refresh cannot leave a stale
+// hand-copied list behind (the assertion below pins aliases to real prices).
+const AVAILABLE_CODES = new Set(
+  Object.values((prices as PriceData).states)
+    .flatMap(districts => Object.values(districts))
+    .flatMap(premises => premises.flatMap(premise => premise.items.map(item => item.itemCode))),
+);
 
 describe('nutrition data', () => {
   it('computes kcal from grams per 100g', () => {
@@ -91,6 +85,9 @@ describe('nutrition and alias integrity', () => {
     expect(gramsForUnit('egg', '1 biji')).toBe(65);
     expect(gramsForUnit('egg', '30 biji')).toBe(1950);
     expect(gramsForUnit('sardine canned', '1 tin')).toBe(240);
+    expect(gramsForUnit('coconut milk', '1 liter')).toBe(1000);
+    expect(gramsForUnit('coconut milk', '500 ml')).toBe(500);
+    expect(gramsForUnit('coconut milk', '200 ml')).toBe(200);
     expect(gramsForUnit('egg', '1kg')).toBeNull();
     expect(gramsForUnit('unknown ingredient', '1 biji')).toBeNull();
     expect(ALIAS_GRAMS_PER_UNIT['egg']).toBeDefined();

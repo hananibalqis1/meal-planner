@@ -1,13 +1,37 @@
 import { describe, it, expect } from 'vitest';
-import { districtCatalog } from '../src/lib/catalog';
-import type { PriceData, PremisePrice } from '../src/lib/types';
+import { districtCatalog, recipeSlotCoverage } from '../src/lib/catalog';
 import { ITEM_ALIASES } from '../src/data/item-aliases';
+import { RECIPES } from '../src/data/recipes';
 import prices from '../src/data/generated/prices.json';
+import type { PriceData, PremisePrice, PriceRecord } from '../src/lib/types';
+
+/** One simple priced template per slot, derived from the recipe/alias tables. */
+const COVERAGE_IDS = [
+  'oatmeal-susu-pisang', 'nasi-telur-bayam', 'nasi-telur-kacang-panjang', 'telur-rebus-nasi',
+];
+
+function codesFor(ids: string[]): number[] {
+  const codes = new Set<number>();
+  for (const id of ids) {
+    const recipe = RECIPES.find(candidate => candidate.id === id)!;
+    for (const ingredient of recipe.ingredients) {
+      for (const code of ITEM_ALIASES[ingredient.name]) codes.add(code);
+    }
+  }
+  return [...codes];
+}
+
+function coverageCodes(): number[] {
+  return codesFor(COVERAGE_IDS);
+}
 
 const data: PriceData = { meta: { generatedAt: '', sourceDates: [], sourceUrls: [], license: '' },
   states: { Selangor: { Petaling: [], Klang: [{ premiseCode: 9, premise: 'Test Mart',
     address: 'A', premiseType: 'Hypermarket', asOf: '2026-11-25', items: [
-      { itemCode: 1, item: 'AYAM BERSIH - STANDARD', unit: '1kg', price: 11 }] }] } } };
+      { itemCode: 1, item: 'AYAM BERSIH - STANDARD', unit: '1kg', price: 11 },
+      ...coverageCodes().map(itemCode => ({ itemCode, item: `ITEM ${itemCode}`,
+        unit: '1kg', price: 1 })),
+    ] }] } } };
 
 function premiseWithCodes(codes: number[]): PremisePrice[] {
   return [{
@@ -24,7 +48,7 @@ const withAliases: PriceData = {
   meta: data.meta,
   states: {
     Selangor: {
-      Klang: premiseWithCodes([...ITEM_ALIASES['egg'], ...ITEM_ALIASES['rice']]),
+      Klang: premiseWithCodes([...ITEM_ALIASES['egg'], ...ITEM_ALIASES['rice'], ...coverageCodes()]),
     },
   },
 };
@@ -76,5 +100,74 @@ describe('districtCatalog', () => {
     expect(first.sourceDistrict).toBe('Gombak');
     expect(first.note).toMatch(/Gombak/);
     expect(first.availableIngredients.has('rice')).toBe(true);
+  });
+});
+
+describe('thin price coverage', () => {
+  const thinData: PriceData = {
+    meta: data.meta,
+    states: { Sabah: {
+      KualaPenyu: premiseWithCodes([1]), // shops, but no fully priced recipe
+      KotaKinabalu: premiseWithCodes(coverageCodes()),
+    } },
+  };
+
+  it('falls back from a district with shops but no priced recipes to a covered district', () => {
+    const c = districtCatalog(thinData, 'Sabah', 'KualaPenyu');
+    expect(c.sourceDistrict).toBe('KotaKinabalu');
+    expect(c.note).toMatch(/KotaKinabalu/);
+    expect(c.premises).toHaveLength(1);
+    expect(recipeSlotCoverage(c).complete).toBe(true);
+  });
+
+  it('aggregates a whole state when no single district can price all four slots', () => {
+    const split: PriceData = {
+      meta: data.meta,
+      states: { Sabah: {
+        BreakfastTown: premiseWithCodes(codesFor(COVERAGE_IDS.slice(0, 2))),
+        MainMealTown: premiseWithCodes(codesFor(COVERAGE_IDS.slice(2))),
+      } },
+    };
+    const c = districtCatalog(split, 'Sabah', 'BreakfastTown');
+    expect(c.sourceDistrict).toMatch(/all districts/i);
+    expect(c.note).toMatch(/all districts/i);
+    expect(c.premises).toHaveLength(2);
+    expect(recipeSlotCoverage(c).complete).toBe(true);
+  });
+
+  it('reaches the explicit no-data catalogue when even the state aggregate cannot cover a week', () => {
+    const c = districtCatalog(
+      { meta: data.meta, states: { Sabah: { KualaPenyu: premiseWithCodes([1]) } } },
+      'Sabah', 'KualaPenyu',
+    );
+    expect(c.premises).toHaveLength(0);
+    expect(c.availableIngredients.size).toBe(0);
+    expect(c.note).toMatch(/no price data/i);
+  });
+
+  it('does not treat a stocked alias with an unparseable unit as available', () => {
+    const coconut = ITEM_ALIASES['coconut milk'][0];
+    const items: PriceRecord[] = [
+      ...premiseWithCodes(coverageCodes())[0].items,
+      { itemCode: coconut, item: 'SANTAN KELAPA', unit: '1 pouch', price: 3 },
+    ];
+    // Availability is a function of the priced packs, so check it through the
+    // catalog builder with the same premise lists.
+    const premises = [{ ...premiseWithCodes([])[0], items }];
+    const withBadUnit = districtCatalog(
+      { meta: data.meta, states: { Selangor: { Klang: premises } } },
+      'Selangor', 'Klang',
+    );
+    expect(withBadUnit.availableIngredients.has('coconut milk')).toBe(false);
+
+    const withVolume = districtCatalog(
+      { meta: data.meta, states: { Selangor: { Klang: premises.map(premise => ({
+        ...premise,
+        items: premise.items.map(item => item.itemCode === coconut
+          ? { ...item, unit: '500 ml' } : item),
+      })) } } },
+      'Selangor', 'Klang',
+    );
+    expect(withVolume.availableIngredients.has('coconut milk')).toBe(true);
   });
 });

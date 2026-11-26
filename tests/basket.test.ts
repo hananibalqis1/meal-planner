@@ -235,6 +235,19 @@ describe('buildBasket', () => {
     expect(tray.stores[0].lines[0]).toMatchObject({ unit: '30 biji', qty: 1 });
   });
 
+  it('prices volume-pack coconut milk using its gram overrides', () => {
+    const plan = planWith([[ing('coconut milk', 300)]]);
+    const b = buildBasket(plan, catalogOf([premise(3178, 'AEON BIG SUBANG JAYA', [
+      item(103, 'SANTAN KELAPA', '500 ml', 6.5),
+      item(1151, 'SANTAN KELAPA', '200 ml', 3),
+    ])]));
+    expect(b.unpriced).toEqual([]);
+    expect(b.stores[0].lines).toHaveLength(1);
+    expect(b.stores[0].lines[0]).toMatchObject({
+      ingredient: 'coconut milk', unit: '500 ml', qty: 1, lineTotal: 6.5,
+    });
+  });
+
   it('records exact line fields, store metadata and provenance', () => {
     const plan = planWith([[ing('rice', 2000)]]);
     const note = 'No price data for Klang; using Petaling (Selangor) instead.';

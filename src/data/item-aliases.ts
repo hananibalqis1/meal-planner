@@ -69,4 +69,7 @@ export const ALIAS_GRAMS_PER_UNIT: Record<string, Record<string, number>> = {
   'pineapple': { '1 biji': 1000 }, // edible flesh of one whole pineapple
   'milk': { '1 liter': 1000 },
   'sardine canned': { '1 tin': 240 }, // drained weight of a 425 g tin
+  // Santan is sold by volume in most districts; ~1 g per ml is close enough
+  // for pack selection (calories still come from the nutrition table).
+  'coconut milk': { '1 liter': 1000, '500 ml': 500, '200 ml': 200 },
 };
