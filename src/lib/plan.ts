@@ -1,0 +1,340 @@
+import { recipeKcal } from './nutrition';
+import type {
+  Budget,
+  DistrictCatalog,
+  IngredientAmount,
+  MealSlot,
+  PlannedDay,
+  PlannedMeal,
+  Profile,
+  ProteinFamily,
+  Recipe,
+  WeekPlan,
+  Weekday,
+} from './types';
+
+const WEEKDAYS: Weekday[] = [
+  'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday',
+];
+const SLOTS: MealSlot[] = ['breakfast', 'lunch', 'dinner', 'supper'];
+const BASE_FACTORS = [1, 0.9, 1.1, 0.8, 1.2, 0.7, 1.3];
+const WIDE_FACTORS = [...BASE_FACTORS, 0.6, 1.4];
+const MAX_VARIANTS = 5;
+const TOLERANCE = 0.03;
+const SUPPER_CAP = 0.2;
+const STEP_LIMIT = 20000;
+
+type Template = (Recipe | null)[]; // breakfast, lunch, dinner, supper
+
+interface MealOption {
+  factor: number;
+  ingredients: IngredientAmount[];
+  kcal: number;
+}
+
+interface DayResult {
+  meals: PlannedMeal[];
+  total: number;
+  deviation: number;
+  distance: number;
+}
+
+interface WeekResult {
+  results: DayResult[];
+  totalDeviation: number;
+  misses: number;
+}
+
+function wrap(index: number, length: number): number {
+  return ((index % length) + length) % length;
+}
+
+function eligible(recipes: Recipe[], slot: MealSlot, catalog: DistrictCatalog): Recipe[] {
+  return recipes.filter(recipe =>
+    recipe.slots.includes(slot) &&
+    recipe.ingredients.length > 0 &&
+    recipe.ingredients.every(ingredient => catalog.availableIngredients.has(ingredient.name)),
+  );
+}
+
+/**
+ * Backtracking keeps the 12 lunches/dinners rotation-safe: no family adjacent
+ * to itself and no family used more than three times, when the catalogue can
+ * supply enough families. The step cap keeps a degenerate catalogue bounded.
+ */
+function chooseMains(
+  pools: { lunch: Recipe[]; dinner: Recipe[] },
+  offset: number,
+): (Recipe | null)[] {
+  const slots: MealSlot[] = Array.from(
+    { length: 12 },
+    (_, index) => index % 2 === 0 ? 'lunch' : 'dinner',
+  );
+
+  const counts = new Map<ProteinFamily, number>();
+  const picked: (Recipe | null)[] = [];
+  let last: ProteinFamily | null = null;
+  let steps = 0;
+
+  const search = (index: number): boolean => {
+    if (index === slots.length) return true;
+    if (steps++ > STEP_LIMIT) return false;
+
+    const pool = pools[slots[index] as 'lunch' | 'dinner'];
+    if (pool.length === 0) {
+      picked.push(null);
+      if (search(index + 1)) return true;
+      picked.pop();
+      return false;
+    }
+
+    const ordered = pool.map((_, i) => pool[wrap(offset + index * 3 + i, pool.length)]);
+    const different = ordered.filter(recipe => recipe.proteinFamily !== last);
+    const withinCap = different.filter(recipe => (counts.get(recipe.proteinFamily) ?? 0) < 3);
+    const overCap = different.filter(recipe => (counts.get(recipe.proteinFamily) ?? 0) >= 3);
+    const adjacent = ordered.filter(recipe => recipe.proteinFamily === last);
+
+    for (const recipe of [...withinCap, ...overCap, ...adjacent]) {
+      const family = recipe.proteinFamily;
+      const previousCount = counts.get(family) ?? 0;
+      const previousLast = last;
+      counts.set(family, previousCount + 1);
+      last = family;
+      picked.push(recipe);
+
+      if (search(index + 1)) return true;
+
+      picked.pop();
+      last = previousLast;
+      if (previousCount === 0) counts.delete(family);
+      else counts.set(family, previousCount);
+    }
+    return false;
+  };
+
+  if (!search(0)) {
+    counts.clear();
+    picked.length = 0;
+    last = null;
+    for (let index = 0; index < slots.length; index++) {
+      const pool = pools[slots[index] as 'lunch' | 'dinner'];
+      if (pool.length === 0) {
+        picked.push(null);
+        continue;
+      }
+      const ordered = pool.map((_, i) => pool[wrap(offset + index * 3 + i, pool.length)]);
+      const recipe = ordered.find(candidate => candidate.proteinFamily !== last) ?? ordered[0];
+      picked.push(recipe);
+      last = recipe.proteinFamily;
+    }
+  }
+  return picked;
+}
+
+/** Five deterministic template combinations, varying each slot's starting point. */
+function buildVariants(
+  pools: Record<MealSlot, Recipe[]>,
+  mains: (Recipe | null)[],
+  offset: number,
+): Template[] {
+  const days: Template[] = [];
+  for (let day = 0; day < 6; day++) {
+    days.push([
+      pools.breakfast[wrap(day + offset, pools.breakfast.length)] ?? null,
+      mains[day * 2] ?? null,
+      mains[day * 2 + 1] ?? null,
+      pools.supper[wrap(day + offset, pools.supper.length)] ?? null,
+    ]);
+  }
+  return days;
+}
+
+function optionsFor(
+  recipe: Recipe | null,
+  factors: number[],
+  cache: Map<Recipe, MealOption[]>,
+): MealOption[] {
+  if (!recipe) return [{ factor: 1, ingredients: [], kcal: 0 }];
+  let options = cache.get(recipe);
+  if (!options) {
+    options = factors.map(factor => {
+      const ingredients: IngredientAmount[] = recipe.ingredients.map(ingredient => ({
+        name: ingredient.name,
+        grams: Math.max(1, Math.round(ingredient.grams * factor)),
+      }));
+      return { factor, ingredients, kcal: recipeKcal({ ingredients }) };
+    });
+    cache.set(recipe, options);
+  }
+  return options;
+}
+
+/** Pick the closest in-tolerance gram scaling for one day, respecting the supper cap. */
+function scaleDay(
+  template: Template,
+  target: number,
+  factors: number[],
+  cache: Map<Recipe, MealOption[]>,
+): DayResult {
+  const [breakfasts, lunches, dinners, suppers] = template.map(recipe =>
+    optionsFor(recipe, factors, cache),
+  );
+  let best: DayResult | null = null;
+
+  const consider = (cap: boolean): void => {
+    for (const breakfast of breakfasts) {
+      for (const lunch of lunches) {
+        for (const dinner of dinners) {
+          for (const supper of suppers) {
+            const total = breakfast.kcal + lunch.kcal + dinner.kcal + supper.kcal;
+            if (cap && supper.kcal > Math.floor(total * SUPPER_CAP)) continue;
+            const deviation = Math.abs(total - target);
+            const distance =
+              Math.abs(breakfast.factor - 1) +
+              Math.abs(lunch.factor - 1) +
+              Math.abs(dinner.factor - 1) +
+              Math.abs(supper.factor - 1);
+            if (
+              !best ||
+              deviation < best.deviation - 1e-9 ||
+              (Math.abs(deviation - best.deviation) <= 1e-9 && distance < best.distance)
+            ) {
+              best = {
+                meals: [
+                  { slot: 'breakfast', recipeId: template[0]?.id ?? 'unavailable',
+                    name: template[0]?.name ?? 'No priced recipe available',
+                    kcal: breakfast.kcal, ingredients: breakfast.ingredients },
+                  { slot: 'lunch', recipeId: template[1]?.id ?? 'unavailable',
+                    name: template[1]?.name ?? 'No priced recipe available',
+                    kcal: lunch.kcal, ingredients: lunch.ingredients },
+                  { slot: 'dinner', recipeId: template[2]?.id ?? 'unavailable',
+                    name: template[2]?.name ?? 'No priced recipe available',
+                    kcal: dinner.kcal, ingredients: dinner.ingredients },
+                  { slot: 'supper', recipeId: template[3]?.id ?? 'unavailable',
+                    name: template[3]?.name ?? 'No priced recipe available',
+                    kcal: supper.kcal, ingredients: supper.ingredients },
+                ],
+                total,
+                deviation,
+                distance,
+              };
+            }
+          }
+        }
+      }
+    }
+  };
+
+  consider(true);
+  if (!best) consider(false); // degenerate: no cap-respecting combination exists
+  if (!best) throw new Error('No gram scaling options available for a planned day');
+  return best;
+}
+
+function scoreWeek(
+  templates: Template[],
+  target: number,
+  factors: number[],
+  cache: Map<Recipe, MealOption[]>,
+): WeekResult {
+  const results = templates.map(template => scaleDay(template, target, factors, cache));
+  return {
+    results,
+    totalDeviation: results.reduce((sum, result) => sum + result.deviation, 0),
+    misses: results.filter(result => result.deviation >= target * TOLERANCE).length,
+  };
+}
+
+/**
+ * Build a deterministic Monday-to-Sunday plan. The cheat day is meal-less and
+ * capped at TDEE; the other six days use four templates each, with protein
+ * rotation across their 12 main meals and per-meal gram scaling to the daily
+ * target. Maintenance profiles are planned at TDEE, never at a deficit.
+ */
+export function generateWeekPlan(
+  profile: Profile,
+  budget: Budget,
+  catalog: DistrictCatalog,
+  recipes: Recipe[],
+): WeekPlan {
+  const pools = Object.fromEntries(
+    SLOTS.map(slot => [slot, eligible(recipes, slot, catalog)]),
+  ) as Record<MealSlot, Recipe[]>;
+
+  const mains = chooseMains({ lunch: pools.lunch, dinner: pools.dinner }, 0);
+  const variants: Template[][] = Array.from({ length: MAX_VARIANTS }, (_, offset) =>
+    buildVariants(pools, mains, offset),
+  );
+
+  const dayTarget = budget.maintenance ? budget.tdee : budget.plannedDayTarget;
+  const baseCache = new Map<Recipe, MealOption[]>();
+  const wideCache = new Map<Recipe, MealOption[]>();
+
+  let chosen: WeekResult | null = null;
+  let usedWide = false;
+  for (const [factors, cache, wide] of [
+    [BASE_FACTORS, baseCache, false],
+    [WIDE_FACTORS, wideCache, true],
+  ] as [number[], Map<Recipe, MealOption[]>, boolean][]) {
+    for (const variant of variants) {
+      const candidate = scoreWeek(variant, dayTarget, factors, cache);
+      if (candidate.misses === 0) {
+        chosen = candidate;
+        usedWide = wide;
+        break;
+      }
+    }
+    if (chosen) break;
+  }
+
+  if (!chosen) {
+    // No combination reached tolerance: keep the closest wide-bound result.
+    chosen = variants
+      .map(variant => scoreWeek(variant, dayTarget, WIDE_FACTORS, wideCache))
+      .reduce((best, candidate) =>
+        candidate.totalDeviation < best.totalDeviation ? candidate : best,
+      );
+    usedWide = true;
+  }
+
+  const plannedWeekdays = WEEKDAYS.filter(day => day !== profile.cheatDay);
+  const plannedDays: PlannedDay[] = chosen.results.map((result, index) => ({
+    day: plannedWeekdays[index],
+    isCheat: false,
+    targetKcal: dayTarget,
+    meals: result.meals,
+    totalKcal: result.total,
+  }));
+
+  const days: PlannedDay[] = WEEKDAYS.map(day =>
+    day === profile.cheatDay
+      ? { day, isCheat: true, targetKcal: budget.cheatLimit, meals: [], totalKcal: 0 }
+      : plannedDays.find(planned => planned.day === day)!,
+  );
+
+  const weeklyActualKcal = plannedDays.reduce((sum, day) => sum + day.totalKcal, 0);
+  const delta = budget.weeklyBudget > 0
+    ? (weeklyActualKcal - budget.weeklyBudget) / budget.weeklyBudget
+    : 0;
+
+  let targetMiss: string | null = null;
+  if (chosen.misses > 0) {
+    const noPrices = catalog.availableIngredients.size === 0 ||
+      /no price data/i.test(catalog.note ?? '');
+    const detail = chosen.results
+      .map((result, index) => `${plannedWeekdays[index]}: ${Math.round(result.total)} kcal`)
+      .join('; ');
+    targetMiss = `${noPrices ? 'No price data available for this area; ' : ''}` +
+      `Daily target ${dayTarget} kcal not met on ${chosen.misses} day(s) ` +
+      `(${usedWide ? '60-140%' : '70-130%'} gram bounds); closest: ${detail}.`;
+  }
+
+  return {
+    days,
+    budget: { ...budget },
+    cheatLogKcal: 0,
+    weeklyActualKcal,
+    status: Math.abs(delta) <= 0.01 ? 'met' : delta > 0 ? 'over' : 'under',
+    targetMiss,
+  };
+}
