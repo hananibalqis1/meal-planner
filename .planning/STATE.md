@@ -3,16 +3,16 @@ gsd_state_version: "1.0"
 current_phase: 3
 current_phase_name: Area Shop List & Store Chooser
 status: executing
-stopped_at: Completed 03-01-PLAN.md
-last_updated: "2026-11-27T08:09:48.134Z"
+stopped_at: Completed 03-02-PLAN.md
+last_updated: "2026-11-27T08:16:02.196Z"
 last_activity: 2026-11-27
 last_activity_desc: Phase 3 execution started
-state_head: c0fb0f355b4d2f28c767f432ff4ac685e9d04321
+state_head: 250f9dd49fb2e270e5bd06b1951f0097e5252d16
 progress:
   total_phases: 5
   completed_phases: 2
   total_plans: 9
-  completed_plans: 7
+  completed_plans: 8
   percent: 40
 ---
 
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-11-27)
 ## Current Position
 
 Phase: 3 (Area Shop List & Store Chooser) — EXECUTING
-Plan: 2 of 3
+Plan: 3 of 3
 Status: Ready to execute
 Last activity: 2026-11-27 — Phase 3 execution started
 
@@ -64,6 +64,7 @@ Progress: [████░░░░░░] 40%
 | Phase 02 P02 | 5min | 2 tasks | 6 files |
 | Phase 02 P03 | 3min | 2 tasks | 4 files |
 | Phase 03 P01 | 5 min | 2 tasks | 6 files |
+| Phase 03 P02 | 4min | 2 tasks | 2 files |
 
 ## Accumulated Context
 
@@ -96,6 +97,8 @@ Recent decisions affecting current work:
 - [Phase 03]: Resolve shops from the chosen area record's premiseCodes by verbatim key (D-01); never filter prices.json by derived district or widen to a catalog
 - [Phase 03]: Selected shop codes stay in App React state only — no localStorage write, no SelectedArea field, no STATE_VERSION change (D-04)
 - [Phase 03]: Skip premise codes absent from prices.json and deduplicate repeats, yielding the documented no-shops state (D-03)
+- [Phase 03]: Chooser CSS reuses approved .area-picker tokens: 18rem cap, 44px rows, #1b5e20 selected border and #ff8f00 focus ring, never a design system
+- [Phase 03]: Store-chooser tests derive fixtures from committed areas.json/prices.json rather than hardcoding premise codes or names
 
 ### Pending Todos
 
@@ -117,6 +120,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-27T08:09:47.957Z
-Stopped at: Completed 03-01-PLAN.md
+Last session: 2026-11-27T08:16:02.018Z
+Stopped at: Completed 03-02-PLAN.md
 Resume file: None
