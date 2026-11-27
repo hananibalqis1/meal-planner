@@ -3,9 +3,19 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import App from '../src/App';
+import { shopsForArea } from '../src/lib/shops';
 import { STORAGE_KEY } from '../src/lib/storage';
 import type { AppState } from '../src/lib/storage';
-import type { Weekday } from '../src/lib/types';
+import type { SelectedArea, Weekday } from '../src/lib/types';
+
+/** The deterministic default area the fresh Onboarding host uses before any search. */
+const DEFAULT_AREA: SelectedArea = {
+  kind: 'district',
+  key: 'Johor|Batu Pahat',
+  label: 'Batu Pahat',
+  state: 'Johor',
+  district: 'Batu Pahat',
+};
 
 afterEach(() => {
   cleanup();
@@ -149,5 +159,82 @@ describe('App state persistence', () => {
     } finally {
       spy.mockRestore();
     }
+  });
+});
+
+describe('App shop-selection ephemerality', () => {
+  /** Derive the accessible name from the resolved default-area shop, never a hardcoded name. */
+  function firstShopCheckboxName(): string {
+    const shop = shopsForArea(DEFAULT_AREA)[0];
+    return `Select ${shop.premise} — ${shop.address}`;
+  }
+
+  it('writes nothing to storage when a shop is selected before submit', async () => {
+    const user = userEvent.setup();
+    const setItem = vi.spyOn(Storage.prototype, 'setItem');
+    try {
+      render(<App />);
+      const name = firstShopCheckboxName();
+      await user.click(screen.getByRole('checkbox', { name }));
+      expect(screen.getByText('1 selected')).toBeInTheDocument();
+
+      expect(setItem, 'selection must not write to localStorage').not.toHaveBeenCalled();
+      expect(localStorage.getItem(STORAGE_KEY), 'storage stays empty until submit').toBeNull();
+
+      await user.click(screen.getByRole('button', { name: /start my plan/i }));
+      expect(setItem, 'the existing submit is the sole writer').toHaveBeenCalledTimes(1);
+      expect(savedState().version).toBe(2);
+    } finally {
+      setItem.mockRestore();
+    }
+  });
+
+  it('persists the exact version-2 shape with no selection field at any level', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    const name = firstShopCheckboxName();
+    await user.click(screen.getByRole('checkbox', { name }));
+    await user.click(screen.getByRole('button', { name: /start my plan/i }));
+
+    const state = savedState();
+    expect(state.version, 'STATE_VERSION stays 2').toBe(2);
+    expect(Object.keys(state).sort(), 'exact AppState key set').toEqual([
+      'basket', 'budget', 'cheatLog', 'plan', 'profile', 'version',
+    ]);
+    expect(Object.keys(state.profile).sort(), 'exact Profile key set').toEqual([
+      'activity', 'age', 'area', 'cheatDay', 'district', 'heightCm',
+      'sex', 'state', 'weightKg',
+    ]);
+    expect(JSON.stringify(state), 'no selection key anywhere in the payload')
+      .not.toMatch(/selectedCodes|"shops"/);
+    expect(state.profile).not.toHaveProperty('selectedCodes');
+    expect(state.profile).not.toHaveProperty('shops');
+    expect(state.profile.area.key, 'the chosen default area is still persisted').toBe(DEFAULT_AREA.key);
+
+    // The remaining shapes are otherwise unchanged by the selection.
+    expect(state.budget).toHaveProperty('weeklyBudget');
+    expect(state.budget).toHaveProperty('bmi');
+    expect(state.plan.days).toHaveLength(7);
+    expect(state.basket).toHaveProperty('stores');
+    expect(state.basket).toHaveProperty('unpriced');
+    expect(state.cheatLog).toHaveProperty('sunday');
+  });
+
+  it('restores no checked shop after a simulated reload without submit', async () => {
+    const user = userEvent.setup();
+    const { unmount } = render(<App />);
+    const name = firstShopCheckboxName();
+    await user.click(screen.getByRole('checkbox', { name }));
+    expect(screen.getByRole('checkbox', { name })).toBeChecked();
+
+    // No submit, so the persisted payload is still absent across a reload.
+    expect(localStorage.getItem(STORAGE_KEY)).toBeNull();
+    unmount();
+    render(<App />);
+
+    expect(screen.getByRole('checkbox', { name }), 'selection was React-state only')
+      .not.toBeChecked();
+    expect(screen.getByText('0 selected')).toBeInTheDocument();
+    expect(localStorage.getItem(STORAGE_KEY)).toBeNull();
   });
 });
