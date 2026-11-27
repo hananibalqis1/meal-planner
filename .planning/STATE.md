@@ -3,16 +3,16 @@ gsd_state_version: "1.0"
 current_phase: 01
 current_phase_name: Build-Time Area Index Pipeline
 status: executing
-stopped_at: Completed 01-01-PLAN.md
-last_updated: "2026-11-27T04:48:04.441Z"
+stopped_at: Completed 01-02-PLAN.md
+last_updated: "2026-11-27T04:58:41.347Z"
 last_activity: 2026-11-27
 last_activity_desc: Phase 01 execution started
-state_head: 5e01d1a833d989db47d2a807c78a2e7c42009886
+state_head: 1b7f49fc9e70dce39d82ca14458b788af178c83e
 progress:
   total_phases: 5
   completed_phases: 0
   total_plans: 3
-  completed_plans: 1
+  completed_plans: 2
   percent: 0
 ---
 
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-11-27)
 ## Current Position
 
 Phase: 01 (Build-Time Area Index Pipeline) — EXECUTING
-Plan: 2 of 3
+Plan: 3 of 3
 Status: Ready to execute
 Last activity: 2026-11-27 — Phase 01 execution started
 
@@ -57,6 +57,7 @@ Progress: [░░░░░░░░░░] 0%
 | Plan | Duration | Tasks | Files |
 |------|----------|-------|-------|
 | Phase 01 P01 | 4 min | 2 tasks | 7 files |
+| Phase 01 P02 | 7min | 2 tasks | 5 files |
 
 ## Accumulated Context
 
@@ -71,6 +72,9 @@ Recent decisions affecting current work:
 - [Phase 01]: Postcodes stay 5-character strings; numeric queries normalize with padStart(5, '0') (D-04)
 - [Phase 01]: Town keys are normalizedTown|state|district with raw token preserved; no generatedAt in areas.json (D-07/D-08)
 - [Phase 01]: Derived index passed a location-enriched premise projection so prices.json shape is unchanged
+- [Phase 01]: State prefix is a soft +1 score only; cross-border postcodes stay searchable with source state/district authoritative (D-03)
+- [Phase 01]: CO.NO./CO NO-prefixed 5-digit runs rejected by literal marker regex; no RegExp built from address text
+- [Phase 01]: Combined prices+areas byte gate with --max-bytes and --from-snapshot writes only areas.json from committed snapshot
 
 ### Pending Todos
 
@@ -92,6 +96,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-27T04:48:04.386Z
-Stopped at: Completed 01-01-PLAN.md
+Last session: 2026-11-27T04:58:41.289Z
+Stopped at: Completed 01-02-PLAN.md
 Resume file: None

@@ -29,14 +29,14 @@ This increment turns an already-built, offline-first meal planner into one that 
   3. Every shop in the snapshot remains reachable from at least its district, so no area silently vanishes from search.
   4. The area index is bundled and available while offline, and the data refresh fails loudly rather than shipping an oversized snapshot.
   5. Area labels and keys stay stable across rebuilds, so a previously chosen area still resolves the same way after a data refresh.
-**Plans**: 1/3 plans executed
+**Plans**: 2/3 plans executed
 
 Plans:
 **Wave 1**
 - [x] 01-01-PLAN.md — End-to-end tracer: one fixture address → parsed record → generated index entry
 
 **Wave 2** *(blocked on Wave 1 completion)*
-- [ ] 01-02-PLAN.md — Full locked parser rules plus deterministic, byte-gated artifact
+- [x] 01-02-PLAN.md — Full locked parser rules plus deterministic, byte-gated artifact
 
 **Wave 3** *(blocked on Wave 2 completion)*
 - [ ] 01-03-PLAN.md — Committed areas.json and data-wide reachability invariants
@@ -104,7 +104,7 @@ Plans:
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Build-Time Area Index Pipeline | 1/3 | In Progress | - |
+| 1. Build-Time Area Index Pipeline | 2/3 | In Progress | - |
 | 2. Area Search & Picker UI | 0/TBD | Not started | - |
 | 3. Area Shop List & Store Chooser | 0/TBD | Not started | - |
 | 4. Selected-Store Basket Pricing & Empty States | 0/TBD | Not started | - |
