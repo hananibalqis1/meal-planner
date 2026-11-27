@@ -12,17 +12,17 @@ A Malaysian adult can turn body stats into a safe weekly calorie budget, seven d
 
 ### Validated
 
+- ✓ User can search for a grocery area by postcode or town name offline, with state/district context — Phase 2 (`src/lib/areas.ts`)
+- ✓ Every bundled shop remains reachable through a labeled district-level fallback — Phase 2 (`src/lib/areas.ts`, `tests/areas.test.ts`)
 - ✓ User can enter body stats and activity level and receive BMR, TDEE, BMI, a 7-day budget with a TDEE cheat day, and a safety-floor warning — existing (`src/lib/profile.ts`)
 - ✓ User receives a deterministic six-day, four-meal halal plan with rotating protein sources and a movable cheat day — existing (`src/lib/plan.ts`, `src/data/recipes.ts`)
 - ✓ User sees a store-grouped shopping list with real PriceCatcher item names, pack sizes, prices, per-store subtotals and an `as of` date — existing (`src/lib/basket.ts`, `src/components/ShoppingList.tsx`)
-- ✓ User can select state and district; catalog falls back across districts when coverage is thin — existing (`src/lib/catalog.ts`)
+- ✓ User can choose a grocery area by postcode/town with a labeled district fallback, and the choice persists in a version-2 profile — Phase 2 (`src/lib/areas.ts`, `src/components/AreaPicker.tsx`, `src/lib/storage.ts`)
 - ✓ App works offline as an installable PWA with versioned local state — existing (`vite.config.ts`, `src/lib/storage.ts`)
 - ✓ Build-time pipeline produces a compact, attributed snapshot from the three data.gov.my CSVs — existing (`scripts/refresh-data.mjs`)
 
 ### Active
 
-- [ ] User can search for a grocery area by postcode or town name parsed from shop addresses, instead of only picking from a state/district dropdown
-- [ ] Areas without a reliably parsed postcode remain reachable, falling back to their district
 - [ ] User can see the shops available in the chosen area and select which ones to shop at
 - [ ] The basket is priced only from the user-selected stores, with correct per-store totals and provenance
 - [ ] The snapshot contains enough shops per area for the chooser to be useful, without breaking the offline size budget
@@ -55,6 +55,7 @@ The bundled snapshot (`src/data/generated/prices.json`) currently holds 325 shop
 | User selects which shops in the area to price from | Matches the user's intent to see prices at stores they actually visit | — Pending |
 | No map or GPS picker | Dataset has no coordinates; would need external geocoding and break offline-first | ✓ Good |
 | Keep build-time snapshot approach | Prior decision; live prices are a non-goal | ✓ Good |
+| Area picker persisted in a version-2 profile | Replaces state/district dropdowns; requires a v1→v2 migration | ✓ Good |
 
 ## Evolution
 
@@ -74,4 +75,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-11-27 after initialization*
+*Last updated: 2026-11-27 after Phase 2*
