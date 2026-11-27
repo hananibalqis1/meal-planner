@@ -2,11 +2,11 @@
 
 ## What This Is
 
-An offline-first Progressive Web App that helps Malaysian users plan a calorie-deficit week of halal meals and turn it into a priced grocery shopping list. The current app (built and tested) already computes a daily target and weekly budget with one relaxed cheat day, generates six days of four meals, and prices the resulting basket at shops in the user's state and district using a bundled snapshot of data.gov.my PriceCatcher data. This project's next increment is a better way for users to choose their exact grocery area and the stores they actually shop at, so the list reflects local prices more precisely.
+An offline-first Progressive Web App for Malaysian adults that turns body stats into a safe weekly calorie budget, seven days of halal meals, and a priced, store-grouped grocery list. The current app (built and tested) already computes a daily target and weekly budget with one relaxed cheat day, generates six days of four meals, and prices the resulting basket at shops in the user's state and district using a bundled snapshot of data.gov.my PriceCatcher data. This project's next increment is a better way for users to choose their exact grocery area and the stores they actually shop at, so the list reflects local prices more precisely.
 
 ## Core Value
 
-A user can trust that the groceries on their list are available at real shops near them, at prices that match their chosen area.
+A Malaysian adult can turn body stats into a safe weekly calorie budget, seven days of halal meals, and a priced, store-grouped grocery list at shops they actually visit.
 
 ## Requirements
 
