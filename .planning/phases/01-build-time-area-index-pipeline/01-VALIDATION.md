@@ -39,13 +39,13 @@ created: "2026-11-27"
 | Task ID | Plan | Wave | Requirement | Threat Ref | Secure Behavior | Test Type | Automated Command | File Exists | Status |
 |---------|------|------|-------------|------------|-----------------|-----------|-------------------|-------------|--------|
 | TBD (planner) | 01 | 1 | AREA-02 | T-1-01 | Lot/PTD marker rejection; no lot number indexed as postcode | unit (fixture) | `npm test -- tests/pipeline.test.mjs` | ❌ W0 | ⬜ pending |
-| TBD (planner) | 01 | 1 | AREA-02 | T-1-02 | `01000` preserved as 5-char string; numeric query `1000` pads | unit (fixture) | `npm test -- tests/pipeline.test.mjs` | ❌ W0 | ⬜ pending |
-| TBD (planner) | 01 | 1 | AREA-02 | T-1-03 | `81900 KOTA TINGGI` wins over `LOT 37087` | unit (fixture) | `npm test -- tests/pipeline.test.mjs` | ❌ W0 | ⬜ pending |
-| TBD (planner) | 01 | 1 | AREA-02 | T-1-04 | Cross-border prefix keeps postcode; source state/district authoritative | unit (fixture) | `npm test -- tests/pipeline.test.mjs` | ❌ W0 | ⬜ pending |
+| TBD (planner) | 01 | 1 | AREA-02 | T-1-01 | `01000` preserved as 5-char string; numeric query `1000` pads | unit (fixture) | `npm test -- tests/pipeline.test.mjs` | ❌ W0 | ⬜ pending |
+| TBD (planner) | 01 | 1 | AREA-02 | T-1-01 | `81900 KOTA TINGGI` wins over `LOT 37087` | unit (fixture) | `npm test -- tests/pipeline.test.mjs` | ❌ W0 | ⬜ pending |
+| TBD (planner) | 02 | 2 | AREA-02 | T-1-07 | Cross-border prefix keeps postcode; source state/district authoritative (soft prefix signal) | unit (fixture) | `npm test -- tests/pipeline.test.mjs` | ❌ W0 | ⬜ pending |
 | TBD (planner) | 01 | 1 | DATA-01 | T-1-05 | Index derived at build time, committed, no runtime parse | integration (CLI output) | `npm test -- tests/pipeline.test.mjs` | ❌ W0 | ⬜ pending |
-| TBD (planner) | 01 | 2 | DATA-01 | T-1-06 | All 325 shops and 165 districts reachable | data-wide invariant | `npm test -- tests/areas.test.ts` | ❌ W0 | ⬜ pending |
-| TBD (planner) | 01 | 2 | DATA-01 | T-1-07 | Byte gate fails loudly above cap | unit (CLI) | `npm test -- tests/pipeline.test.mjs` | ❌ W0 | ⬜ pending |
-| TBD (planner) | 01 | 2 | DATA-01 | T-1-08 | Deterministic keys across two rebuilds | unit (CLI) | `npm test -- tests/pipeline.test.mjs` | ❌ W0 | ⬜ pending |
+| TBD (planner) | 03 | 3 | DATA-01 | T-1-11 | All 325 shops and 165 districts reachable, each via its own `state|district` fallback record | data-wide invariant | `npm test -- tests/areas.test.ts` | ❌ W0 | ⬜ pending |
+| TBD (planner) | 02 | 2 | DATA-01 | T-1-08 | Byte gate fails loudly above cap | unit (CLI) | `npm test -- tests/pipeline.test.mjs` | ❌ W0 | ⬜ pending |
+| TBD (planner) | 02 | 2 | DATA-01 | T-1-10 | Deterministic keys across two rebuilds | unit (CLI) | `npm test -- tests/pipeline.test.mjs` | ❌ W0 | ⬜ pending |
 
 *Status: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky*
 
