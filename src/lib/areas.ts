@@ -2,7 +2,9 @@
 // fetch, and no RegExp or numeric conversion of user input.
 import areasJson from '../data/generated/areas.json';
 import pricesJson from '../data/generated/prices.json';
-import type { AreaIndex, AreaSearchResult, PriceData } from './types';
+import type {
+  AreaIndex, AreaSearchResult, DistrictArea, PostcodeArea, PriceData, TownArea,
+} from './types';
 
 const index = areasJson as AreaIndex;
 const data = pricesJson as PriceData;
@@ -48,36 +50,103 @@ function numericPostcode(value: string): string | null {
 }
 
 /**
- * Search the bundled area index without any runtime data source.
+ * Search the bundled area index: exact postcode → postcode prefix → town
+ * startsWith → town includes → district name (AREA-01 / AREA-03).
  *
- * The tracer slice wires the exact-postcode branch end to end; ranked town and
- * district branches are added in 02-02 without changing this signature.
+ * Every branch is a literal string comparison — no RegExp or numeric coercion
+ * of user input and no runtime data source. Rows are deduplicated by area key
+ * and capped, with a district row kept whenever any district matched so no
+ * shop becomes unreachable.
  */
 export function searchAreas(query: string): AreaSearchResult[] {
   const trimmed = query.trim();
   if (trimmed.length === 0) return [];
 
+  const normalized = normalize(trimmed);
+  if (normalized.length === 0) return [];
+
   const results: AreaSearchResult[] = [];
+  const seen = new Set<string>();
+
+  const add = (result: AreaSearchResult): void => {
+    if (seen.has(result.key)) return;
+    seen.add(result.key);
+    results.push(result);
+  };
+
+  const addPostcode = (key: string, area: PostcodeArea): void => {
+    const location = premiseLocations[area.premiseCodes[0]];
+    if (!location) return;
+    add({
+      kind: 'postcode',
+      key,
+      label: key,
+      state: location.state,
+      district: location.district,
+      premiseCodes: area.premiseCodes,
+    });
+  };
+
+  const addTown = (key: string, town: TownArea): void => {
+    add({
+      kind: 'town',
+      key,
+      label: town.raw,
+      state: town.state,
+      district: town.district,
+      premiseCodes: town.premiseCodes,
+    });
+  };
+
+  const addDistrict = (key: string, district: DistrictArea): void => {
+    add({
+      kind: 'district',
+      key,
+      label: district.district,
+      state: district.state,
+      district: district.district,
+      premiseCodes: district.premiseCodes,
+    });
+  };
+
   const code = numericPostcode(trimmed);
   if (code !== null) {
-    const area = index.postcodes[code];
-    if (area) {
-      const location = premiseLocations[area.premiseCodes[0]];
-      if (location) {
-        results.push({
-          kind: 'postcode',
-          key: code,
-          label: code,
-          state: location.state,
-          district: location.district,
-          premiseCodes: area.premiseCodes,
-        });
-      }
+    const exact = index.postcodes[code];
+    if (exact) addPostcode(code, exact);
+    for (const [key, area] of Object.entries(index.postcodes)) {
+      if (key.startsWith(code)) addPostcode(key, area);
     }
   }
 
-  // Ranked town/district branches reuse `normalize` and the RESULT_LIMIT cap in 02-02.
-  void normalize;
+  for (const [key, town] of Object.entries(index.towns)) {
+    if (town.normalized.startsWith(normalized)) addTown(key, town);
+  }
+  for (const [key, town] of Object.entries(index.towns)) {
+    if (!town.normalized.startsWith(normalized) && town.normalized.includes(normalized)) {
+      addTown(key, town);
+    }
+  }
 
-  return results.slice(0, RESULT_LIMIT);
+  // An exact district-name match comes first so every one of the 165 districts
+  // is reachable inside the cap, then prefix and substring district matches.
+  const districtName = (district: DistrictArea): string => normalize(district.district);
+  for (const [key, district] of Object.entries(index.districts)) {
+    if (districtName(district) === normalized) addDistrict(key, district);
+  }
+  for (const [key, district] of Object.entries(index.districts)) {
+    const name = districtName(district);
+    if (name !== normalized && name.startsWith(normalized)) addDistrict(key, district);
+  }
+  for (const [key, district] of Object.entries(index.districts)) {
+    const name = districtName(district);
+    if (!name.startsWith(normalized) && name.includes(normalized)) addDistrict(key, district);
+  }
+
+  const capped = results.slice(0, RESULT_LIMIT);
+  const districtRow = results.find(result => result.kind === 'district');
+  if (districtRow !== undefined && !capped.some(result => result.kind === 'district')) {
+    // Reachability backstop: a broad query must not hide every district row.
+    capped[capped.length - 1] = districtRow;
+  }
+  return capped;
 }

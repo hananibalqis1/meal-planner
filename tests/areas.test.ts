@@ -4,6 +4,7 @@
 import { describe, expect, it } from 'vitest';
 import areas from '../src/data/generated/areas.json';
 import prices from '../src/data/generated/prices.json';
+import { searchAreas } from '../src/lib/areas';
 import type { AreaIndex, PriceData } from '../src/lib/types';
 
 const index = areas as AreaIndex;
@@ -69,5 +70,18 @@ describe('committed areas.json data-wide invariants', () => {
   it('keeps rebuild-stable metadata: fixed schemaVersion and no wall-clock timestamp', () => {
     expect(index.meta.schemaVersion).toBe(1);
     expect(index.meta).not.toHaveProperty('generatedAt');
+  });
+
+  it('returns every district name as its own labeled district row within the cap', () => {
+    for (const [key, district] of Object.entries(index.districts)) {
+      const results = searchAreas(district.district);
+      expect(results.length, `${key} search must stay inside the cap`).toBeLessThanOrEqual(8);
+      const row = results.find(result => result.kind === 'district' && result.key === key);
+      expect(row, `${district.district} must stay reachable as a district row`).toBeDefined();
+      expect(row?.state).toBe(district.state);
+      expect(row?.district).toBe(district.district);
+      expect(row?.label).toBe(district.district);
+    }
+    expect(Object.keys(index.districts)).toHaveLength(165);
   });
 });
