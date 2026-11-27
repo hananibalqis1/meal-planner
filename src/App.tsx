@@ -26,6 +26,8 @@ export default function App() {
   // the key) remounts WeekPlanView so its locally seeded log cannot go stale.
   const [planVersion, setPlanVersion] = useState(0);
   const [saveError, setSaveError] = useState<string | null>(null);
+  // Ephemeral store selection: React state only, never part of the saved AppState (D-04).
+  const [selectedCodes, setSelectedCodes] = useState<number[]>([]);
 
   const persist = (next: AppState): void => {
     // Keep the in-memory plan usable even when the browser refuses to store it.
@@ -83,7 +85,15 @@ export default function App() {
     });
   };
 
-  if (!state) return <Onboarding onComplete={start} />;
+  if (!state) {
+    return (
+      <Onboarding
+        onComplete={start}
+        selectedCodes={selectedCodes}
+        onSelectionChange={setSelectedCodes}
+      />
+    );
+  }
 
   const catalog = districtCatalog(data, state.profile.state, state.profile.district);
   return (

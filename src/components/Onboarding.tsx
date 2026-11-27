@@ -6,6 +6,7 @@ import type {
   ActivityLevel, PriceData, Profile, SelectedArea, Sex, Weekday,
 } from '../lib/types';
 import AreaPicker from './AreaPicker';
+import StoreChooser from './StoreChooser';
 
 const data = prices as PriceData;
 const STATES = Object.keys(data.states).sort();
@@ -39,10 +40,12 @@ const DEFAULT_AREA: SelectedArea = {
 
 export interface OnboardingProps {
   onComplete: (profile: Profile) => void;
+  selectedCodes: number[];
+  onSelectionChange: (codes: number[]) => void;
 }
 
 /** Collects every Profile field with a live BMI preview from the shared math. */
-export function Onboarding({ onComplete }: OnboardingProps) {
+export function Onboarding({ onComplete, selectedCodes, onSelectionChange }: OnboardingProps) {
   const [sex, setSex] = useState<Sex>('male');
   const [age, setAge] = useState('30');
   const [weightKg, setWeight] = useState('80');
@@ -82,6 +85,8 @@ export function Onboarding({ onComplete }: OnboardingProps) {
     setArea(next);
     setState(next.state);
     setDistrict(next.district);
+    // Those shops belong to the previous area, so a new choice starts clean (D-08).
+    onSelectionChange([]);
   };
 
   const submit = (event: FormEvent<HTMLFormElement>): void => {
@@ -133,6 +138,7 @@ export function Onboarding({ onComplete }: OnboardingProps) {
         </select>
       </div>
       <AreaPicker value={area} onSelect={selectArea} />
+      <StoreChooser area={area} selectedCodes={selectedCodes} onChange={onSelectionChange} />
       <div className="field">
         <label htmlFor="cheat-day">Cheat day</label>
         <select id="cheat-day" value={cheatDay}

@@ -1,0 +1,95 @@
+import { shopsForArea } from '../lib/shops';
+import type { PremisePrice, SelectedArea } from '../lib/types';
+
+export interface StoreChooserProps {
+  area: SelectedArea | null;
+  selectedCodes: number[];
+  onChange: (codes: number[]) => void;
+}
+
+const HEADING = 'Shops in your area';
+const EMPTY_HEADING = 'No shops found in this area';
+const EMPTY_BODY = 'Try choosing a different grocery area, then pick the shops you actually visit.';
+const ERROR_COPY = "We couldn't load shops for this area. Choose another area and try again.";
+const SELECT_ALL_LABEL = 'Select all shops';
+const CLEAR_LABEL = 'Clear selection';
+
+/** Resolution is synchronous over bundled JSON; keep documented copy off raw errors. */
+function safeShops(area: SelectedArea | null): { shops: PremisePrice[]; error: boolean } {
+  if (area === null) return { shops: [], error: false };
+  try {
+    return { shops: shopsForArea(area), error: false };
+  } catch {
+    return { shops: [], error: true };
+  }
+}
+
+/** Inline multi-select over the chosen area's shops. Nothing here persists (D-04). */
+export function StoreChooser({ area, selectedCodes, onChange }: StoreChooserProps) {
+  const { shops, error } = safeShops(area);
+  const count = selectedCodes.length;
+
+  const toggle = (code: number): void => {
+    onChange(
+      selectedCodes.includes(code)
+        ? selectedCodes.filter(selected => selected !== code)
+        : [...selectedCodes, code],
+    );
+  };
+
+  return (
+    <section className="card store-chooser">
+      <h2>{HEADING}</h2>
+      <p className="store-chooser__count" role="status">
+        {count === 0 ? '0 selected' : count === 1 ? '1 selected' : `${count} selected`}
+      </p>
+      {error ? (
+        <p className="store-chooser__empty" role="alert">{ERROR_COPY}</p>
+      ) : shops.length === 0 ? (
+        <div className="store-chooser__empty">
+          <h3>{EMPTY_HEADING}</h3>
+          <p>{EMPTY_BODY}</p>
+        </div>
+      ) : (
+        <>
+          <div className="store-chooser__actions">
+            <button type="button" onClick={() => onChange(shops.map(shop => shop.premiseCode))}>
+              {SELECT_ALL_LABEL}
+            </button>
+            <button type="button" onClick={() => onChange([])}>{CLEAR_LABEL}</button>
+          </div>
+          <div className="area-picker__list store-chooser__list">
+            {shops.map(shop => {
+              const id = `store-${shop.premiseCode}`;
+              const checked = selectedCodes.includes(shop.premiseCode);
+              return (
+                <div
+                  key={id}
+                  className={
+                    checked
+                      ? 'area-picker__row store-chooser__row store-chooser__row--selected'
+                      : 'area-picker__row store-chooser__row'
+                  }
+                >
+                  <input
+                    type="checkbox"
+                    id={id}
+                    aria-label={`Select ${shop.premise} — ${shop.address}`}
+                    checked={checked}
+                    onChange={() => toggle(shop.premiseCode)}
+                  />
+                  <label htmlFor={id}>
+                    <span className="store-chooser__name">{shop.premise}</span>
+                    <span className="store-chooser__address">{shop.address}</span>
+                  </label>
+                </div>
+              );
+            })}
+          </div>
+        </>
+      )}
+    </section>
+  );
+}
+
+export default StoreChooser;

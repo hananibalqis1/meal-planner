@@ -2,13 +2,27 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { Onboarding } from '../src/components/Onboarding';
+import { shopsForArea } from '../src/lib/shops';
+import type { SelectedArea } from '../src/lib/types';
 
-afterEach(cleanup);
+/** The same deterministic default area the host uses before any search. */
+const DEFAULT_AREA: SelectedArea = {
+  kind: 'district',
+  key: 'Johor|Batu Pahat',
+  label: 'Batu Pahat',
+  state: 'Johor',
+  district: 'Batu Pahat',
+};
+
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+});
 
 describe('Onboarding', () => {
   it('shows live BMI and calls onComplete with the selected cheat day', async () => {
     const fn = vi.fn();
-    render(<Onboarding onComplete={fn} />);
+    render(<Onboarding onComplete={fn} selectedCodes={[]} onSelectionChange={vi.fn()} />);
     fireEvent.change(screen.getByLabelText(/sex/i), { target: { value: 'male' } });
     fireEvent.change(screen.getByLabelText(/age/i), { target: { value: '30' } });
     fireEvent.change(screen.getByLabelText(/weight/i), { target: { value: '80' } });
@@ -22,12 +36,12 @@ describe('Onboarding', () => {
   });
 
   it('preselects Sunday as the cheat day', () => {
-    render(<Onboarding onComplete={vi.fn()} />);
+    render(<Onboarding onComplete={vi.fn()} selectedCodes={[]} onSelectionChange={vi.fn()} />);
     expect(screen.getByLabelText(/cheat day/i)).toHaveValue('sunday');
   });
 
   it('renders the area picker in place of the state and district dropdowns', () => {
-    render(<Onboarding onComplete={vi.fn()} />);
+    render(<Onboarding onComplete={vi.fn()} selectedCodes={[]} onSelectionChange={vi.fn()} />);
     expect(screen.getByLabelText(/search area by postcode or town/i)).toBeInTheDocument();
     expect(screen.queryByLabelText(/^state$/i)).not.toBeInTheDocument();
     expect(screen.queryByLabelText(/^district$/i)).not.toBeInTheDocument();
@@ -35,7 +49,7 @@ describe('Onboarding', () => {
 
   it('submits the deterministic default area when no query is typed', () => {
     const fn = vi.fn();
-    render(<Onboarding onComplete={fn} />);
+    render(<Onboarding onComplete={fn} selectedCodes={[]} onSelectionChange={vi.fn()} />);
     expect(screen.getByLabelText(/search area by postcode or town/i)).toHaveValue('');
     fireEvent.click(screen.getByRole('button', { name: /start my plan/i }));
     expect(fn).toHaveBeenCalledWith(expect.objectContaining({
@@ -49,7 +63,7 @@ describe('Onboarding', () => {
 
   it('selects a searched area row and completes with its derived location', () => {
     const fn = vi.fn();
-    render(<Onboarding onComplete={fn} />);
+    render(<Onboarding onComplete={fn} selectedCodes={[]} onSelectionChange={vi.fn()} />);
     fireEvent.change(screen.getByLabelText(/search area by postcode or town/i), {
       target: { value: '01000' },
     });
@@ -65,7 +79,7 @@ describe('Onboarding', () => {
   });
 
   it('updates the BMI preview when the weight changes', () => {
-    render(<Onboarding onComplete={vi.fn()} />);
+    render(<Onboarding onComplete={vi.fn()} selectedCodes={[]} onSelectionChange={vi.fn()} />);
     fireEvent.change(screen.getByLabelText(/weight/i), { target: { value: '70' } });
     // 70 kg / (1.75 m)^2 = 22.857... -> 22.9
     expect(screen.getByText(/22\.9/)).toBeInTheDocument();
@@ -73,7 +87,7 @@ describe('Onboarding', () => {
 
   it('reports a validation error thrown for an implausible age without completing', () => {
     const fn = vi.fn();
-    render(<Onboarding onComplete={fn} />);
+    render(<Onboarding onComplete={fn} selectedCodes={[]} onSelectionChange={vi.fn()} />);
     fireEvent.change(screen.getByLabelText(/age/i), { target: { value: '12' } });
     fireEvent.click(screen.getByRole('button', { name: /start my plan/i }));
     expect(screen.getByRole('alert')).toHaveTextContent(/invalid age/i);
@@ -81,11 +95,44 @@ describe('Onboarding', () => {
   });
 
   it('clears the validation error as soon as any field is edited', () => {
-    render(<Onboarding onComplete={vi.fn()} />);
+    render(<Onboarding onComplete={vi.fn()} selectedCodes={[]} onSelectionChange={vi.fn()} />);
     fireEvent.change(screen.getByLabelText(/age/i), { target: { value: '12' } });
     fireEvent.click(screen.getByRole('button', { name: /start my plan/i }));
     expect(screen.getByRole('alert')).toBeInTheDocument();
     fireEvent.change(screen.getByLabelText(/height/i), { target: { value: '180' } });
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
+  it('resolves shops, clears selection on area change and never persists it', () => {
+    const setItem = vi.spyOn(Storage.prototype, 'setItem');
+    const onSelectionChange = vi.fn();
+    const { rerender } = render(
+      <Onboarding onComplete={vi.fn()} selectedCodes={[]} onSelectionChange={onSelectionChange} />,
+    );
+
+    expect(screen.getByText('Shops in your area')).toBeInTheDocument();
+    expect(screen.getByText('0 selected')).toHaveAttribute('role', 'status');
+
+    const shop = shopsForArea(DEFAULT_AREA)[0];
+    rerender(
+      <Onboarding
+        onComplete={vi.fn()}
+        selectedCodes={[shop.premiseCode]}
+        onSelectionChange={onSelectionChange}
+      />,
+    );
+    expect(screen.getByRole('checkbox', {
+      name: `Select ${shop.premise} — ${shop.address}`,
+    })).toBeChecked();
+    expect(screen.getByText('1 selected')).toHaveAttribute('role', 'status');
+    expect(setItem).not.toHaveBeenCalled();
+
+    // A newly chosen area owns different shops, so the previous selection clears.
+    fireEvent.change(screen.getByLabelText(/search area by postcode or town/i), {
+      target: { value: '01000' },
+    });
+    fireEvent.click(screen.getByRole('option', { name: /01000.*Perlis.*Kangar/i }));
+    expect(onSelectionChange).toHaveBeenCalledWith([]);
+    expect(setItem).not.toHaveBeenCalled();
   });
 });
