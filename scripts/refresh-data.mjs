@@ -361,6 +361,7 @@ function main() {
     }
     mkdirSync(dirname(options.output), { recursive: true });
     writeFileSync(areasPath, areasJson, 'utf8');
+    console.log(`  kept: premises=${areas.meta.counts.premises}, districts=${areas.meta.counts.districts}`);
     console.log(`  wrote ${areasPath} (${(areasBytes / 1024 / 1024).toFixed(2)} MB, compact JSON) from snapshot`);
     console.log(`  combined generated data: ${(combined / 1024 / 1024).toFixed(2)} MB / ${(options.maxBytes / 1024 / 1024).toFixed(2)} MB ceiling`);
     return;
