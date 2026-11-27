@@ -113,7 +113,7 @@ Each task was committed atomically:
 1. **Task 1 (tracer): End-to-end chosen area → shop list → checkbox selection → App state** — `8bc506d` (feat)
 2. **Task 2: Prove premise-code resolution invariants over the committed snapshot** — `c0fb0f3` (test)
 
-**Plan metadata:** pending final commit (docs: complete 03-01 plan)
+**Plan metadata:** `0707c9e` (docs: complete 03-01 plan)
 
 ## Files Created/Modified
 
