@@ -7,9 +7,9 @@
 
 ### Area Search
 
-- [ ] **AREA-01**: User can search for a grocery area by postcode or town name using a build-time index, offline, without a backend or geocoder
+- [x] **AREA-01**: User can search for a grocery area by postcode or town name using a build-time index, offline, without a backend or geocoder
 - [x] **AREA-02**: The parser validates 5-digit address tokens against state/positional evidence, rejects lot/PTD identifiers, and preserves leading zeros (e.g. `01000`)
-- [ ] **AREA-03**: User can still reach shops with no reliable postcode/town through a labeled district-level fallback result
+- [x] **AREA-03**: User can still reach shops with no reliable postcode/town through a labeled district-level fallback result
 
 ### Store Selection
 
@@ -63,9 +63,9 @@
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| AREA-01 | Phase 2 | Pending |
+| AREA-01 | Phase 2 | Complete |
 | AREA-02 | Phase 1 | Complete |
-| AREA-03 | Phase 2 | Pending |
+| AREA-03 | Phase 2 | Complete |
 | STORE-01 | Phase 3 | Pending |
 | STORE-02 | Phase 3 | Pending |
 | BASKET-01 | Phase 4 | Pending |
