@@ -1,13 +1,18 @@
-// tests/storage.test.ts
+// tests/storage.test.ts — versioned localStorage guard, v1->v2 area migration.
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { loadState, saveState } from '../src/lib/storage';
+import {
+  loadState, saveState, STORAGE_KEY, STATE_VERSION,
+} from '../src/lib/storage';
 import type { AppState } from '../src/lib/storage';
 import type { Basket, Budget, Profile, WeekPlan, Weekday } from '../src/lib/types';
 
 const profile: Profile = {
   sex: 'male', age: 30, weightKg: 80, heightCm: 175,
   activity: 'moderate', cheatDay: 'sunday', state: 'Selangor', district: 'Petaling',
-  area: { kind: 'district', key: 'Selangor|Petaling', label: 'Petaling', state: 'Selangor', district: 'Petaling' },
+  area: {
+    kind: 'district', key: 'Selangor|Petaling', label: 'Petaling',
+    state: 'Selangor', district: 'Petaling',
+  },
 };
 
 // Hand-written fixtures: nothing here is produced by the code under test.
@@ -48,18 +53,20 @@ const basket: Basket = {
   sourceNote: 'Test prices',
 };
 
+const cheatLog: Record<Weekday, number> = {
+  monday: 0, tuesday: 0, wednesday: 250, thursday: 0,
+  friday: 0, saturday: 0, sunday: 0,
+};
+
 describe('versioned localStorage state', () => {
   beforeEach(() => localStorage.clear());
 
-  it('round-trips state and ignores an old version', () => {
+  it('round-trips a version 2 state', () => {
     const state: AppState = {
-      version: 2, profile, budget, plan, basket,
-      cheatLog: {} as Record<Weekday, number>,
+      version: STATE_VERSION, profile, budget, plan, basket, cheatLog,
     };
     saveState(state);
     expect(loadState()).toEqual(state);
-    localStorage.setItem('meal-planner', JSON.stringify({ version: 0, profile }));
-    expect(loadState()).toBeNull();
   });
 
   it('returns null when nothing has been saved', () => {
@@ -67,44 +74,71 @@ describe('versioned localStorage state', () => {
   });
 
   it('returns null when the stored JSON is corrupt', () => {
-    localStorage.setItem('meal-planner', '{not valid json');
+    localStorage.setItem(STORAGE_KEY, '{not valid json');
     expect(loadState()).toBeNull();
   });
 
-  it('returns null for an incompatible future version', () => {
-    localStorage.setItem('meal-planner', JSON.stringify({ version: 3, profile }));
+  it('rejects an unknown future version', () => {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ version: 3, profile }));
     expect(loadState()).toBeNull();
+  });
+
+  it('migrates a legacy version 1 payload without losing data', () => {
+    // Emulate a genuine v1 payload: no area field, with Perlis / Kangar context.
+    const { area: _area, ...legacyProfile } = {
+      ...profile, state: 'Perlis', district: 'Kangar',
+    };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      version: 1, profile: legacyProfile, budget, plan, basket, cheatLog,
+    }));
+
+    const loaded = loadState();
+    expect(loaded).not.toBeNull();
+    expect(loaded?.version).toBe(2);
+    expect(loaded?.plan).toEqual(plan);
+    expect(loaded?.basket).toEqual(basket);
+    expect(loaded?.cheatLog).toEqual(cheatLog);
+    expect(loaded?.profile.state).toBe('Perlis');
+    expect(loaded?.profile.district).toBe('Kangar');
+    expect(loaded?.profile.area).toEqual({
+      kind: 'district', key: 'Perlis|Kangar', label: 'Kangar',
+      state: 'Perlis', district: 'Kangar',
+    });
   });
 
   it('returns null for a version-1 payload missing required state', () => {
-    localStorage.setItem('meal-planner', JSON.stringify({ version: 1, profile }));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ version: 1, profile }));
     expect(loadState()).toBeNull();
   });
 
   it('returns null for a structurally corrupt version-1 payload', () => {
-    localStorage.setItem('meal-planner', JSON.stringify({
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
       version: 1, profile: {}, budget: {}, plan: {}, basket: {}, cheatLog: {},
     }));
     expect(loadState()).toBeNull();
   });
 
   it.each<[string, unknown]>([
-    ['profile.sex', { version: 1, profile: { ...profile, sex: 'other' }, budget, plan, basket, cheatLog: {} }],
-    ['profile.activity', { version: 1, profile: { ...profile, activity: 'superhuman' }, budget, plan, basket, cheatLog: {} }],
-    ['profile.cheatDay', { version: 1, profile: { ...profile, cheatDay: 'funday' }, budget, plan, basket, cheatLog: {} }],
-    ['profile.state', { version: 1, profile: { ...profile, state: 42 }, budget, plan, basket, cheatLog: {} }],
-    ['profile.district', { version: 1, profile: { ...profile, district: '' }, budget, plan, basket, cheatLog: {} }],
-    ['profile.age', { version: 1, profile: { ...profile, age: '30' }, budget, plan, basket, cheatLog: {} }],
-    ['budget.bmi', { version: 1, profile, budget: { ...budget, bmi: '26.1' }, plan, basket, cheatLog: {} }],
-    ['plan.warnings', { version: 1, profile, budget, plan: { ...plan, warnings: null }, basket, cheatLog: {} }],
-    ['plan.days', { version: 1, profile, budget, plan: { ...plan, days: {} }, basket, cheatLog: {} }],
-    ['plan.budget', { version: 1, profile, budget, plan: { ...plan, budget: {} }, basket, cheatLog: {} }],
-    ['basket.stores', { version: 1, profile, budget, plan, basket: { ...basket, stores: {} }, cheatLog: {} }],
-    ['basket.grandTotal', { version: 1, profile, budget, plan, basket: { ...basket, grandTotal: '10' }, cheatLog: {} }],
-    ['basket.unpriced', { version: 1, profile, budget, plan, basket: { ...basket, unpriced: {} }, cheatLog: {} }],
-    ['cheatLog', { version: 1, profile, budget, plan, basket, cheatLog: [] }],
+    ['profile.area.kind', { version: 2, profile: { ...profile, area: { ...profile.area, kind: 'city' } }, budget, plan, basket, cheatLog }],
+    ['profile.area.key', { version: 2, profile: { ...profile, area: { ...profile.area, key: 42 } }, budget, plan, basket, cheatLog }],
+    ['profile.area.label', { version: 2, profile: { ...profile, area: { ...profile.area, label: '' } }, budget, plan, basket, cheatLog }],
+    ['profile.area', { version: 2, profile: { ...profile, area: null }, budget, plan, basket, cheatLog }],
+    ['profile.sex', { version: 2, profile: { ...profile, sex: 'other' }, budget, plan, basket, cheatLog }],
+    ['profile.activity', { version: 2, profile: { ...profile, activity: 'superhuman' }, budget, plan, basket, cheatLog }],
+    ['profile.cheatDay', { version: 2, profile: { ...profile, cheatDay: 'funday' }, budget, plan, basket, cheatLog }],
+    ['profile.state', { version: 2, profile: { ...profile, state: 42 }, budget, plan, basket, cheatLog }],
+    ['profile.district', { version: 2, profile: { ...profile, district: '' }, budget, plan, basket, cheatLog }],
+    ['profile.age', { version: 2, profile: { ...profile, age: '30' }, budget, plan, basket, cheatLog }],
+    ['budget.bmi', { version: 2, profile, budget: { ...budget, bmi: '26.1' }, plan, basket, cheatLog }],
+    ['plan.warnings', { version: 2, profile, budget, plan: { ...plan, warnings: null }, basket, cheatLog }],
+    ['plan.days', { version: 2, profile, budget, plan: { ...plan, days: {} }, basket, cheatLog }],
+    ['plan.budget', { version: 2, profile, budget, plan: { ...plan, budget: {} }, basket, cheatLog }],
+    ['basket.stores', { version: 2, profile, budget, plan, basket: { ...basket, stores: {} }, cheatLog }],
+    ['basket.grandTotal', { version: 2, profile, budget, plan, basket: { ...basket, grandTotal: '10' }, cheatLog }],
+    ['basket.unpriced', { version: 2, profile, budget, plan, basket: { ...basket, unpriced: {} }, cheatLog }],
+    ['cheatLog', { version: 2, profile, budget, plan, basket, cheatLog: [] }],
   ])('returns null when %s has the wrong type', (_field, payload) => {
-    localStorage.setItem('meal-planner', JSON.stringify(payload));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
     expect(loadState()).toBeNull();
   });
 
@@ -112,8 +146,7 @@ describe('versioned localStorage state', () => {
     const spy = vi.spyOn(Storage.prototype, 'setItem')
       .mockImplementationOnce(() => { throw new DOMException('full', 'QuotaExceededError'); });
     const state: AppState = {
-      version: 2, profile, budget, plan, basket,
-      cheatLog: {} as Record<Weekday, number>,
+      version: STATE_VERSION, profile, budget, plan, basket, cheatLog,
     };
     try {
       expect(() => saveState(state)).toThrow(/could not save.*storage is full/i);

@@ -44,12 +44,18 @@ function isInRange(value: unknown, min: number, max: number): boolean {
   return typeof value === 'number' && Number.isFinite(value) && value >= min && value <= max;
 }
 
-/** The area must carry a closed kind and non-empty key/label before it is trusted. */
+/**
+ * The version-2 contract requires the whole selected area: a closed kind, a
+ * non-empty key/label, and the state/district derived from the chosen index
+ * record. A malformed or partial area is never trusted on load.
+ */
 function isSelectedArea(value: unknown): boolean {
   return isRecord(value) &&
     isEnum(value.kind, AREA_KINDS) &&
     typeof value.key === 'string' && value.key.trim().length > 0 &&
-    typeof value.label === 'string' && value.label.trim().length > 0;
+    typeof value.label === 'string' && value.label.trim().length > 0 &&
+    typeof value.state === 'string' && value.state.trim().length > 0 &&
+    typeof value.district === 'string' && value.district.trim().length > 0;
 }
 
 function isProfile(value: unknown): value is Profile {
