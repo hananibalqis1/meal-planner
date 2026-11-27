@@ -95,6 +95,75 @@ h2 {
   font: inherit;
 }
 
+/* Area picker: panel, capped scroll list, 44px rows and long-text backstops. */
+.area-picker {
+  margin: 0.75rem 0 1.5rem;
+}
+
+.area-picker__input {
+  min-height: 2.75rem;
+}
+
+.area-picker__hint,
+.area-picker__count {
+  font-size: 0.9rem;
+  margin: 0.5rem 0;
+}
+
+.area-picker__list {
+  max-height: 18rem;
+  overflow-y: auto;
+  margin: 0.5rem 0 0;
+}
+
+.area-picker__row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 1rem;
+  margin-bottom: 0.5rem;
+  border: 1px solid #c8e6c9;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.area-picker__row[aria-selected='true'] {
+  border-color: #1b5e20;
+  background: #f1f8e9;
+}
+
+.area-picker__row:focus-visible {
+  outline: 3px solid #ff8f00;
+  outline-offset: 2px;
+}
+
+.area-picker__label {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.area-picker__meta,
+.area-picker__fallback,
+.area-picker__badge {
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+
+.area-picker__badge {
+  align-self: flex-start;
+  font-weight: 600;
+  color: #436b47;
+}
+
+.area-picker__empty h3 {
+  margin: 0.5rem 0;
+}
+
+.area-picker__empty p {
+  margin: 0.5rem 0;
+}
+
 button {
   padding: 0.6rem 1rem;
   border: 1px solid #1b5e20;

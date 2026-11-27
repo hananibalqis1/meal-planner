@@ -8,10 +8,26 @@ export interface AreaPickerProps {
   onSelect: (area: SelectedArea) => void;
 }
 
+const EMPTY_HEADING = 'No areas found';
+const EMPTY_BODY = 'Try a 5-digit postcode such as 01000, or type a town or district name.';
+const ERROR_COPY =
+  "We couldn't read that search. Try a 5-digit postcode (for example 01000) or a shorter town name.";
+const LEADING_ZERO_HINT = 'Postcodes include a leading zero, e.g. 01000.';
+const DISTRICT_FALLBACK_LABEL = 'District area — includes shops without a reliable postcode';
+
 function badge(kind: AreaSearchResult['kind']): string {
   if (kind === 'postcode') return 'Postcode';
   if (kind === 'town') return 'Town';
   return 'District area';
+}
+
+/** Literal search cannot throw; keep the documented copy off the DOM if it ever does. */
+function safeSearch(query: string): { results: AreaSearchResult[]; error: boolean } {
+  try {
+    return { results: searchAreas(query), error: false };
+  } catch {
+    return { results: [], error: true };
+  }
 }
 
 /**
@@ -20,7 +36,7 @@ function badge(kind: AreaSearchResult['kind']): string {
  */
 export function AreaPicker({ value, onSelect }: AreaPickerProps) {
   const [query, setQuery] = useState('');
-  const results = searchAreas(query);
+  const { results, error } = safeSearch(query);
 
   const choose = (result: AreaSearchResult): void => {
     onSelect({
@@ -43,34 +59,57 @@ export function AreaPicker({ value, onSelect }: AreaPickerProps) {
   };
 
   return (
-    <div className="area-picker">
-      <label htmlFor="area-search">Grocery area</label>
-      <input
-        id="area-search"
-        aria-label="Search area by postcode or town"
-        value={query}
-        onChange={event => setQuery(event.target.value)}
-      />
-      <div role="listbox" aria-label="Area search results">
-        {results.map(result => {
-          const selected =
-            value !== null && value.kind === result.kind && value.key === result.key;
-          return (
-            <div
-              key={`${result.kind}|${result.key}`}
-              role="option"
-              aria-selected={selected}
-              tabIndex={0}
-              onClick={() => choose(result)}
-              onKeyDown={event => onRowKeyDown(event, result)}
-            >
-              <span>{result.label}</span>
-              <span>{result.state} · {result.district}</span>
-              <span>{badge(result.kind)}</span>
-            </div>
-          );
-        })}
+    <div className="area-picker card">
+      <div className="field">
+        <label htmlFor="area-search">Grocery area</label>
+        <input
+          id="area-search"
+          className="area-picker__input"
+          aria-label="Search area by postcode or town"
+          value={query}
+          onChange={event => setQuery(event.target.value)}
+        />
       </div>
+      <p className="area-picker__hint">{LEADING_ZERO_HINT}</p>
+
+      {error ? (
+        <p className="area-picker__empty" role="alert">{ERROR_COPY}</p>
+      ) : results.length === 0 ? (
+        <div className="area-picker__empty">
+          <h3>{EMPTY_HEADING}</h3>
+          <p>{EMPTY_BODY}</p>
+        </div>
+      ) : (
+        <>
+          <p className="area-picker__count" role="status">
+            {results.length === 1 ? '1 area found' : `${results.length} areas found`}
+          </p>
+          <div className="area-picker__list" role="listbox" aria-label="Area search results">
+            {results.map(result => {
+              const selected =
+                value !== null && value.kind === result.kind && value.key === result.key;
+              return (
+                <div
+                  key={`${result.kind}|${result.key}`}
+                  className="area-picker__row"
+                  role="option"
+                  aria-selected={selected}
+                  tabIndex={0}
+                  onClick={() => choose(result)}
+                  onKeyDown={event => onRowKeyDown(event, result)}
+                >
+                  <span className="area-picker__label">{result.label}</span>
+                  <span className="area-picker__meta">{result.state} · {result.district}</span>
+                  {result.kind === 'district' && (
+                    <span className="area-picker__fallback">{DISTRICT_FALLBACK_LABEL}</span>
+                  )}
+                  <span className="area-picker__badge">{badge(result.kind)}</span>
+                </div>
+              );
+            })}
+          </div>
+        </>
+      )}
     </div>
   );
 }
