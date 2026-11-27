@@ -1,7 +1,7 @@
 # Requirements: Meal Planner
 
 **Defined:** 2026-11-27
-**Core Value:** A user can trust that the groceries on their list are available at real shops near them, at prices that match their chosen area.
+**Core Value:** A Malaysian adult can turn body stats into a safe weekly calorie budget, seven days of halal meals, and a priced, store-grouped grocery list at shops they actually visit.
 
 ## v1 Requirements
 
@@ -63,21 +63,21 @@
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| AREA-01 | — | Pending |
-| AREA-02 | — | Pending |
-| AREA-03 | — | Pending |
-| STORE-01 | — | Pending |
-| STORE-02 | — | Pending |
-| BASKET-01 | — | Pending |
-| BASKET-02 | — | Pending |
-| DATA-01 | — | Pending |
-| DATA-02 | — | Pending |
+| AREA-01 | Phase 2 | Pending |
+| AREA-02 | Phase 1 | Pending |
+| AREA-03 | Phase 2 | Pending |
+| STORE-01 | Phase 3 | Pending |
+| STORE-02 | Phase 3 | Pending |
+| BASKET-01 | Phase 4 | Pending |
+| BASKET-02 | Phase 4 | Pending |
+| DATA-01 | Phase 1 | Pending |
+| DATA-02 | Phase 5 | Pending |
 
 **Coverage:**
 - v1 requirements: 9 total
-- Mapped to phases: 0
-- Unmapped: 9 ⚠️
+- Mapped to phases: 9
+- Unmapped: 0 ✓
 
 ---
 *Requirements defined: 2026-11-27*
-*Last updated: 2026-11-27 after initial definition*
+*Last updated: 2026-11-27 after roadmap creation*
