@@ -1,6 +1,6 @@
 // tests/pipeline.test.mjs
 import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { test as nodeTest } from 'node:test';
 import { it as vitestIt } from 'vitest';
 import assert from 'node:assert/strict';
@@ -121,4 +121,36 @@ test('fixtures cover exactly codes 1-4 and 10-15 with recent item-1 prices', () 
     assert.ok(prices.some(row => row.item_code === '1' && row.date >= '2026-11-20' && row.premise_code === code),
       `premise ${code} needs a recent item_code 1 price row`);
   }
+});
+
+// Determinism and the offline byte ceiling (DATA-01).
+test('two CLI runs with the same fixtures produce byte-identical areas JSON', () => {
+  const first = '/tmp/opencode/meal-planner-det-1/prices.json';
+  const second = '/tmp/opencode/meal-planner-det-2/prices.json';
+  for (const out of [first, second]) {
+    execFileSync(process.execPath, ['scripts/refresh-data.mjs',
+      '--input-dir', 'scripts/fixtures/pricecatcher', '--output', out, '--window-days', '30']);
+  }
+  const firstAreas = readFileSync('/tmp/opencode/meal-planner-det-1/areas.json', 'utf8');
+  const secondAreas = readFileSync('/tmp/opencode/meal-planner-det-2/areas.json', 'utf8');
+  assert.equal(firstAreas, secondAreas);
+});
+
+test('an oversized combined artifact fails loudly with an exceeds message', () => {
+  assert.throws(
+    () => execFileSync(process.execPath, ['scripts/refresh-data.mjs',
+      '--input-dir', 'scripts/fixtures/pricecatcher', '--output', output,
+      '--max-bytes', '1', '--window-days', '30'], { stdio: 'pipe' }),
+    /exceeds/,
+  );
+});
+
+test('--from-snapshot regenerates only the areas artifact from committed prices', () => {
+  const snapshotOutput = '/tmp/opencode/meal-planner-snapshot/prices.json';
+  execFileSync(process.execPath, ['scripts/refresh-data.mjs',
+    '--from-snapshot', 'src/data/generated/prices.json',
+    '--output', snapshotOutput]);
+  const snapshotAreas = JSON.parse(readFileSync('/tmp/opencode/meal-planner-snapshot/areas.json', 'utf8'));
+  assert.equal(snapshotAreas.meta.counts.premises, 325);
+  assert.ok(!existsSync(snapshotOutput), 'snapshot mode must not write the prices artifact');
 });

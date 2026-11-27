@@ -10,7 +10,7 @@
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { parseCsv } from './csv.mjs';
-import { deriveAreaIndex, MAX_GENERATED_BYTES } from './area-index.mjs';
+import { deriveAreaIndex, flattenPremises, MAX_GENERATED_BYTES } from './area-index.mjs';
 
 const SOURCE_BASE_URL = 'https://storage.data.gov.my/pricecatcher/';
 const ITEM_URL = `${SOURCE_BASE_URL}lookup_item.csv`;
@@ -63,11 +63,15 @@ function parseArgs(argv) {
     'input-dir': join(process.cwd(), 'data', 'pricecatcher'),
     output: join(process.cwd(), 'src', 'data', 'generated', 'prices.json'),
     'window-days': '30',
+    'max-bytes': String(MAX_GENERATED_BYTES),
+    'from-snapshot': '',
   };
   for (let i = 0; i < argv.length; i += 1) {
     const flag = argv[i];
     if (flag === '--help' || flag === '-h') {
       console.log('Usage: node scripts/refresh-data.mjs --input-dir DIR --output FILE --window-days N');
+      console.log('  --max-bytes N        Combined prices+areas byte ceiling (default: 2097152)');
+      console.log('  --from-snapshot FILE Derive only areas.json from a committed prices.json');
       process.exit(0);
     }
     if (!flag.startsWith('--') || !(flag.slice(2) in options)) {
@@ -81,7 +85,17 @@ function parseArgs(argv) {
   if (!Number.isInteger(windowDays) || windowDays <= 0) {
     throw new Error(`--window-days must be a positive integer, got: ${options['window-days']}`);
   }
-  return { inputDir: resolve(options['input-dir']), output: resolve(options.output), windowDays };
+  const maxBytes = Number(options['max-bytes']);
+  if (!Number.isInteger(maxBytes) || maxBytes <= 0) {
+    throw new Error(`--max-bytes must be a positive integer, got: ${options['max-bytes']}`);
+  }
+  return {
+    inputDir: resolve(options['input-dir']),
+    output: resolve(options.output),
+    windowDays,
+    maxBytes,
+    fromSnapshot: options['from-snapshot'] ? resolve(options['from-snapshot']) : null,
+  };
 }
 
 function round2(value) {
@@ -295,7 +309,7 @@ function buildSnapshot({ inputDir, windowDays }) {
   };
 }
 
-function printReport({ payload, stats, newestDate, cutoffDate, selected, locationCount }, output, bytes, areasPath, areasBytes) {
+function printReport({ payload, stats, newestDate, cutoffDate, selected, locationCount, areas }, output, bytes, areasPath, areasBytes, combined, maxBytes) {
   const premises = selected;
   const itemCount = premises.reduce((total, shop) => total + shop.items.length, 0);
   const stateNames = Object.keys(payload.states);
@@ -320,25 +334,51 @@ function printReport({ payload, stats, newestDate, cutoffDate, selected, locatio
   for (const shop of top) {
     console.log(`    ${shop.premiseCode} ${shop.premise} (${shop.premiseType}) — ${shop.items.length} items`);
   }
+  const postcodeShops = new Set(Object.values(areas.postcodes).flatMap((record) => record.premiseCodes)).size;
+  const fallbackShops = premises.length - postcodeShops;
+  console.log(`  parse: postcode shops=${postcodeShops}, fallback shops=${fallbackShops},`);
+  console.log(`    distinct postcodes=${areas.meta.counts.postcodes}, towns=${areas.meta.counts.towns}, districts=${areas.meta.counts.districts}`);
   console.log(`  wrote ${output} (${(bytes / 1024 / 1024).toFixed(2)} MB, compact JSON)`);
   console.log(`  wrote ${areasPath} (${(areasBytes / 1024 / 1024).toFixed(2)} MB, compact JSON)`);
+  console.log(`  combined generated data: ${(combined / 1024 / 1024).toFixed(2)} MB / ${(maxBytes / 1024 / 1024).toFixed(2)} MB ceiling`);
 }
 
 function main() {
   const options = parseArgs(process.argv.slice(2));
+  const areasPath = join(dirname(options.output), 'areas.json');
+
+  if (options.fromSnapshot) {
+    // Snapshot mode skips CSV reading entirely and regenerates only the index.
+    const pricesJson = readFileSync(options.fromSnapshot, 'utf8');
+    const priceData = JSON.parse(pricesJson);
+    const areas = deriveAreaIndex(flattenPremises(priceData), LICENSE);
+    const areasJson = JSON.stringify(areas);
+    const pricesBytes = Buffer.byteLength(pricesJson, 'utf8');
+    const areasBytes = Buffer.byteLength(areasJson, 'utf8');
+    const combined = pricesBytes + areasBytes;
+    if (combined > options.maxBytes) {
+      throw new Error(`generated data ${combined} bytes exceeds the ${options.maxBytes} byte offline budget`);
+    }
+    mkdirSync(dirname(options.output), { recursive: true });
+    writeFileSync(areasPath, areasJson, 'utf8');
+    console.log(`  wrote ${areasPath} (${(areasBytes / 1024 / 1024).toFixed(2)} MB, compact JSON) from snapshot`);
+    console.log(`  combined generated data: ${(combined / 1024 / 1024).toFixed(2)} MB / ${(options.maxBytes / 1024 / 1024).toFixed(2)} MB ceiling`);
+    return;
+  }
+
   const result = buildSnapshot(options);
   const json = JSON.stringify(result.payload);
   const areasJson = JSON.stringify(result.areas);
   const bytes = Buffer.byteLength(json, 'utf8');
   const areasBytes = Buffer.byteLength(areasJson, 'utf8');
-  if (bytes + areasBytes > MAX_GENERATED_BYTES) {
-    throw new Error(`Generated data exceeds ${MAX_GENERATED_BYTES} bytes: ${bytes + areasBytes}`);
-  }
-  const areasPath = join(dirname(options.output), 'areas.json');
   mkdirSync(dirname(options.output), { recursive: true });
   writeFileSync(options.output, json, 'utf8');
   writeFileSync(areasPath, areasJson, 'utf8');
-  printReport(result, options.output, bytes, areasPath, areasBytes);
+  const combined = bytes + areasBytes;
+  if (combined > options.maxBytes) {
+    throw new Error(`generated data ${combined} bytes exceeds the ${options.maxBytes} byte offline budget`);
+  }
+  printReport(result, options.output, bytes, areasPath, areasBytes, combined, options.maxBytes);
 }
 
 try {
