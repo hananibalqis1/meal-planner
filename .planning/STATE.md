@@ -2,17 +2,17 @@
 gsd_state_version: "1.0"
 current_phase: 01
 current_phase_name: Build-Time Area Index Pipeline
-status: executing
-stopped_at: Completed 01-02-PLAN.md
-last_updated: "2026-11-27T04:58:41.347Z"
+status: verifying
+stopped_at: Completed 01-03-PLAN.md
+last_updated: "2026-11-27T05:03:39.176Z"
 last_activity: 2026-11-27
 last_activity_desc: Phase 01 execution started
-state_head: 1b7f49fc9e70dce39d82ca14458b788af178c83e
+state_head: 4c31a5a5d363dfe69b0aaef78331ac03f671739e
 progress:
   total_phases: 5
   completed_phases: 0
   total_plans: 3
-  completed_plans: 2
+  completed_plans: 3
   percent: 0
 ---
 
@@ -29,7 +29,7 @@ See: .planning/PROJECT.md (updated 2026-11-27)
 
 Phase: 01 (Build-Time Area Index Pipeline) — EXECUTING
 Plan: 3 of 3
-Status: Ready to execute
+Status: Phase complete — ready for verification
 Last activity: 2026-11-27 — Phase 01 execution started
 
 Progress: [░░░░░░░░░░] 0%
@@ -58,6 +58,7 @@ Progress: [░░░░░░░░░░] 0%
 |------|----------|-------|-------|
 | Phase 01 P01 | 4 min | 2 tasks | 7 files |
 | Phase 01 P02 | 7min | 2 tasks | 5 files |
+| Phase 01 P03 | 3min | 2 tasks | 3 files |
 
 ## Accumulated Context
 
@@ -75,6 +76,9 @@ Recent decisions affecting current work:
 - [Phase 01]: State prefix is a soft +1 score only; cross-border postcodes stay searchable with source state/district authoritative (D-03)
 - [Phase 01]: CO.NO./CO NO-prefixed 5-digit runs rejected by literal marker regex; no RegExp built from address text
 - [Phase 01]: Combined prices+areas byte gate with --max-bytes and --from-snapshot writes only areas.json from committed snapshot
+- [Phase 01]: Committed areas.json is derived only from the committed snapshot; prices.json, PREMISES_PER_DISTRICT and all runtime code stay untouched
+- [Phase 01]: Reachability asserted per state|district fallback record so a premise missing from its own district fails even if another area key references it
+- [Phase 01]: The from-snapshot CLI reports derived premises/districts counts to satisfy the acceptance gate without reading raw CSVs
 
 ### Pending Todos
 
@@ -96,6 +100,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-27T04:58:41.289Z
-Stopped at: Completed 01-02-PLAN.md
+Last session: 2026-11-27T05:03:32.740Z
+Stopped at: Completed 01-03-PLAN.md
 Resume file: None

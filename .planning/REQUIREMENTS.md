@@ -8,7 +8,7 @@
 ### Area Search
 
 - [ ] **AREA-01**: User can search for a grocery area by postcode or town name using a build-time index, offline, without a backend or geocoder
-- [ ] **AREA-02**: The parser validates 5-digit address tokens against state/positional evidence, rejects lot/PTD identifiers, and preserves leading zeros (e.g. `01000`)
+- [x] **AREA-02**: The parser validates 5-digit address tokens against state/positional evidence, rejects lot/PTD identifiers, and preserves leading zeros (e.g. `01000`)
 - [ ] **AREA-03**: User can still reach shops with no reliable postcode/town through a labeled district-level fallback result
 
 ### Store Selection
@@ -23,7 +23,7 @@
 
 ### Data & Offline
 
-- [ ] **DATA-01**: The area index is derived at build time from shop addresses, bundled as a compact artifact, and precached for offline use
+- [x] **DATA-01**: The area index is derived at build time from shop addresses, bundled as a compact artifact, and precached for offline use
 - [ ] **DATA-02**: Automated invariant tests prove every bundled shop and every district remains reachable and that no runtime network request is introduced
 
 ## v2 Requirements
@@ -64,13 +64,13 @@
 | Requirement | Phase | Status |
 |-------------|-------|--------|
 | AREA-01 | Phase 2 | Pending |
-| AREA-02 | Phase 1 | Pending |
+| AREA-02 | Phase 1 | Complete |
 | AREA-03 | Phase 2 | Pending |
 | STORE-01 | Phase 3 | Pending |
 | STORE-02 | Phase 3 | Pending |
 | BASKET-01 | Phase 4 | Pending |
 | BASKET-02 | Phase 4 | Pending |
-| DATA-01 | Phase 1 | Pending |
+| DATA-01 | Phase 1 | Complete |
 | DATA-02 | Phase 5 | Pending |
 
 **Coverage:**
