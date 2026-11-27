@@ -76,7 +76,7 @@ Plans:
   2. User can multi-select stores from that list and sees a live count of how many are selected.
   3. User can select all shops or clear the selection in one action.
   4. The shop list is scoped to the chosen area with state/district context, not a nationwide catalog.
-**Plans**: 2/3 plans executed
+**Plans**: 3/3 plans executed
 **UI hint**: yes
 
 Plans:
@@ -85,7 +85,7 @@ Plans:
 
 **Wave 2** *(blocked on Wave 1 completion)*
 - [x] 03-02-PLAN.md — Full chooser state/interaction contract and approved-token styling
-- [ ] 03-03-PLAN.md — Settings host, draft area-change reset and ephemerality guards
+- [x] 03-03-PLAN.md — Settings host, draft area-change reset and ephemerality guards
 
 **Scope note**: Persisting the selected store set across sessions is tracked separately as v2 (STORE-03) and is not part of this phase's v1 criteria.
 
@@ -125,6 +125,6 @@ Plans:
 |-------|----------------|--------|-----------|
 | 1. Build-Time Area Index Pipeline | 3/3 | Complete    | 2026-11-27 |
 | 2. Area Search & Picker UI | 3/3 | Complete    | 2026-11-27 |
-| 3. Area Shop List & Store Chooser | 2/3 | In Progress | - |
+| 3. Area Shop List & Store Chooser | 3/3 | In Progress | - |
 | 4. Selected-Store Basket Pricing & Empty States | 0/TBD | Not started | - |
 | 5. Coverage, Size, Attribution & Offline Hardening | 0/TBD | Not started | - |

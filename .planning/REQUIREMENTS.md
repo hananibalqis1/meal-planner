@@ -13,8 +13,8 @@
 
 ### Store Selection
 
-- [ ] **STORE-01**: User can see the shops available in the chosen area, with premise name and address, before committing
-- [ ] **STORE-02**: User can multi-select stores in that area, with select-all/none and a visible selected count
+- [x] **STORE-01**: User can see the shops available in the chosen area, with premise name and address, before committing
+- [x] **STORE-02**: User can multi-select stores in that area, with select-all/none and a visible selected count
 
 ### Basket & Provenance
 
@@ -66,8 +66,8 @@
 | AREA-01 | Phase 2 | Complete |
 | AREA-02 | Phase 1 | Complete |
 | AREA-03 | Phase 2 | Complete |
-| STORE-01 | Phase 3 | Pending |
-| STORE-02 | Phase 3 | Pending |
+| STORE-01 | Phase 3 | Complete |
+| STORE-02 | Phase 3 | Complete |
 | BASKET-01 | Phase 4 | Pending |
 | BASKET-02 | Phase 4 | Pending |
 | DATA-01 | Phase 1 | Complete |
