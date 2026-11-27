@@ -7,6 +7,7 @@ import type { Basket, Budget, Profile, WeekPlan, Weekday } from '../src/lib/type
 const profile: Profile = {
   sex: 'male', age: 30, weightKg: 80, heightCm: 175,
   activity: 'moderate', cheatDay: 'sunday', state: 'Selangor', district: 'Petaling',
+  area: { kind: 'district', key: 'Selangor|Petaling', label: 'Petaling', state: 'Selangor', district: 'Petaling' },
 };
 
 // Hand-written fixtures: nothing here is produced by the code under test.
@@ -52,7 +53,7 @@ describe('versioned localStorage state', () => {
 
   it('round-trips state and ignores an old version', () => {
     const state: AppState = {
-      version: 1, profile, budget, plan, basket,
+      version: 2, profile, budget, plan, basket,
       cheatLog: {} as Record<Weekday, number>,
     };
     saveState(state);
@@ -71,7 +72,7 @@ describe('versioned localStorage state', () => {
   });
 
   it('returns null for an incompatible future version', () => {
-    localStorage.setItem('meal-planner', JSON.stringify({ version: 2, profile }));
+    localStorage.setItem('meal-planner', JSON.stringify({ version: 3, profile }));
     expect(loadState()).toBeNull();
   });
 
@@ -111,7 +112,7 @@ describe('versioned localStorage state', () => {
     const spy = vi.spyOn(Storage.prototype, 'setItem')
       .mockImplementationOnce(() => { throw new DOMException('full', 'QuotaExceededError'); });
     const state: AppState = {
-      version: 1, profile, budget, plan, basket,
+      version: 2, profile, budget, plan, basket,
       cheatLog: {} as Record<Weekday, number>,
     };
     try {

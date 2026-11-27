@@ -14,6 +14,7 @@ const data = prices as PriceData;
 const profile: Profile = {
   sex: 'male', age: 30, weightKg: 80, heightCm: 175,
   activity: 'moderate', cheatDay: 'sunday', state: 'Selangor', district: 'Petaling',
+  area: { kind: 'district', key: 'Selangor|Petaling', label: 'Petaling', state: 'Selangor', district: 'Petaling' },
 };
 const budget = calculateBudget(profile);
 

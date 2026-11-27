@@ -63,6 +63,27 @@ describe('App state persistence', () => {
     expect(week.getByLabelText(/cheat kcal/i)).toHaveValue(2500);
   });
 
+  it('saves a leading-zero postcode selection through the existing onboarding submit', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    await user.type(screen.getByLabelText(/search area by postcode or town/i), '01000');
+    const row = screen.getByRole('option', { name: /01000.*Perlis.*Kangar/i });
+    await user.click(row);
+
+    // Selection only changes the draft; the submit below is the sole save trigger.
+    expect(localStorage.getItem(STORAGE_KEY)).toBeNull();
+
+    await user.click(screen.getByRole('button', { name: /start my plan/i }));
+    const state = savedState();
+    expect(state.version).toBe(2);
+    const { profile } = state;
+    expect(profile.area.kind).toBe('postcode');
+    expect(profile.area.key).toBe('01000');
+    expect(profile.state).toBe('Perlis');
+    expect(profile.district).toBe('Kangar');
+  });
+
   it('surfaces an actionable warning when the browser refuses to persist', async () => {
     const user = userEvent.setup();
     const spy = vi.spyOn(Storage.prototype, 'setItem')

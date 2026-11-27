@@ -1,11 +1,11 @@
 import type { Basket, Budget, Profile, WeekPlan, Weekday } from './types';
 
 export const STORAGE_KEY = 'meal-planner';
-export const STATE_VERSION = 1;
+export const STATE_VERSION = 2;
 
 /** Everything needed to restore the app offline, pinned to a schema version. */
 export interface AppState {
-  version: 1;
+  version: 2;
   profile: Profile;
   budget: Budget;
   plan: WeekPlan;
@@ -34,6 +34,7 @@ const ACTIVITIES = ['sedentary', 'light', 'moderate', 'active', 'veryActive'] as
 const WEEKDAYS = [
   'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday',
 ] as const;
+const AREA_KINDS = ['postcode', 'town', 'district'] as const;
 
 function isEnum<T extends string>(value: unknown, allowed: readonly T[]): boolean {
   return typeof value === 'string' && (allowed as readonly string[]).includes(value);
@@ -41,6 +42,14 @@ function isEnum<T extends string>(value: unknown, allowed: readonly T[]): boolea
 
 function isInRange(value: unknown, min: number, max: number): boolean {
   return typeof value === 'number' && Number.isFinite(value) && value >= min && value <= max;
+}
+
+/** The area must carry a closed kind and non-empty key/label before it is trusted. */
+function isSelectedArea(value: unknown): boolean {
+  return isRecord(value) &&
+    isEnum(value.kind, AREA_KINDS) &&
+    typeof value.key === 'string' && value.key.trim().length > 0 &&
+    typeof value.label === 'string' && value.label.trim().length > 0;
 }
 
 function isProfile(value: unknown): value is Profile {
@@ -51,6 +60,7 @@ function isProfile(value: unknown): value is Profile {
     isEnum(value.cheatDay, WEEKDAYS) &&
     typeof value.state === 'string' && value.state.trim().length > 0 &&
     typeof value.district === 'string' && value.district.trim().length > 0 &&
+    isSelectedArea(value.area) &&
     isInRange(value.age, 18, 59) &&
     isInRange(value.weightKg, 30, 300) &&
     isInRange(value.heightCm, 100, 250);
@@ -116,6 +126,37 @@ export function saveState(state: AppState): void {
   }
 }
 
+/**
+ * Promote a version-1 payload by synthesizing the required area from its
+ * already-valid state/district. Nothing is regenerated: the stored plan and
+ * basket still describe the same location.
+ */
+function migrateLegacy(value: unknown): unknown {
+  if (!isRecord(value) || value.version !== 1) return value;
+  const profile = value.profile;
+  if (!isRecord(profile)) return value;
+  const state = profile.state;
+  const district = profile.district;
+  if (typeof state !== 'string' || state.trim().length === 0 ||
+      typeof district !== 'string' || district.trim().length === 0) {
+    return value;
+  }
+  return {
+    ...value,
+    version: STATE_VERSION,
+    profile: {
+      ...profile,
+      area: {
+        kind: 'district',
+        key: `${state}|${district}`,
+        label: district,
+        state,
+        district,
+      },
+    },
+  };
+}
+
 /** Missing, corrupt, incompatible or structurally invalid data is a fresh start. */
 export function loadState(): AppState | null {
   const raw = localStorage.getItem(STORAGE_KEY);
@@ -127,5 +168,6 @@ export function loadState(): AppState | null {
   } catch {
     return null;
   }
-  return isAppState(parsed) ? parsed : null;
+  const migrated = migrateLegacy(parsed);
+  return isAppState(migrated) ? migrated : null;
 }

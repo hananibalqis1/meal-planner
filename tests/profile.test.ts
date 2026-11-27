@@ -4,7 +4,8 @@ import { calculateBudget } from '../src/lib/profile';
 import type { Profile } from '../src/lib/types';
 
 const base: Profile = { sex: 'male', age: 30, weightKg: 80, heightCm: 175,
-  activity: 'moderate', cheatDay: 'sunday', state: 'Selangor', district: 'Petaling' };
+  activity: 'moderate', cheatDay: 'sunday', state: 'Selangor', district: 'Petaling',
+  area: { kind: 'district', key: 'Selangor|Petaling', label: 'Petaling', state: 'Selangor', district: 'Petaling' } };
 
 describe('calculateBudget', () => {
   it('computes BMR, TDEE and the seven-day budget', () => {

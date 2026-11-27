@@ -26,6 +26,25 @@ export type ProteinFamily =
   | 'legume'
   | 'redMeat';
 
+export type AreaKind = 'postcode' | 'town' | 'district';
+
+/** The exact area a user chose, with the location context derived from the index. */
+export interface SelectedArea {
+  kind: AreaKind;
+  /** Verbatim index key: 5-char postcode, normalizedTown|state|district, or state|district. */
+  key: string;
+  /** Address-derived label preserved for display. */
+  label: string;
+  /** State and district derived from the chosen area at selection time. */
+  state: string;
+  district: string;
+}
+
+/** One ranked row returned by offline area search. */
+export interface AreaSearchResult extends SelectedArea {
+  premiseCodes: number[];
+}
+
 export interface Profile {
   sex: Sex;
   age: number;
@@ -35,6 +54,8 @@ export interface Profile {
   cheatDay: Weekday;
   state: string;
   district: string;
+  /** The chosen grocery area; state and district above are derived from it. */
+  area: SelectedArea;
 }
 
 export interface Budget {

@@ -2,7 +2,10 @@ import { useState } from 'react';
 import type { FormEvent } from 'react';
 import prices from '../data/generated/prices.json';
 import { calculateBudget } from '../lib/profile';
-import type { ActivityLevel, PriceData, Profile, Sex, Weekday } from '../lib/types';
+import type {
+  ActivityLevel, PriceData, Profile, SelectedArea, Sex, Weekday,
+} from '../lib/types';
+import AreaPicker from './AreaPicker';
 
 const data = prices as PriceData;
 const STATES = Object.keys(data.states).sort();
@@ -23,6 +26,17 @@ function districtsFor(state: string): string[] {
   return Object.keys(data.states[state] ?? {}).sort();
 }
 
+/** Deterministic starting area keeps the picker valid before any search. */
+const DEFAULT_STATE = STATES[0] ?? '';
+const DEFAULT_DISTRICT = districtsFor(DEFAULT_STATE)[0] ?? '';
+const DEFAULT_AREA: SelectedArea = {
+  kind: 'district',
+  key: `${DEFAULT_STATE}|${DEFAULT_DISTRICT}`,
+  label: DEFAULT_DISTRICT,
+  state: DEFAULT_STATE,
+  district: DEFAULT_DISTRICT,
+};
+
 export interface OnboardingProps {
   onComplete: (profile: Profile) => void;
 }
@@ -34,8 +48,9 @@ export function Onboarding({ onComplete }: OnboardingProps) {
   const [weightKg, setWeight] = useState('80');
   const [heightCm, setHeight] = useState('175');
   const [activity, setActivity] = useState<ActivityLevel>('moderate');
-  const [state, setState] = useState(STATES[0] ?? '');
-  const [district, setDistrict] = useState(() => districtsFor(STATES[0] ?? '')[0] ?? '');
+  const [state, setState] = useState(DEFAULT_STATE);
+  const [district, setDistrict] = useState(DEFAULT_DISTRICT);
+  const [area, setArea] = useState<SelectedArea>(DEFAULT_AREA);
   const [cheatDay, setCheatDay] = useState<Weekday>('sunday');
   const [error, setError] = useState<string | null>(null);
 
@@ -48,6 +63,7 @@ export function Onboarding({ onComplete }: OnboardingProps) {
     cheatDay,
     state,
     district,
+    area,
   };
 
   let bmiPreview = '—';
@@ -60,10 +76,12 @@ export function Onboarding({ onComplete }: OnboardingProps) {
   /** Any field edit makes a previously shown validation message stale. */
   const edited = (): void => setError(null);
 
-  const changeState = (next: string): void => {
+  /** Selection updates the draft location only; the submit is the save trigger. */
+  const selectArea = (next: SelectedArea): void => {
     edited();
-    setState(next);
-    setDistrict(districtsFor(next)[0] ?? '');
+    setArea(next);
+    setState(next.state);
+    setDistrict(next.district);
   };
 
   const submit = (event: FormEvent<HTMLFormElement>): void => {
@@ -114,19 +132,7 @@ export function Onboarding({ onComplete }: OnboardingProps) {
           )}
         </select>
       </div>
-      <div className="field">
-        <label htmlFor="state">State</label>
-        <select id="state" value={state} onChange={event => changeState(event.target.value)}>
-          {STATES.map(name => <option key={name} value={name}>{name}</option>)}
-        </select>
-      </div>
-      <div className="field">
-        <label htmlFor="district">District</label>
-        <select id="district" value={district}
-          onChange={event => { edited(); setDistrict(event.target.value); }}>
-          {districtsFor(state).map(name => <option key={name} value={name}>{name}</option>)}
-        </select>
-      </div>
+      <AreaPicker value={area} onSelect={selectArea} />
       <div className="field">
         <label htmlFor="cheat-day">Cheat day</label>
         <select id="cheat-day" value={cheatDay}

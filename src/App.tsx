@@ -44,7 +44,7 @@ export default function App() {
     const plan = generateWeekPlan(profile, budget, catalog, RECIPES);
     const basket = buildBasket(plan, catalog);
     persist({
-      version: 1, profile, budget, plan, basket,
+      version: 2, profile, budget, plan, basket,
       cheatLog: { ...EMPTY_CHEAT_LOG },
     });
   };
@@ -73,11 +73,12 @@ export default function App() {
     // The dialog promises a log reset only for cheat-day/location changes.
     const regenerates =
       profile.cheatDay !== state.profile.cheatDay ||
+      profile.area.key !== state.profile.area.key ||
       profile.state !== state.profile.state ||
       profile.district !== state.profile.district;
     if (regenerates) setPlanVersion(version => version + 1);
     persist({
-      version: 1, profile, budget, plan, basket,
+      version: 2, profile, budget, plan, basket,
       cheatLog: regenerates ? { ...EMPTY_CHEAT_LOG } : state.cheatLog,
     });
   };

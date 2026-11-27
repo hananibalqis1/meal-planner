@@ -17,6 +17,7 @@ import type { DistrictCatalog, PriceData, Profile } from '../src/lib/types';
 const profile: Profile = {
   sex: 'male', age: 30, weightKg: 80, heightCm: 175,
   activity: 'moderate', cheatDay: 'sunday', state: 'Selangor', district: 'Petaling',
+  area: { kind: 'district', key: 'Selangor|Petaling', label: 'Petaling', state: 'Selangor', district: 'Petaling' },
 };
 const catalog: DistrictCatalog = districtCatalog(
   prices as PriceData, profile.state, profile.district,
@@ -101,7 +102,7 @@ describe('Settings body-stat save through App', () => {
     const plan = generateWeekPlan(profile, budget, catalog, RECIPES);
     const logged = { ...plan, cheatLogKcal: 900, weeklyActualKcal: plan.weeklyActualKcal + 900 };
     const state: AppState = {
-      version: 1, profile, budget, plan: logged,
+      version: 2, profile, budget, plan: logged,
       basket: buildBasket(logged, catalog),
       cheatLog: {
         monday: 0, tuesday: 0, wednesday: 0, thursday: 0,
