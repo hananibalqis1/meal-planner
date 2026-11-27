@@ -84,6 +84,58 @@ describe('App state persistence', () => {
     expect(profile.district).toBe('Kangar');
   });
 
+  it('persists the deterministic default area on a fresh Start my plan', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(screen.getByRole('button', { name: /start my plan/i }));
+
+    const state = savedState();
+    expect(state.version).toBe(2);
+    expect(state.profile.area).not.toBeNull();
+    expect(state.profile.area.key).toBe('Johor|Batu Pahat');
+    expect(state.profile.area.state.length).toBeGreaterThan(0);
+    expect(state.profile.area.district.length).toBeGreaterThan(0);
+    expect(state.profile.state).toBe('Johor');
+    expect(state.profile.district).toBe('Batu Pahat');
+  });
+
+  it('restores the chosen area, state and district from the persisted payload after reload', async () => {
+    const user = userEvent.setup();
+    const { unmount } = render(<App />);
+
+    await user.type(screen.getByLabelText(/search area by postcode or town/i), '01000');
+    await user.click(screen.getByRole('option', { name: /01000.*Perlis.*Kangar/i }));
+    await user.click(screen.getByRole('button', { name: /start my plan/i }));
+
+    const saved = savedState();
+    expect(saved.profile.area.key).toBe('01000');
+    expect(saved.profile.state).toBe('Perlis');
+    expect(saved.profile.district).toBe('Kangar');
+
+    // Simulate a reload: the persisted payload is the only source of truth.
+    unmount();
+    render(<App />);
+
+    const settings = within(screen.getByRole('region', { name: 'Settings' }));
+    await user.type(settings.getByLabelText(/search area by postcode or town/i), '01000');
+    expect(settings.getByRole('option', { name: /01000.*Perlis.*Kangar/i }))
+      .toHaveAttribute('aria-selected', 'true');
+    const reloaded = savedState();
+    expect(reloaded.profile.area.key).toBe('01000');
+    expect(reloaded.profile.state).toBe('Perlis');
+    expect(reloaded.profile.district).toBe('Kangar');
+
+    // A body-stat-only save keeps the restored area and derived location intact.
+    await user.clear(settings.getByLabelText(/weight/i));
+    await user.type(settings.getByLabelText(/weight/i), '81');
+    await user.click(settings.getByRole('button', { name: /save settings/i }));
+    const afterSave = savedState();
+    expect(afterSave.profile.area.key).toBe('01000');
+    expect(afterSave.profile.state).toBe('Perlis');
+    expect(afterSave.profile.district).toBe('Kangar');
+    expect(afterSave.profile.weightKg).toBe(81);
+  });
+
   it('surfaces an actionable warning when the browser refuses to persist', async () => {
     const user = userEvent.setup();
     const spy = vi.spyOn(Storage.prototype, 'setItem')
