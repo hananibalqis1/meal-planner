@@ -1,0 +1,79 @@
+---
+phase: "1"
+slug: "build-time-area-index-pipeline"
+status: draft
+nyquist_compliant: false
+wave_0_complete: false
+created: "2026-11-27"
+---
+
+# Phase 1 — Validation Strategy
+
+> Per-phase validation contract for feedback sampling during execution.
+
+---
+
+## Test Infrastructure
+
+| Property | Value |
+|----------|-------|
+| **Framework** | Vitest 5.1.2 + `node:test` alias in `tests/pipeline.test.mjs` |
+| **Config file** | `vite.config.ts` (`test.environment: 'jsdom'`, `setupFiles: ['tests/setup.ts']`) |
+| **Quick run command** | `npm test -- tests/pipeline.test.mjs` |
+| **Full suite command** | `npm test` (114 existing tests plus new phase tests) |
+| **Estimated runtime** | ~10 seconds |
+
+---
+
+## Sampling Rate
+
+- **After every task commit:** Run `npm test -- tests/pipeline.test.mjs`
+- **After every plan wave:** Run `npm test`
+- **Before `/gsd-verify-work`:** Full suite must be green
+- **Max feedback latency:** 15 seconds
+
+---
+
+## Per-Task Verification Map
+
+| Task ID | Plan | Wave | Requirement | Threat Ref | Secure Behavior | Test Type | Automated Command | File Exists | Status |
+|---------|------|------|-------------|------------|-----------------|-----------|-------------------|-------------|--------|
+| TBD (planner) | 01 | 1 | AREA-02 | T-1-01 | Lot/PTD marker rejection; no lot number indexed as postcode | unit (fixture) | `npm test -- tests/pipeline.test.mjs` | ❌ W0 | ⬜ pending |
+| TBD (planner) | 01 | 1 | AREA-02 | T-1-02 | `01000` preserved as 5-char string; numeric query `1000` pads | unit (fixture) | `npm test -- tests/pipeline.test.mjs` | ❌ W0 | ⬜ pending |
+| TBD (planner) | 01 | 1 | AREA-02 | T-1-03 | `81900 KOTA TINGGI` wins over `LOT 37087` | unit (fixture) | `npm test -- tests/pipeline.test.mjs` | ❌ W0 | ⬜ pending |
+| TBD (planner) | 01 | 1 | AREA-02 | T-1-04 | Cross-border prefix keeps postcode; source state/district authoritative | unit (fixture) | `npm test -- tests/pipeline.test.mjs` | ❌ W0 | ⬜ pending |
+| TBD (planner) | 01 | 1 | DATA-01 | T-1-05 | Index derived at build time, committed, no runtime parse | integration (CLI output) | `npm test -- tests/pipeline.test.mjs` | ❌ W0 | ⬜ pending |
+| TBD (planner) | 01 | 2 | DATA-01 | T-1-06 | All 325 shops and 165 districts reachable | data-wide invariant | `npm test -- tests/areas.test.ts` | ❌ W0 | ⬜ pending |
+| TBD (planner) | 01 | 2 | DATA-01 | T-1-07 | Byte gate fails loudly above cap | unit (CLI) | `npm test -- tests/pipeline.test.mjs` | ❌ W0 | ⬜ pending |
+| TBD (planner) | 01 | 2 | DATA-01 | T-1-08 | Deterministic keys across two rebuilds | unit (CLI) | `npm test -- tests/pipeline.test.mjs` | ❌ W0 | ⬜ pending |
+
+*Status: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky*
+
+---
+
+## Wave 0 Requirements
+
+- [ ] `scripts/fixtures/pricecatcher/lookup_premise.csv` — add lot+postcode, leading-zero, marker-only, P.O. BOX decoy and comma-separated town addresses
+- [ ] `tests/pipeline.test.mjs` — parser/index fixture assertions, byte gate, determinism
+- [ ] `tests/areas.test.ts` (or `.mjs`) — data-wide reachability invariant
+- [ ] `scripts/address-parse.mjs` and `scripts/area-index.mjs` — new pure helpers (implementation, not test infra)
+- [ ] Framework install: none needed
+
+---
+
+## Manual-Only Verifications
+
+All phase behaviors have automated verification. The install/offline devtools check belongs to Phase 5.
+
+---
+
+## Validation Sign-Off
+
+- [ ] All tasks have `<automated>` verify or Wave 0 dependencies
+- [ ] Sampling continuity: no 3 consecutive tasks without automated verify
+- [ ] Wave 0 covers all MISSING references
+- [ ] No watch-mode flags
+- [ ] Feedback latency < 15s
+- [ ] `nyquist_compliant: true` set in frontmatter
+
+**Approval:** pending 2026-11-27
