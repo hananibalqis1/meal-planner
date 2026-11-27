@@ -113,6 +113,8 @@ export default function App() {
         profile={state.profile}
         catalog={catalog}
         onChange={handleSettingsChange}
+        selectedCodes={selectedCodes}
+        onSelectionChange={setSelectedCodes}
       />
     </>
   );

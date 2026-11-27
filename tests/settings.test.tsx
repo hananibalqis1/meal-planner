@@ -10,6 +10,7 @@ import { buildBasket } from '../src/lib/basket';
 import { districtCatalog } from '../src/lib/catalog';
 import { generateWeekPlan } from '../src/lib/plan';
 import { calculateBudget } from '../src/lib/profile';
+import { shopsForArea } from '../src/lib/shops';
 import { STORAGE_KEY } from '../src/lib/storage';
 import type { AppState } from '../src/lib/storage';
 import type { DistrictCatalog, PriceData, Profile } from '../src/lib/types';
@@ -19,9 +20,14 @@ const profile: Profile = {
   activity: 'moderate', cheatDay: 'sunday', state: 'Selangor', district: 'Petaling',
   area: { kind: 'district', key: 'Selangor|Petaling', label: 'Petaling', state: 'Selangor', district: 'Petaling' },
 };
-const catalog: DistrictCatalog = districtCatalog(
-  prices as PriceData, profile.state, profile.district,
-);
+const data = prices as PriceData;
+const catalog: DistrictCatalog = districtCatalog(data, profile.state, profile.district);
+
+/** Types a postcode and clicks its exact-match option, as the picker requires. */
+async function choosePostcode(user: ReturnType<typeof userEvent.setup>, code: string): Promise<void> {
+  await user.type(screen.getByLabelText(/search area by postcode or town/i), code);
+  await user.click(screen.getByRole('option', { name: new RegExp(`${code}.*Selangor.*Petaling`) }));
+}
 
 afterEach(() => {
   cleanup();
@@ -30,7 +36,12 @@ afterEach(() => {
 
 describe('Settings dialog and validation', () => {
   it('uses the shared picker in place of state and district selects', () => {
-    render(<Settings profile={profile} catalog={catalog} onChange={vi.fn()} />);
+    render(
+      <Settings
+        profile={profile} catalog={catalog} onChange={vi.fn()}
+        selectedCodes={[]} onSelectionChange={vi.fn()}
+      />,
+    );
     expect(screen.getByLabelText(/search area by postcode or town/i)).toBeInTheDocument();
     expect(screen.queryByLabelText(/^state$/i)).not.toBeInTheDocument();
     expect(screen.queryByLabelText(/^district$/i)).not.toBeInTheDocument();
@@ -39,7 +50,12 @@ describe('Settings dialog and validation', () => {
   it('alerts on invalid input and does not call onChange', async () => {
     const user = userEvent.setup();
     const onChange = vi.fn();
-    render(<Settings profile={profile} catalog={catalog} onChange={onChange} />);
+    render(
+      <Settings
+        profile={profile} catalog={catalog} onChange={onChange}
+        selectedCodes={[]} onSelectionChange={vi.fn()}
+      />,
+    );
     await user.clear(screen.getByLabelText(/age/i));
     await user.click(screen.getByRole('button', { name: /save settings/i }));
     expect(screen.getByRole('alert')).toBeInTheDocument();
@@ -52,7 +68,12 @@ describe('Settings dialog and validation', () => {
   it('applies a cheat-day change only after confirmation', async () => {
     const user = userEvent.setup();
     const onChange = vi.fn();
-    render(<Settings profile={profile} catalog={catalog} onChange={onChange} />);
+    render(
+      <Settings
+        profile={profile} catalog={catalog} onChange={onChange}
+        selectedCodes={[]} onSelectionChange={vi.fn()}
+      />,
+    );
     await user.selectOptions(screen.getByLabelText(/cheat day/i), 'tuesday');
     await user.click(screen.getByRole('button', { name: /save settings/i }));
     expect(screen.getByRole('dialog')).toBeInTheDocument();
@@ -65,12 +86,16 @@ describe('Settings dialog and validation', () => {
   it('requires confirmation for an area-only change and saves its derived location', async () => {
     const user = userEvent.setup();
     const onChange = vi.fn();
-    render(<Settings profile={profile} catalog={catalog} onChange={onChange} />);
+    render(
+      <Settings
+        profile={profile} catalog={catalog} onChange={onChange}
+        selectedCodes={[]} onSelectionChange={vi.fn()}
+      />,
+    );
 
     // 47500 resolves to the same Selangor / Petaling location as the fixture,
     // so only the area key changes — the gate must still open the dialog.
-    await user.type(screen.getByLabelText(/search area by postcode or town/i), '47500');
-    await user.click(screen.getByRole('option', { name: /47500.*Selangor.*Petaling/i }));
+    await choosePostcode(user, '47500');
     await user.click(screen.getByRole('button', { name: /save settings/i }));
 
     expect(screen.getByRole('dialog')).toBeInTheDocument();
@@ -89,7 +114,12 @@ describe('Settings dialog and validation', () => {
   it('cancels a pending regeneration on Escape and restores focus', async () => {
     const user = userEvent.setup();
     const onChange = vi.fn();
-    render(<Settings profile={profile} catalog={catalog} onChange={onChange} />);
+    render(
+      <Settings
+        profile={profile} catalog={catalog} onChange={onChange}
+        selectedCodes={[]} onSelectionChange={vi.fn()}
+      />,
+    );
     await user.selectOptions(screen.getByLabelText(/cheat day/i), 'tuesday');
     const save = screen.getByRole('button', { name: /save settings/i });
     await user.click(save);
@@ -103,7 +133,12 @@ describe('Settings dialog and validation', () => {
   it('discards a pending regeneration when cancelled', async () => {
     const user = userEvent.setup();
     const onChange = vi.fn();
-    render(<Settings profile={profile} catalog={catalog} onChange={onChange} />);
+    render(
+      <Settings
+        profile={profile} catalog={catalog} onChange={onChange}
+        selectedCodes={[]} onSelectionChange={vi.fn()}
+      />,
+    );
     await user.selectOptions(screen.getByLabelText(/cheat day/i), 'friday');
     await user.click(screen.getByRole('button', { name: /save settings/i }));
     expect(screen.getByRole('dialog')).toBeInTheDocument();
@@ -116,7 +151,12 @@ describe('Settings dialog and validation', () => {
   it('saves a body-stat-only edit immediately without a dialog', async () => {
     const user = userEvent.setup();
     const onChange = vi.fn();
-    render(<Settings profile={profile} catalog={catalog} onChange={onChange} />);
+    render(
+      <Settings
+        profile={profile} catalog={catalog} onChange={onChange}
+        selectedCodes={[]} onSelectionChange={vi.fn()}
+      />,
+    );
     await user.clear(screen.getByLabelText(/height/i));
     await user.type(screen.getByLabelText(/height/i), '176');
     await user.click(screen.getByRole('button', { name: /save settings/i }));
@@ -155,5 +195,89 @@ describe('Settings body-stat save through App', () => {
     expect(saved.cheatLog.sunday).toBe(900);
     const week = within(screen.getByRole('region', { name: 'Week plan' }));
     expect(week.getByLabelText(/cheat kcal/i)).toHaveValue(900);
+  });
+});
+
+describe('Settings shop chooser', () => {
+  it('renders the chooser inline after the picker with an initial 0 selected count', () => {
+    render(
+      <Settings
+        profile={profile} catalog={catalog} onChange={vi.fn()}
+        selectedCodes={[]} onSelectionChange={vi.fn()}
+      />,
+    );
+    const heading = screen.getByRole('heading', { name: 'Shops in your area' });
+    const picker = screen.getByLabelText(/search area by postcode or town/i);
+    expect(picker.compareDocumentPosition(heading) & Node.DOCUMENT_POSITION_FOLLOWING)
+      .toBeTruthy();
+    expect(screen.getByText('0 selected')).toHaveAttribute('role', 'status');
+  });
+
+  it('selects shops without putting them in the draft Profile passed to onChange', async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    const onSelectionChange = vi.fn();
+    const { rerender } = render(
+      <Settings
+        profile={profile} catalog={catalog} onChange={onChange}
+        selectedCodes={[]} onSelectionChange={onSelectionChange}
+      />,
+    );
+    const shop = shopsForArea(profile.area)[0];
+    await user.click(screen.getByRole('checkbox', {
+      name: `Select ${shop.premise} — ${shop.address}`,
+    }));
+    expect(onSelectionChange).toHaveBeenCalledWith([shop.premiseCode]);
+
+    // The host echoes the controlled selection back; the draft Profile stays clean.
+    rerender(
+      <Settings
+        profile={profile} catalog={catalog} onChange={onChange}
+        selectedCodes={[shop.premiseCode]} onSelectionChange={onSelectionChange}
+      />,
+    );
+    expect(screen.getByText('1 selected')).toHaveAttribute('role', 'status');
+
+    await user.click(screen.getByRole('button', { name: /save settings/i }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(onChange).toHaveBeenCalledTimes(1);
+    const saved = onChange.mock.calls[0][0] as Profile;
+    expect(Object.keys(saved).sort()).toEqual(Object.keys(profile).sort());
+    expect(saved).not.toHaveProperty('selectedCodes');
+    expect(saved).not.toHaveProperty('shops');
+  });
+
+  it('clears the draft selection when the area changes', async () => {
+    const user = userEvent.setup();
+    const onSelectionChange = vi.fn();
+    render(
+      <Settings
+        profile={profile} catalog={catalog} onChange={vi.fn()}
+        selectedCodes={[]} onSelectionChange={onSelectionChange}
+      />,
+    );
+    await choosePostcode(user, '47500');
+    expect(onSelectionChange).toHaveBeenCalledWith([]);
+  });
+
+  it('keeps provenance intact and saves no selection key after a confirmed save', async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    render(
+      <Settings
+        profile={profile} catalog={catalog} onChange={onChange}
+        selectedCodes={[]} onSelectionChange={vi.fn()}
+      />,
+    );
+    await choosePostcode(user, '47500');
+    await user.click(screen.getByRole('button', { name: /save settings/i }));
+    await user.click(screen.getByRole('button', { name: /regenerate plan/i }));
+
+    const provenance = screen.getByRole('region', { name: 'Price provenance' });
+    expect(provenance).toHaveTextContent(catalog.note);
+    expect(provenance).toHaveTextContent(data.meta.license);
+    const saved = onChange.mock.calls[0][0] as Profile;
+    expect(saved).not.toHaveProperty('selectedCodes');
+    expect(saved).not.toHaveProperty('shops');
   });
 });

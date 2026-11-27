@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import AreaPicker from './AreaPicker';
 import Dialog from './Dialog';
+import StoreChooser from './StoreChooser';
 import prices from '../data/generated/prices.json';
 import { calculateBudget } from '../lib/profile';
 import type {
@@ -40,6 +41,8 @@ export interface SettingsProps {
   profile: Profile;
   catalog: DistrictCatalog;
   onChange: (profile: Profile) => void;
+  selectedCodes: number[];
+  onSelectionChange: (codes: number[]) => void;
 }
 
 /**
@@ -48,7 +51,9 @@ export interface SettingsProps {
  * week, so it goes through the same cancel/confirm dialog pattern as the
  * week-plan cheat-day control.
  */
-export function Settings({ profile, catalog, onChange }: SettingsProps) {
+export function Settings({
+  profile, catalog, onChange, selectedCodes, onSelectionChange,
+}: SettingsProps) {
   const [draft, setDraft] = useState<Profile>(profile);
   const [pending, setPending] = useState<Profile | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -76,6 +81,8 @@ export function Settings({ profile, catalog, onChange }: SettingsProps) {
   /** Selection updates the draft only; submit and confirm own the save path. */
   const selectArea = (next: SelectedArea): void => {
     update({ area: next, state: next.state, district: next.district });
+    // Those shops belong to the previous area, so a new choice starts clean (D-08).
+    onSelectionChange([]);
   };
 
   const submit = (event: FormEvent<HTMLFormElement>): void => {
@@ -137,6 +144,11 @@ export function Settings({ profile, catalog, onChange }: SettingsProps) {
           </select>
         </div>
         <AreaPicker value={draft.area} onSelect={selectArea} />
+        <StoreChooser
+          area={draft.area}
+          selectedCodes={selectedCodes}
+          onChange={onSelectionChange}
+        />
         <div className="field">
           <label htmlFor="settings-cheat-day">Cheat day</label>
           <select id="settings-cheat-day" value={draft.cheatDay}
