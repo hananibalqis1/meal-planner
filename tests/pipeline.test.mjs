@@ -5,6 +5,7 @@ import { test as nodeTest } from 'node:test';
 import { it as vitestIt } from 'vitest';
 import assert from 'node:assert/strict';
 import { parseCsv } from '../scripts/csv.mjs';
+import { parseAddress, normalizePostcodeQuery } from '../scripts/address-parse.mjs';
 
 // Harness alias: `node --test` uses node:test, while `npm test` (vitest run) also loads this file, so use Vitest's `it` there.
 const test = process.env.VITEST ? vitestIt : nodeTest;
@@ -25,7 +26,9 @@ test('drops restaurant premises and haram/prepared items', () => {
   assert.ok(!items.some(i => i.unit === 'sepinggan'));
 });
 test('uses median of recent window and records asOf', () => {
-  const p = Object.values(data.states.Selangor).flat().find(p => /JUSCO|Pasar Raya/i.test(p.premiseType));
+  // Anchor to premise 1: new Selangor fixtures sort into earlier districts, so a
+  // broad premiseType search would pick a different shop than this median check.
+  const p = Object.values(data.states.Selangor).flat().find(p => p.premiseCode === 1);
   const chicken = p.items.find(i => /AYAM BERSIH/i.test(i.item));
   assert.equal(chicken.price, 11.5);
   assert.equal(p.asOf, '2026-11-25');
@@ -65,4 +68,57 @@ test('area keys are stable and timestamp-free', () => {
       `district key ${key} must have exactly 1 | separator (state|district)`);
   }
   assert.ok(!('generatedAt' in areas.meta), 'areas.meta must not contain generatedAt');
+});
+
+// Messy-fixture coverage for the locked parser decisions (D-01..D-06, D-08).
+test('rejects LOT, CO.NO. and P.O. BOX decoys as postcode keys', () => {
+  for (const code of ['37087', '81995', '1000', '12345']) {
+    assert.ok(!(code in areas.postcodes), `${code} must never be a postcode key`);
+  }
+  assert.ok(areas.postcodes['81900'].premiseCodes.includes(10));
+  assert.ok(areas.postcodes['01000'].premiseCodes.includes(11));
+  assert.ok(areas.postcodes['87029'].premiseCodes.includes(12));
+  assert.ok(areas.postcodes['68100'].premiseCodes.includes(13));
+  assert.ok(areas.postcodes['50000'].premiseCodes.includes(15));
+});
+
+test('preserves leading-zero 01000 and pads numeric query 1000 back to it', () => {
+  assert.equal(normalizePostcodeQuery('1000'), '01000');
+  assert.equal(normalizePostcodeQuery('01000'), '01000');
+  assert.equal(normalizePostcodeQuery('123456'), null);
+  assert.equal(parseAddress('01000 KANGAR, CO.NO. 12345 KANGAR', 'Perlis').postcode, '01000');
+});
+
+test('keeps a postcode on state-prefix disagreement (prefix is soft only)', () => {
+  assert.equal(parseAddress('50000 KUALA TERENGGANU', 'Perlis').postcode, '50000');
+  assert.ok(areas.postcodes['50000'].premiseCodes.includes(15));
+});
+
+test('extracts the full town label when a comma separates postcode and town', () => {
+  assert.equal(areas.towns['batu caves|Selangor|Gombak'].raw, 'BATU CAVES');
+  assert.ok(!('BATU CAVES|Selangor|Gombak' in areas.towns));
+});
+
+test('falls back to the last locality label when no postcode exists', () => {
+  for (const record of Object.values(areas.postcodes)) {
+    assert.ok(!record.premiseCodes.includes(14), 'premise 14 has no postcode');
+  }
+  assert.equal(areas.towns['batu pahat|Johor|Batu Pahat'].raw, 'BATU PAHAT');
+});
+
+test('returns a null postcode for a marker-only address', () => {
+  const parsed = parseAddress('LOT 12345, PTD 67890, JALAN KEPONG', 'Selangor');
+  assert.equal(parsed.postcode, null);
+  assert.equal(parsed.townRaw, null);
+});
+
+test('fixtures cover exactly codes 1-4 and 10-15 with recent item-1 prices', () => {
+  const premises = parseCsv(readFileSync('scripts/fixtures/pricecatcher/lookup_premise.csv', 'utf8'));
+  const codes = premises.map(row => row.premise_code).sort();
+  assert.deepEqual(codes, ['1', '10', '11', '12', '13', '14', '15', '2', '3', '4']);
+  const prices = parseCsv(readFileSync('scripts/fixtures/pricecatcher/pricecatcher_2026-11.csv', 'utf8'));
+  for (const code of ['10', '11', '12', '13', '14', '15']) {
+    assert.ok(prices.some(row => row.item_code === '1' && row.date >= '2026-11-20' && row.premise_code === code),
+      `premise ${code} needs a recent item_code 1 price row`);
+  }
 });
