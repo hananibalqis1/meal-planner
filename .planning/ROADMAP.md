@@ -10,7 +10,7 @@ This increment turns an already-built, offline-first meal planner into one that 
 - Integer phases (1, 2, 3): Planned milestone work
 - Decimal phases (2.1, 2.2): Urgent insertions (marked with INSERTED)
 
-- [ ] **Phase 1: Build-Time Area Index Pipeline** - Derive validated postcode/town/district area records from shop addresses into a compact, offline-ready bundled artifact.
+- [x] **Phase 1: Build-Time Area Index Pipeline** - Derive validated postcode/town/district area records from shop addresses into a compact, offline-ready bundled artifact. (completed 2026-11-27)
 - [ ] **Phase 2: Area Search & Picker UI** - Users find their grocery area by postcode or town name, offline, with a labeled district fallback for everything else.
 - [ ] **Phase 3: Area Shop List & Store Chooser** - Users see the real shops in their chosen area and multi-select the ones to price from.
 - [ ] **Phase 4: Selected-Store Basket Pricing & Empty States** - The basket is priced only from selected stores with per-store subtotals, provenance, and non-crashing empty states.
@@ -29,7 +29,7 @@ This increment turns an already-built, offline-first meal planner into one that 
   3. Every shop in the snapshot remains reachable from at least its district, so no area silently vanishes from search.
   4. The area index is bundled and available while offline, and the data refresh fails loudly rather than shipping an oversized snapshot.
   5. Area labels and keys stay stable across rebuilds, so a previously chosen area still resolves the same way after a data refresh.
-**Plans**: 3/3 plans executed
+**Plans**: 3/3 plans complete
 
 Plans:
 **Wave 1**
@@ -104,7 +104,7 @@ Plans:
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Build-Time Area Index Pipeline | 3/3 | In Progress | - |
+| 1. Build-Time Area Index Pipeline | 3/3 | Complete    | 2026-11-27 |
 | 2. Area Search & Picker UI | 0/TBD | Not started | - |
 | 3. Area Shop List & Store Chooser | 0/TBD | Not started | - |
 | 4. Selected-Store Basket Pricing & Empty States | 0/TBD | Not started | - |
