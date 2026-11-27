@@ -29,6 +29,13 @@ afterEach(() => {
 });
 
 describe('Settings dialog and validation', () => {
+  it('uses the shared picker in place of state and district selects', () => {
+    render(<Settings profile={profile} catalog={catalog} onChange={vi.fn()} />);
+    expect(screen.getByLabelText(/search area by postcode or town/i)).toBeInTheDocument();
+    expect(screen.queryByLabelText(/^state$/i)).not.toBeInTheDocument();
+    expect(screen.queryByLabelText(/^district$/i)).not.toBeInTheDocument();
+  });
+
   it('alerts on invalid input and does not call onChange', async () => {
     const user = userEvent.setup();
     const onChange = vi.fn();
@@ -52,6 +59,30 @@ describe('Settings dialog and validation', () => {
     expect(onChange).not.toHaveBeenCalled();
     await user.click(screen.getByRole('button', { name: /regenerate plan/i }));
     expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ cheatDay: 'tuesday' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('requires confirmation for an area-only change and saves its derived location', async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    render(<Settings profile={profile} catalog={catalog} onChange={onChange} />);
+
+    // 47500 resolves to the same Selangor / Petaling location as the fixture,
+    // so only the area key changes — the gate must still open the dialog.
+    await user.type(screen.getByLabelText(/search area by postcode or town/i), '47500');
+    await user.click(screen.getByRole('option', { name: /47500.*Selangor.*Petaling/i }));
+    await user.click(screen.getByRole('button', { name: /save settings/i }));
+
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    expect(onChange).not.toHaveBeenCalled();
+    await user.click(screen.getByRole('button', { name: /regenerate plan/i }));
+    expect(onChange).toHaveBeenCalledWith(expect.objectContaining({
+      state: 'Selangor',
+      district: 'Petaling',
+      area: expect.objectContaining({
+        kind: 'postcode', key: '47500', state: 'Selangor', district: 'Petaling',
+      }),
+    }));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 

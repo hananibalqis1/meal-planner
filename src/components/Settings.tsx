@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
+import AreaPicker from './AreaPicker';
 import Dialog from './Dialog';
 import prices from '../data/generated/prices.json';
 import { calculateBudget } from '../lib/profile';
 import type {
-  ActivityLevel, DistrictCatalog, PriceData, Profile, Sex, Weekday,
+  ActivityLevel, DistrictCatalog, PriceData, Profile, SelectedArea, Sex, Weekday,
 } from '../lib/types';
 
 const data = prices as PriceData;
@@ -30,6 +31,11 @@ function districtsFor(state: string): string[] {
   return Object.keys(data.states[state] ?? {}).sort();
 }
 
+/** Area key for change detection; an absent area reads as an empty string. */
+function areaKey(area: SelectedArea | null): string {
+  return area === null ? '' : area.key;
+}
+
 export interface SettingsProps {
   profile: Profile;
   catalog: DistrictCatalog;
@@ -38,8 +44,9 @@ export interface SettingsProps {
 
 /**
  * Edits the saved profile. Body-stat changes are applied on Save; changing the
- * cheat day, state or district also rebuilds the week, so it goes through the
- * same cancel/confirm dialog pattern as the week-plan cheat-day control.
+ * cheat day or the chosen area (and its derived state/district) rebuilds the
+ * week, so it goes through the same cancel/confirm dialog pattern as the
+ * week-plan cheat-day control.
  */
 export function Settings({ profile, catalog, onChange }: SettingsProps) {
   const [draft, setDraft] = useState<Profile>(profile);
@@ -58,15 +65,17 @@ export function Settings({ profile, catalog, onChange }: SettingsProps) {
   const changesLocationOrCheatDay =
     draft.cheatDay !== profile.cheatDay ||
     draft.state !== profile.state ||
-    draft.district !== profile.district;
+    draft.district !== profile.district ||
+    areaKey(draft.area) !== areaKey(profile.area);
 
   const update = (patch: Partial<Profile>): void => {
     setDraft(current => ({ ...current, ...patch }));
     setError(null);
   };
 
-  const changeState = (next: string): void => {
-    update({ state: next, district: districtsFor(next)[0] ?? '' });
+  /** Selection updates the draft only; submit and confirm own the save path. */
+  const selectArea = (next: SelectedArea): void => {
+    update({ area: next, state: next.state, district: next.district });
   };
 
   const submit = (event: FormEvent<HTMLFormElement>): void => {
@@ -127,22 +136,7 @@ export function Settings({ profile, catalog, onChange }: SettingsProps) {
             )}
           </select>
         </div>
-        <div className="field">
-          <label htmlFor="settings-state">State</label>
-          <select id="settings-state" value={draft.state}
-            onChange={event => changeState(event.target.value)}>
-            {STATES.map(name => <option key={name} value={name}>{name}</option>)}
-          </select>
-        </div>
-        <div className="field">
-          <label htmlFor="settings-district">District</label>
-          <select id="settings-district" value={draft.district}
-            onChange={event => update({ district: event.target.value })}>
-            {districtsFor(draft.state).map(name =>
-              <option key={name} value={name}>{name}</option>,
-            )}
-          </select>
-        </div>
+        <AreaPicker value={draft.area} onSelect={selectArea} />
         <div className="field">
           <label htmlFor="settings-cheat-day">Cheat day</label>
           <select id="settings-cheat-day" value={draft.cheatDay}
@@ -181,8 +175,8 @@ export function Settings({ profile, catalog, onChange }: SettingsProps) {
           descriptionId="settings-regenerate-desc"
           title="Regenerate your plan?"
           description={
-            'Changing the cheat day, state or district regenerates the week and resets ' +
-            'the logged cheat kcal to zero. Your other profile changes are saved too.'
+            'Changing the cheat day, area, state or district regenerates the week and ' +
+            'resets the logged cheat kcal to zero. Your other profile changes are saved too.'
           }
           confirmLabel="Regenerate plan"
           onCancel={() => setPending(null)}
