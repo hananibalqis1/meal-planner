@@ -3,16 +3,16 @@ gsd_state_version: "1.0"
 current_phase: 3
 current_phase_name: Area Shop List & Store Chooser
 status: executing
-stopped_at: Phase 3 UI-SPEC approved
-last_updated: "2026-11-27T08:01:35.789Z"
+stopped_at: Completed 03-01-PLAN.md
+last_updated: "2026-11-27T08:09:48.134Z"
 last_activity: 2026-11-27
-last_activity_desc: Phase 2 complete, transitioned to Phase 3
-state_head: bac8dbca7e47fd58ec21cd9279db6c0b352bf349
+last_activity_desc: Phase 3 execution started
+state_head: c0fb0f355b4d2f28c767f432ff4ac685e9d04321
 progress:
   total_phases: 5
   completed_phases: 2
   total_plans: 9
-  completed_plans: 6
+  completed_plans: 7
   percent: 40
 ---
 
@@ -23,14 +23,14 @@ progress:
 See: .planning/PROJECT.md (updated 2026-11-27)
 
 **Core value:** A user can trust that the groceries on their list are available at real shops near them, at prices that match their chosen area.
-**Current focus:** Phase 02 — Area Search & Picker UI
+**Current focus:** Phase 3 — Area Shop List & Store Chooser
 
 ## Current Position
 
-Phase: 3 (Area Shop List & Store Chooser) — READY TO EXECUTE
-Plan: Not started
+Phase: 3 (Area Shop List & Store Chooser) — EXECUTING
+Plan: 2 of 3
 Status: Ready to execute
-Last activity: 2026-11-27 — Phase 2 complete, transitioned to Phase 3
+Last activity: 2026-11-27 — Phase 3 execution started
 
 Progress: [████░░░░░░] 40%
 
@@ -63,6 +63,7 @@ Progress: [████░░░░░░] 40%
 | Phase 02 P01 | 7min | 3 tasks | 14 files |
 | Phase 02 P02 | 5min | 2 tasks | 6 files |
 | Phase 02 P03 | 3min | 2 tasks | 4 files |
+| Phase 03 P01 | 5 min | 2 tasks | 6 files |
 
 ## Accumulated Context
 
@@ -92,6 +93,9 @@ Recent decisions affecting current work:
 - [Phase 02]: Settings selects an area with the shared AreaPicker; picking a row updates draft area plus derived state/district and only submit/confirm persist
 - [Phase 02]: Area-only change detection compares the area key, proved with postcode 47500 in Selangor|Petaling where state and district stay identical
 - [Phase 02]: The deterministic Johor|Batu Pahat district default keeps a fresh Onboarding submit valid with no typed query
+- [Phase 03]: Resolve shops from the chosen area record's premiseCodes by verbatim key (D-01); never filter prices.json by derived district or widen to a catalog
+- [Phase 03]: Selected shop codes stay in App React state only — no localStorage write, no SelectedArea field, no STATE_VERSION change (D-04)
+- [Phase 03]: Skip premise codes absent from prices.json and deduplicate repeats, yielding the documented no-shops state (D-03)
 
 ### Pending Todos
 
@@ -113,6 +117,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-27T07:45:43.173Z
-Stopped at: Phase 3 UI-SPEC approved
-Resume file: .planning/phases/03-area-shop-list-store-chooser/03-UI-SPEC.md
+Last session: 2026-11-27T08:09:47.957Z
+Stopped at: Completed 03-01-PLAN.md
+Resume file: None
