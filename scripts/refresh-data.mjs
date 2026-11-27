@@ -10,6 +10,7 @@
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { parseCsv } from './csv.mjs';
+import { deriveAreaIndex, MAX_GENERATED_BYTES } from './area-index.mjs';
 
 const SOURCE_BASE_URL = 'https://storage.data.gov.my/pricecatcher/';
 const ITEM_URL = `${SOURCE_BASE_URL}lookup_item.csv`;
@@ -223,6 +224,9 @@ function buildSnapshot({ inputDir, windowDays }) {
 
   const states = {};
   const selected = [];
+  // `selected` price records omit state/district (they are keys in `states`);
+  // the area index needs both for its tuple keys, so keep a flat projection.
+  const areaPremises = [];
   for (const [location, shops] of byLocation) {
     const [state, district] = location.split('\u0000');
     const ranked = [...shops.values()].sort(
@@ -247,6 +251,12 @@ function buildSnapshot({ inputDir, windowDays }) {
       (states[state] ??= {})[district] ??= [];
       states[state][district].push(record);
       selected.push(record);
+      areaPremises.push({
+        premiseCode: record.premiseCode,
+        address: record.address,
+        state,
+        district,
+      });
     }
   }
 
@@ -272,17 +282,20 @@ function buildSnapshot({ inputDir, windowDays }) {
     states: orderedStates,
   };
 
+  const areas = deriveAreaIndex(areaPremises, LICENSE);
+
   return {
     payload,
     stats,
     newestDate,
     cutoffDate,
     selected,
+    areas,
     locationCount: byLocation.size,
   };
 }
 
-function printReport({ payload, stats, newestDate, cutoffDate, selected, locationCount }, output, bytes) {
+function printReport({ payload, stats, newestDate, cutoffDate, selected, locationCount }, output, bytes, areasPath, areasBytes) {
   const premises = selected;
   const itemCount = premises.reduce((total, shop) => total + shop.items.length, 0);
   const stateNames = Object.keys(payload.states);
@@ -308,15 +321,24 @@ function printReport({ payload, stats, newestDate, cutoffDate, selected, locatio
     console.log(`    ${shop.premiseCode} ${shop.premise} (${shop.premiseType}) — ${shop.items.length} items`);
   }
   console.log(`  wrote ${output} (${(bytes / 1024 / 1024).toFixed(2)} MB, compact JSON)`);
+  console.log(`  wrote ${areasPath} (${(areasBytes / 1024 / 1024).toFixed(2)} MB, compact JSON)`);
 }
 
 function main() {
   const options = parseArgs(process.argv.slice(2));
   const result = buildSnapshot(options);
   const json = JSON.stringify(result.payload);
+  const areasJson = JSON.stringify(result.areas);
+  const bytes = Buffer.byteLength(json, 'utf8');
+  const areasBytes = Buffer.byteLength(areasJson, 'utf8');
+  if (bytes + areasBytes > MAX_GENERATED_BYTES) {
+    throw new Error(`Generated data exceeds ${MAX_GENERATED_BYTES} bytes: ${bytes + areasBytes}`);
+  }
+  const areasPath = join(dirname(options.output), 'areas.json');
   mkdirSync(dirname(options.output), { recursive: true });
   writeFileSync(options.output, json, 'utf8');
-  printReport(result, options.output, Buffer.byteLength(json, 'utf8'));
+  writeFileSync(areasPath, areasJson, 'utf8');
+  printReport(result, options.output, bytes, areasPath, areasBytes);
 }
 
 try {
