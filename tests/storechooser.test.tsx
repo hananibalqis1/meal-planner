@@ -1,0 +1,191 @@
+// tests/storechooser.test.tsx — full observable contract of the inline shop chooser.
+// Fixtures are derived from the committed area/price snapshot, never hardcoded.
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import StoreChooser from '../src/components/StoreChooser';
+import * as shops from '../src/lib/shops';
+import { shopsForArea, shopsForCodes } from '../src/lib/shops';
+import { STORAGE_KEY } from '../src/lib/storage';
+import areasJson from '../src/data/generated/areas.json';
+import type { AreaIndex, SelectedArea } from '../src/lib/types';
+
+afterEach(() => {
+  cleanup();
+  localStorage.clear();
+  vi.restoreAllMocks();
+});
+
+const index = areasJson as AreaIndex;
+
+// Pick the first committed district whose codes resolve to at least two real
+// premises. Nothing here depends on a hardcoded premise code, name or address.
+const fixture = Object.entries(index.districts).find(
+  ([, record]) => shopsForCodes(record.premiseCodes).length >= 2,
+);
+if (fixture === undefined) {
+  throw new Error('Committed areas.json has no district with two resolvable premises');
+}
+const [fixtureKey, fixtureRecord] = fixture;
+const [fixtureState, fixtureDistrict] = fixtureKey.split('|');
+const area: SelectedArea = {
+  kind: 'district',
+  key: fixtureKey,
+  label: fixtureDistrict,
+  state: fixtureState,
+  district: fixtureDistrict,
+};
+const listed = shopsForCodes(fixtureRecord.premiseCodes);
+const first = listed[0];
+const second = listed[1];
+
+const renderChooser = (selectedCodes: number[] = [], onChange = vi.fn()) =>
+  render(<StoreChooser area={area} selectedCodes={selectedCodes} onChange={onChange} />);
+
+describe('StoreChooser', () => {
+  it('shows the documented empty state for zero valid shops, never a raw error', () => {
+    render(<StoreChooser area={null} selectedCodes={[]} onChange={vi.fn()} />);
+    expect(screen.getByRole('heading', { name: 'No shops found in this area' }))
+      .toBeInTheDocument();
+    expect(screen.getByText(
+      'Try choosing a different grocery area, then pick the shops you actually visit.',
+    )).toBeInTheDocument();
+    expect(screen.queryByRole('alert'), 'empty state is not an error').not.toBeInTheDocument();
+    expect(screen.queryByRole('checkbox'), 'empty state has no shop rows').not.toBeInTheDocument();
+  });
+
+  it('shows the same empty state for an area whose premise codes all go unresolved', () => {
+    const unknown: SelectedArea = {
+      kind: 'district',
+      key: 'No State|No District',
+      label: 'No District',
+      state: 'No State',
+      district: 'No District',
+    };
+    render(<StoreChooser area={unknown} selectedCodes={[]} onChange={vi.fn()} />);
+    expect(screen.getByRole('heading', { name: 'No shops found in this area' }))
+      .toBeInTheDocument();
+    expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
+  });
+
+  it('renders one labelled checkbox per shop with premise and address text only', () => {
+    renderChooser();
+    const boxes = screen.getAllByRole('checkbox');
+    expect(boxes, 'one native checkbox per resolved shop').toHaveLength(listed.length);
+    for (const shop of listed) {
+      const name = `Select ${shop.premise} — ${shop.address}`;
+      const box = screen.getByRole('checkbox', { name });
+      expect(box, `checkbox id for ${shop.premiseCode}`).toHaveAttribute(
+        'id',
+        `store-${shop.premiseCode}`,
+      );
+      const label = document.querySelector(`label[for="store-${shop.premiseCode}"]`);
+      expect(label, `native label tied by htmlFor for ${shop.premiseCode}`).not.toBeNull();
+      const row = box.closest('.store-chooser__row');
+      expect(row, `row exists for ${shop.premiseCode}`).not.toBeNull();
+      expect(row?.textContent, 'row shows premise and address and nothing else')
+        .toBe(`${shop.premise}${shop.address}`);
+      expect(row?.querySelector('.store-chooser__meta'), 'no per-row district detail')
+        .toBeNull();
+    }
+  });
+
+  it('mirrors zero, one and many selections in the live role=status count', () => {
+    const { rerender } = renderChooser([]);
+    expect(screen.getByRole('status'), 'count before any selection')
+      .toHaveTextContent('0 selected');
+    rerender(<StoreChooser area={area} selectedCodes={[first.premiseCode]} onChange={vi.fn()} />);
+    expect(screen.getByRole('status'), 'count with one selection')
+      .toHaveTextContent('1 selected');
+    rerender(
+      <StoreChooser
+        area={area}
+        selectedCodes={[first.premiseCode, second.premiseCode]}
+        onChange={vi.fn()}
+      />,
+    );
+    expect(screen.getByRole('status'), 'count with two selections')
+      .toHaveTextContent('2 selected');
+  });
+
+  it('emits every listed premise code from Select all and an empty array from Clear', async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    renderChooser([], onChange);
+    await user.click(screen.getByRole('button', { name: 'Select all shops' }));
+    expect(onChange, 'select-all payload').toHaveBeenCalledTimes(1);
+    expect(onChange).toHaveBeenCalledWith(listed.map(shop => shop.premiseCode));
+    await user.click(screen.getByRole('button', { name: 'Clear selection' }));
+    expect(onChange, 'clear payload').toHaveBeenCalledTimes(2);
+    expect(onChange).toHaveBeenLastCalledWith([]);
+  });
+
+  it('toggles a single shop from both the checkbox and its associated label', async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    const name = `Select ${first.premise} — ${first.address}`;
+    const { rerender } = renderChooser([], onChange);
+    await user.click(screen.getByRole('checkbox', { name }));
+    expect(onChange, 'checkbox toggle').toHaveBeenCalledWith([first.premiseCode]);
+
+    onChange.mockClear();
+    rerender(<StoreChooser area={area} selectedCodes={[]} onChange={onChange} />);
+    const label = document.querySelector(`label[for="store-${first.premiseCode}"]`);
+    expect(label).not.toBeNull();
+    await user.click(label as HTMLElement);
+    expect(onChange, 'label toggle').toHaveBeenCalledWith([first.premiseCode]);
+
+    onChange.mockClear();
+    rerender(<StoreChooser area={area} selectedCodes={[first.premiseCode]} onChange={onChange} />);
+    await user.click(screen.getByRole('checkbox', { name }));
+    expect(onChange, 'unchecking removes only that code').toHaveBeenCalledWith([]);
+  });
+
+  it('renders all surviving rows when referenced premise codes are missing', () => {
+    const surviving = listed.slice(0, 1);
+    vi.spyOn(shops, 'shopsForArea').mockReturnValue(surviving);
+    renderChooser();
+    expect(screen.getAllByRole('checkbox'), 'only surviving rows render')
+      .toHaveLength(surviving.length);
+    expect(screen.getByRole('checkbox', {
+      name: `Select ${surviving[0].premise} — ${surviving[0].address}`,
+    })).toBeInTheDocument();
+    expect(screen.queryByRole('alert'), 'partial resolution is not an error')
+      .not.toBeInTheDocument();
+  });
+
+  it('limits bulk actions to the shops actually listed', async () => {
+    const user = userEvent.setup();
+    const surviving = listed.slice(0, 1);
+    vi.spyOn(shops, 'shopsForArea').mockReturnValue(surviving);
+    const onChange = vi.fn();
+    renderChooser([], onChange);
+    await user.click(screen.getByRole('button', { name: 'Select all shops' }));
+    expect(onChange, 'select-all excludes missing premises')
+      .toHaveBeenCalledWith([surviving[0].premiseCode]);
+  });
+
+  it('renders documented error copy with no raw exception text when resolution throws', () => {
+    const raw = 'RAW_SHOP_RESOLUTION_EXPLOSION_42';
+    vi.spyOn(shops, 'shopsForArea').mockImplementation(() => {
+      throw new Error(raw);
+    });
+    renderChooser();
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      "We couldn't load shops for this area. Choose another area and try again.",
+    );
+    expect(document.body, 'raw exception never reaches the UI').not.toHaveTextContent(raw);
+    expect(screen.queryByRole('checkbox'), 'error state has no shop rows')
+      .not.toBeInTheDocument();
+  });
+
+  it('never writes the ephemeral selection to localStorage', async () => {
+    const user = userEvent.setup();
+    const setItem = vi.spyOn(Storage.prototype, 'setItem');
+    renderChooser();
+    await user.click(screen.getByRole('button', { name: 'Select all shops' }));
+    await user.click(screen.getByRole('button', { name: 'Clear selection' }));
+    expect(setItem, 'no chooser interaction persists').not.toHaveBeenCalled();
+    expect(localStorage.getItem(STORAGE_KEY), 'storage key stays empty').toBeNull();
+  });
+});
