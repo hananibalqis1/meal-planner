@@ -3,16 +3,16 @@ gsd_state_version: "1.0"
 current_phase: 02
 current_phase_name: Area Search & Picker UI
 status: executing
-stopped_at: Phase 2 UI-SPEC approved
-last_updated: "2026-11-27T05:49:29.651Z"
+stopped_at: Completed 02-01-PLAN.md
+last_updated: "2026-11-27T06:56:46.465Z"
 last_activity: 2026-11-27
-last_activity_desc: Phase 1 complete, transitioned to Phase 2
-state_head: 78e39c92c9381a593f0061b2fb6d7ec5e0ffb451
+last_activity_desc: Phase 02 execution started
+state_head: 93408c0aa7ead7ade13f93aaffc960669b321330
 progress:
   total_phases: 5
   completed_phases: 1
   total_plans: 6
-  completed_plans: 3
+  completed_plans: 4
   percent: 20
 ---
 
@@ -23,14 +23,14 @@ progress:
 See: .planning/PROJECT.md (updated 2026-11-27)
 
 **Core value:** A user can trust that the groceries on their list are available at real shops near them, at prices that match their chosen area.
-**Current focus:** Phase 01 — Build-Time Area Index Pipeline
+**Current focus:** Phase 02 — Area Search & Picker UI
 
 ## Current Position
 
-Phase: 02 (Area Search & Picker UI) — READY TO EXECUTE
-Plan: Not started
+Phase: 02 (Area Search & Picker UI) — EXECUTING
+Plan: 2 of 3
 Status: Ready to execute
-Last activity: 2026-11-27 — Phase 1 complete, transitioned to Phase 2
+Last activity: 2026-11-27 — Phase 02 execution started
 
 Progress: [██░░░░░░░░] 20%
 
@@ -59,6 +59,7 @@ Progress: [██░░░░░░░░] 20%
 | Phase 01 P01 | 4 min | 2 tasks | 7 files |
 | Phase 01 P02 | 7min | 2 tasks | 5 files |
 | Phase 01 P03 | 3min | 2 tasks | 3 files |
+| Phase 02 P01 | 7min | 3 tasks | 14 files |
 
 ## Accumulated Context
 
@@ -79,6 +80,9 @@ Recent decisions affecting current work:
 - [Phase 01]: Committed areas.json is derived only from the committed snapshot; prices.json, PREMISES_PER_DISTRICT and all runtime code stay untouched
 - [Phase 01]: Reachability asserted per state|district fallback record so a premise missing from its own district fails even if another area key references it
 - [Phase 01]: The from-snapshot CLI reports derived premises/districts counts to satisfy the acceptance gate without reading raw CSVs
+- [Phase 02]: Checkpoint 02-01: selected required-area — SelectedArea is required in Profile with derived state/district, guarded by version-2 storage, with v1→v2 migration synthesizing a district area
+- [Phase 02]: SelectedArea carries derived state/district so one selection updates Profile.area and Profile.location; AreaSearchResult extends it with premiseCodes
+- [Phase 02]: 02-01 tracer wires only the exact-postcode branch; ranked town/district branches keep the searchAreas signature and are expanded in 02-02
 
 ### Pending Todos
 
@@ -100,6 +104,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-27T05:30:37.955Z
-Stopped at: Phase 2 UI-SPEC approved
-Resume file: .planning/phases/02-area-search-picker-ui/02-UI-SPEC.md
+Last session: 2026-11-27T06:56:46.338Z
+Stopped at: Completed 02-01-PLAN.md
+Resume file: None
