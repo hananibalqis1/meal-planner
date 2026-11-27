@@ -555,22 +555,25 @@ W3C APG guidance for editable comboboxes (`aria-controls`, `aria-expanded`, `ari
 | A6 | `vite-plugin-pwa` precaches the new imported JSON/module with no config change | Architecture Map | Low — Phase 5 has the explicit offline gate that would catch a miss |
 | A7 | W3C combobox APG via webfetch is accurate/advisory | Code Examples | Low — seam classified webfetch LOW; UI-SPEC remains the authoritative contract |
 
-## Open Questions
+## Open Questions (RESOLVED)
 
-1. **Exact `Profile` area field shape/optionality and `STATE_VERSION` bump semantics.**
+1. **Exact `Profile` area field shape/optionality and `STATE_VERSION` bump semantics.** [RESOLVED]
    - What we know: `Profile` currently has only `state`/`district` strings; `AppState.version: 1` and `loadState` discards unknown versions `[VERIFIED: src/lib/types.ts:29-38; src/lib/storage.ts:3-14,92-131]`; D-01/D-04 mandate a shape change + migration.
    - What's unclear: required vs optional `area` field; synthetic fallback label for migrated v1 profiles.
    - Recommendation: add required `area` to the v2 persisted shape, keep `state`/`district` derived; synthesize a district-kind selection on migration. If compile churn across domain fixtures is unacceptable, make `area` optional in TS only.
+   - **RESOLVED:** The D-01 blocking checkpoint in 02-01-PLAN.md settles shape and optionality before implementation (required-area recommended; `state`/`district` stay derived and required). The 02-01 tracer and storage-guard tasks then deliver the version 2 guard and the v1→v2 migration that synthesizes a district-kind area with label from the validated district, per D-01/D-04.
 
-2. **Does a district row need an explicit guarantee inside the top 8 for every district-name query?**
+2. **Does a district row need an explicit guarantee inside the top 8 for every district-name query?** [RESOLVED]
    - What we know: 165 districts, 8-row cap, UI-SPEC requires the fallback inside the same picker `[VERIFIED: 02-UI-SPEC.md:109,122-123; src/data/generated/areas.json:1]`.
    - What's unclear: whether tie-breaking alone is sufficient for every district name.
    - Recommendation: add a data-wide test that each district name yields its own district result; if it fails, reserve at least one district row.
+   - **RESOLVED:** The 02-02 reachability task ("Complete ranked offline search and the 165-district reachability invariant") adds the data-wide test that iterates every district name and asserts a district-kind row inside the cap, and `searchAreas` reserves at least one district-kind row whenever a district matches.
 
-3. **Should the picker expose the full combobox pattern or UI-SPEC's simpler labelled listbox?**
+3. **Should the picker expose the full combobox pattern or UI-SPEC's simpler labelled listbox?** [RESOLVED]
    - What we know: UI-SPEC locks `aria-label` + `role="option"`/`aria-selected` and Enter on a focused row; W3C APG (advisory) recommends `aria-controls`/`aria-expanded`/`aria-activedescendant` for editable comboboxes.
    - What's unclear: how much ARIA the approved contract expects beyond the minimum.
    - Recommendation: implement UI-SPEC minimum first, add combobox attributes incrementally if keyboard testing shows gaps.
+   - **RESOLVED:** The approved 02-UI-SPEC.md (status: approved) locks the simpler labelled-listbox pattern — `aria-label` on the input, `role="option"`/`aria-selected` on rows, Enter on a focused row — implemented by the 02-02 picker task; the full combobox attribute set is advisory and not required by the contract.
 
 ## Environment Availability
 
