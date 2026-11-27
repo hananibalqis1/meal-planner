@@ -3,16 +3,16 @@ gsd_state_version: "1.0"
 current_phase: 02
 current_phase_name: Area Search & Picker UI
 status: executing
-stopped_at: Completed 02-01-PLAN.md
-last_updated: "2026-11-27T06:56:46.465Z"
+stopped_at: Completed 02-02-PLAN.md
+last_updated: "2026-11-27T07:05:51.812Z"
 last_activity: 2026-11-27
 last_activity_desc: Phase 02 execution started
-state_head: 93408c0aa7ead7ade13f93aaffc960669b321330
+state_head: 87bf206385a264eb065de7de30f379aa2c8627c8
 progress:
   total_phases: 5
   completed_phases: 1
   total_plans: 6
-  completed_plans: 4
+  completed_plans: 5
   percent: 20
 ---
 
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-11-27)
 ## Current Position
 
 Phase: 02 (Area Search & Picker UI) — EXECUTING
-Plan: 2 of 3
+Plan: 3 of 3
 Status: Ready to execute
 Last activity: 2026-11-27 — Phase 02 execution started
 
@@ -60,6 +60,7 @@ Progress: [██░░░░░░░░] 20%
 | Phase 01 P02 | 7min | 2 tasks | 5 files |
 | Phase 01 P03 | 3min | 2 tasks | 3 files |
 | Phase 02 P01 | 7min | 3 tasks | 14 files |
+| Phase 02 P02 | 5min | 2 tasks | 6 files |
 
 ## Accumulated Context
 
@@ -83,6 +84,9 @@ Recent decisions affecting current work:
 - [Phase 02]: Checkpoint 02-01: selected required-area — SelectedArea is required in Profile with derived state/district, guarded by version-2 storage, with v1→v2 migration synthesizing a district area
 - [Phase 02]: SelectedArea carries derived state/district so one selection updates Profile.area and Profile.location; AreaSearchResult extends it with premiseCodes
 - [Phase 02]: 02-01 tracer wires only the exact-postcode branch; ranked town/district branches keep the searchAreas signature and are expanded in 02-02
+- [Phase 02]: District search results keep the district name as label; the picker renders the documented fallback copy as an extra row line so persisted SelectedArea labels stay meaningful
+- [Phase 02]: Exact district-name matches rank first inside the district branch so W.P. Kuala Lumpur|Batu survives the 8-row cap (naive ordering put it at row 9)
+- [Phase 02]: Selection emits SelectedArea upward only; a defensive role=alert path renders UI-SPEC error copy instead of any raw exception text
 
 ### Pending Todos
 
@@ -104,6 +108,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-27T06:56:46.338Z
-Stopped at: Completed 02-01-PLAN.md
+Last session: 2026-11-27T07:05:51.693Z
+Stopped at: Completed 02-02-PLAN.md
 Resume file: None

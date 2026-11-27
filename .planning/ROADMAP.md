@@ -52,14 +52,14 @@ Plans:
   3. User can reach shops from addresses with no reliable postcode/town via a clearly labeled district-level fallback result.
   4. Search returns results with the network disconnected, with no backend or geocoder involved.
   5. Typing unusual characters or partial input never crashes search or exposes a raw error.
-**Plans**: 1/3 plans executed
+**Plans**: 2/3 plans executed
 
 Plans:
 **Wave 1**
 - [x] 02-01-PLAN.md — Tracer: one postcode query through picker, versioned persistence and the existing save flow
 
 **Wave 2** *(blocked on Wave 1 completion)*
-- [ ] 02-02-PLAN.md — Ranked offline search, 165-district reachability and picker states
+- [x] 02-02-PLAN.md — Ranked offline search, 165-district reachability and picker states
 
 **Wave 3** *(blocked on Wave 2 completion)*
 - [ ] 02-03-PLAN.md — Settings host, area-only confirmation gate and reload coverage
@@ -116,7 +116,7 @@ Plans:
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Build-Time Area Index Pipeline | 3/3 | Complete    | 2026-11-27 |
-| 2. Area Search & Picker UI | 1/3 | In Progress | - |
+| 2. Area Search & Picker UI | 2/3 | In Progress | - |
 | 3. Area Shop List & Store Chooser | 0/TBD | Not started | - |
 | 4. Selected-Store Basket Pricing & Empty States | 0/TBD | Not started | - |
 | 5. Coverage, Size, Attribution & Offline Hardening | 0/TBD | Not started | - |

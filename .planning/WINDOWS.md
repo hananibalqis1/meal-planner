@@ -1,10 +1,10 @@
 ---
 schema_version: 1
-open_count: 1
+open_count: 0
 waived_count: 0
-fixed_count: 0
+fixed_count: 1
 total_count: 1
-last_updated: 2026-11-27T06:55:59.078Z
+last_updated: 2026-11-27T07:04:41.390Z
 ---
 
 # Broken Windows Ledger
@@ -15,7 +15,7 @@ last_updated: 2026-11-27T06:55:59.078Z
 
 | id | phase | kind | file | line | description | status | reason | recorded_at | resolved_at |
 |----|-------|------|------|------|-------------|--------|--------|-------------|-------------|
-| 1 | 02 | todo | src/lib/areas.ts | 80 | Ranked town/district search branches deferred to plan 02-02; tracer wires only the exact-postcode branch | open |  | 2026-11-27T06:55:59.078Z |  |
+| 1 | 02 | todo | src/lib/areas.ts | 80 | Ranked town/district search branches deferred to plan 02-02; tracer wires only the exact-postcode branch | fixed |  | 2026-11-27T06:55:59.078Z | 2026-11-27T07:04:41.390Z |
 
 ````json
 [
@@ -26,10 +26,10 @@ last_updated: 2026-11-27T06:55:59.078Z
     "file": "src/lib/areas.ts",
     "line": 80,
     "description": "Ranked town/district search branches deferred to plan 02-02; tracer wires only the exact-postcode branch",
-    "status": "open",
+    "status": "fixed",
     "reason": "",
     "recorded_at": "2026-11-27T06:55:59.078Z",
-    "resolved_at": null,
+    "resolved_at": "2026-11-27T07:04:41.390Z",
     "milestone": null
   }
 ]
