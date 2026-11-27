@@ -13,9 +13,9 @@ affects: [02-area-search-picker-ui, 03-area-shop-list-store-chooser]
 actuals:
   tokens: 7049
   tasks: 2
-  commits: 2
-  plan_head_before: 86ce89f83191359453791586032a77183b2686ba
-  plan_head_after: 5e01d1a833d989db47d2a807c78a2e7c42009886
+commits: 2
+plan_head_before: 86ce89f83191359453791586032a77183b2686ba
+plan_head_after: 5e01d1a833d989db47d2a807c78a2e7c42009886
 tech-stack:
   added: []
   patterns:
