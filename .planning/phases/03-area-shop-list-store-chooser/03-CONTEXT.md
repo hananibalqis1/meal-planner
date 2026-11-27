@@ -16,6 +16,7 @@ This phase shows the real shops available in the user's chosen area and lets the
 
 - **D-01:** Resolve the chosen area to shops using the selected area record's `premiseCodes` from `src/data/generated/areas.json`, not by filtering `prices.json` on the derived district alone. This naturally includes shops across multiple districts for one postcode and addresses code-review finding WR-02. — **Reversibility:** costly — the area-to-shop contract is shared with Phase 4 basket pricing.
 - **D-02:** Shop rows show premise name and address only; do not add state/district detail to each row, even for multi-district postcodes. — **Reversibility:** reversible — presentation only.
+  - **Conflict note:** ROADMAP Phase 3 success criterion 4 says "scoped to the chosen area with state/district context". The user locked D-02 to hide per-row district detail; interpret that criterion as *scoping* the list to the chosen area (not a nationwide catalog), not as a per-row label requirement. The area context is already confirmed by the selected area from Phase 2.
 - **D-03:** If an area record references a premise missing from `prices.json`, skip it; show the documented no-shops state if no valid shops remain. — **Reversibility:** reversible — fallback behavior only.
 - **D-04:** The selected store set lives ephemerally in React state (`src/App.tsx` / component state) and is never written to `localStorage` in v1. — **Reversibility:** costly — moving to persistence later requires a storage shape change and migration (STORE-03).
 
