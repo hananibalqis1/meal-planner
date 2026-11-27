@@ -1,9 +1,9 @@
 ---
 phase: "1"
 slug: "build-time-area-index-pipeline"
-status: draft
-nyquist_compliant: false
-wave_0_complete: false
+status: validated
+nyquist_compliant: true
+wave_0_complete: true
 created: "2026-11-27"
 ---
 
@@ -38,14 +38,14 @@ created: "2026-11-27"
 
 | Task ID | Plan | Wave | Requirement | Threat Ref | Secure Behavior | Test Type | Automated Command | File Exists | Status |
 |---------|------|------|-------------|------------|-----------------|-----------|-------------------|-------------|--------|
-| TBD (planner) | 01 | 1 | AREA-02 | T-1-01 | Lot/PTD marker rejection; no lot number indexed as postcode | unit (fixture) | `npm test -- tests/pipeline.test.mjs` | ❌ W0 | ⬜ pending |
-| TBD (planner) | 01 | 1 | AREA-02 | T-1-01 | `01000` preserved as 5-char string; numeric query `1000` pads | unit (fixture) | `npm test -- tests/pipeline.test.mjs` | ❌ W0 | ⬜ pending |
-| TBD (planner) | 01 | 1 | AREA-02 | T-1-01 | `81900 KOTA TINGGI` wins over `LOT 37087` | unit (fixture) | `npm test -- tests/pipeline.test.mjs` | ❌ W0 | ⬜ pending |
-| TBD (planner) | 02 | 2 | AREA-02 | T-1-07 | Cross-border prefix keeps postcode; source state/district authoritative (soft prefix signal) | unit (fixture) | `npm test -- tests/pipeline.test.mjs` | ❌ W0 | ⬜ pending |
-| TBD (planner) | 01 | 1 | DATA-01 | T-1-05 | Index derived at build time, committed, no runtime parse | integration (CLI output) | `npm test -- tests/pipeline.test.mjs` | ❌ W0 | ⬜ pending |
-| TBD (planner) | 03 | 3 | DATA-01 | T-1-11 | All 325 shops and 165 districts reachable, each via its own `state|district` fallback record | data-wide invariant | `npm test -- tests/areas.test.ts` | ❌ W0 | ⬜ pending |
-| TBD (planner) | 02 | 2 | DATA-01 | T-1-08 | Byte gate fails loudly above cap | unit (CLI) | `npm test -- tests/pipeline.test.mjs` | ❌ W0 | ⬜ pending |
-| TBD (planner) | 02 | 2 | DATA-01 | T-1-10 | Deterministic keys across two rebuilds | unit (CLI) | `npm test -- tests/pipeline.test.mjs` | ❌ W0 | ⬜ pending |
+| 01-01 | 01 | 1 | AREA-02 | T-1-01 | Lot/PTD marker rejection; no lot number indexed as postcode | unit (fixture) | `npm test -- tests/pipeline.test.mjs` | ❌ W0 | ✅ green |
+| 01-01 | 01 | 1 | AREA-02 | T-1-01 | `01000` preserved as 5-char string; numeric query `1000` pads | unit (fixture) | `npm test -- tests/pipeline.test.mjs` | ❌ W0 | ✅ green |
+| 01-01 | 01 | 1 | AREA-02 | T-1-01 | `81900 KOTA TINGGI` wins over `LOT 37087` | unit (fixture) | `npm test -- tests/pipeline.test.mjs` | ❌ W0 | ✅ green |
+| 01-01 | 02 | 2 | AREA-02 | T-1-07 | Cross-border prefix keeps postcode; source state/district authoritative (soft prefix signal) | unit (fixture) | `npm test -- tests/pipeline.test.mjs` | ❌ W0 | ✅ green |
+| 01-01 | 01 | 1 | DATA-01 | T-1-05 | Index derived at build time, committed, no runtime parse | integration (CLI output) | `npm test -- tests/pipeline.test.mjs` | ❌ W0 | ✅ green |
+| 01-01 | 03 | 3 | DATA-01 | T-1-11 | All 325 shops and 165 districts reachable, each via its own `state|district` fallback record | data-wide invariant | `npm test -- tests/areas.test.ts` | ❌ W0 | ✅ green |
+| 01-01 | 02 | 2 | DATA-01 | T-1-08 | Byte gate fails loudly above cap | unit (CLI) | `npm test -- tests/pipeline.test.mjs` | ❌ W0 | ✅ green |
+| 01-01 | 02 | 2 | DATA-01 | T-1-10 | Deterministic keys across two rebuilds | unit (CLI) | `npm test -- tests/pipeline.test.mjs` | ❌ W0 | ✅ green |
 
 *Status: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky*
 
@@ -69,11 +69,25 @@ All phase behaviors have automated verification. The install/offline devtools ch
 
 ## Validation Sign-Off
 
-- [ ] All tasks have `<automated>` verify or Wave 0 dependencies
-- [ ] Sampling continuity: no 3 consecutive tasks without automated verify
-- [ ] Wave 0 covers all MISSING references
-- [ ] No watch-mode flags
-- [ ] Feedback latency < 15s
-- [ ] `nyquist_compliant: true` set in frontmatter
+- [x] All tasks have `<automated>` verify or Wave 0 dependencies
+- [x] Sampling continuity: no 3 consecutive tasks without automated verify
+- [x] Wave 0 covers all MISSING references
+- [x] No watch-mode flags
+- [x] Feedback latency < 15s
+- [x] `nyquist_compliant: true` set in frontmatter
 
-**Approval:** pending 2026-11-27
+**Approval:** validated 2026-11-27
+
+## Validation Audit
+
+| Audit Date | Gaps found | Resolved | Escalated |
+|------------|------------|----------|-----------|
+| 2026-11-27 | 0 | 0 | 0 |
+
+## Validation Audit 2026-11-27
+
+| Metric | Count |
+|---|---|
+| Gaps found | 0 |
+| Resolved | 0 |
+| Escalated | 0 |
