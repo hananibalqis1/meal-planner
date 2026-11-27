@@ -122,6 +122,49 @@ export interface PriceData {
   states: Record<string, Record<string, PremisePrice[]>>;
 }
 
+export interface AreaIndexMeta {
+  /** Fixed schema version; area keys must stay stable across rebuilds. */
+  schemaVersion: number;
+  license: string;
+  counts: {
+    premises: number;
+    postcodes: number;
+    towns: number;
+    districts: number;
+  };
+}
+
+export interface PostcodeArea {
+  premiseCodes: number[];
+}
+
+export interface TownArea {
+  /** Canonical key part: normalizedTown|state|district (D-07). */
+  normalized: string;
+  /** Address-derived token preserved for display (D-08). */
+  raw: string;
+  state: string;
+  district: string;
+  premiseCodes: number[];
+}
+
+export interface DistrictArea {
+  state: string;
+  district: string;
+  premiseCodes: number[];
+}
+
+/** Contract for the committed areas.json artifact consumed in Phase 2. */
+export interface AreaIndex {
+  meta: AreaIndexMeta;
+  /** Key = 5-character postcode string, including leading zeros (D-04). */
+  postcodes: Record<string, PostcodeArea>;
+  /** Key = normalizedTown|state|district (D-07). */
+  towns: Record<string, TownArea>;
+  /** Key = state|district; covers every shop even without a postcode. */
+  districts: Record<string, DistrictArea>;
+}
+
 export interface DistrictCatalog {
   state: string;
   district: string;

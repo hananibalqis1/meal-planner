@@ -52,3 +52,17 @@ test('indexes 81900 KOTA TINGGI for premise 10, never lot 37087', () => {
 test('CLI report names the sibling areas.json artifact', () => {
   assert.match(cliReport, /wrote .*\/areas\.json \(\d+\.\d+ MB, compact JSON\)/);
 });
+test('area keys are stable and timestamp-free', () => {
+  for (const key of Object.keys(areas.postcodes)) {
+    assert.match(key, /^\d{5}$/, `postcode key ${key} must be exactly 5 digits`);
+  }
+  for (const key of Object.keys(areas.towns)) {
+    assert.equal((key.match(/\|/g) ?? []).length, 2,
+      `town key ${key} must have exactly 2 | separators (normalizedTown|state|district)`);
+  }
+  for (const key of Object.keys(areas.districts)) {
+    assert.equal((key.match(/\|/g) ?? []).length, 1,
+      `district key ${key} must have exactly 1 | separator (state|district)`);
+  }
+  assert.ok(!('generatedAt' in areas.meta), 'areas.meta must not contain generatedAt');
+});
