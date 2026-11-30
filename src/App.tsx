@@ -5,16 +5,15 @@ import Settings from './components/Settings';
 import ShoppingList from './components/ShoppingList';
 import WeekPlanView from './components/WeekPlan';
 import { RECIPES } from './data/recipes';
-import prices from './data/generated/prices.json';
 import { buildBasket } from './lib/basket';
 import { districtCatalog } from './lib/catalog';
 import { generateWeekPlan } from './lib/plan';
+import { priceData } from './lib/price-data';
 import { calculateBudget } from './lib/profile';
 import { loadState, saveState } from './lib/storage';
 import type { AppState } from './lib/storage';
-import type { PriceData, Profile, WeekPlan, Weekday } from './lib/types';
+import type { Profile, WeekPlan, Weekday } from './lib/types';
 
-const data = prices as PriceData;
 const EMPTY_CHEAT_LOG: Record<Weekday, number> = {
   monday: 0, tuesday: 0, wednesday: 0, thursday: 0,
   friday: 0, saturday: 0, sunday: 0,
@@ -42,7 +41,7 @@ export default function App() {
 
   const start = (profile: Profile): void => {
     const budget = calculateBudget(profile);
-    const catalog = districtCatalog(data, profile.state, profile.district);
+    const catalog = districtCatalog(priceData, profile.state, profile.district);
     const plan = generateWeekPlan(profile, budget, catalog, RECIPES);
     const basket = buildBasket(plan, catalog);
     persist({
@@ -53,7 +52,7 @@ export default function App() {
 
   const handlePlanChange = (plan: WeekPlan, cheatLog: Record<Weekday, number>): void => {
     if (!state) return;
-    const catalog = districtCatalog(data, state.profile.state, state.profile.district);
+    const catalog = districtCatalog(priceData, state.profile.state, state.profile.district);
     const basket = buildBasket(plan, catalog);
     const movedDay = plan.days.find(day => day.isCheat)?.day;
     const cheatDayChanged = movedDay !== undefined && movedDay !== state.profile.cheatDay;
@@ -69,7 +68,7 @@ export default function App() {
   const handleSettingsChange = (profile: Profile): void => {
     if (!state) return;
     const budget = calculateBudget(profile);
-    const catalog = districtCatalog(data, profile.state, profile.district);
+    const catalog = districtCatalog(priceData, profile.state, profile.district);
     const plan = generateWeekPlan(profile, budget, catalog, RECIPES);
     const basket = buildBasket(plan, catalog);
     // The dialog promises a log reset only for cheat-day/location changes.
@@ -95,7 +94,7 @@ export default function App() {
     );
   }
 
-  const catalog = districtCatalog(data, state.profile.state, state.profile.district);
+  const catalog = districtCatalog(priceData, state.profile.state, state.profile.district);
   return (
     <>
       {saveError !== null && <p className="storage-error" role="alert">{saveError}</p>}

@@ -1,15 +1,14 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
-import prices from '../data/generated/prices.json';
+import { priceData } from '../lib/price-data';
 import { calculateBudget } from '../lib/profile';
 import type {
-  ActivityLevel, PriceData, Profile, SelectedArea, Sex, Weekday,
+  ActivityLevel, Profile, SelectedArea, Sex, Weekday,
 } from '../lib/types';
 import AreaPicker from './AreaPicker';
 import StoreChooser from './StoreChooser';
 
-const data = prices as PriceData;
-const STATES = Object.keys(data.states).sort();
+const STATES = Object.keys(priceData.states).sort();
 
 const ACTIVITIES: { value: ActivityLevel; label: string }[] = [
   { value: 'sedentary', label: 'Sedentary' },
@@ -24,7 +23,7 @@ const WEEKDAYS: Weekday[] = [
 ];
 
 function districtsFor(state: string): string[] {
-  return Object.keys(data.states[state] ?? {}).sort();
+  return Object.keys(priceData.states[state] ?? {}).sort();
 }
 
 /** Deterministic starting area keeps the picker valid before any search. */

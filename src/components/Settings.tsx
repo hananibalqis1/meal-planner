@@ -3,14 +3,13 @@ import type { FormEvent } from 'react';
 import AreaPicker from './AreaPicker';
 import Dialog from './Dialog';
 import StoreChooser from './StoreChooser';
-import prices from '../data/generated/prices.json';
+import { priceData } from '../lib/price-data';
 import { calculateBudget } from '../lib/profile';
 import type {
-  ActivityLevel, DistrictCatalog, PriceData, Profile, SelectedArea, Sex, Weekday,
+  ActivityLevel, DistrictCatalog, Profile, SelectedArea, Sex, Weekday,
 } from '../lib/types';
 
-const data = prices as PriceData;
-const STATES = Object.keys(data.states).sort();
+const STATES = Object.keys(priceData.states).sort();
 
 const ACTIVITIES: { value: ActivityLevel; label: string }[] = [
   { value: 'sedentary', label: 'Sedentary' },
@@ -29,7 +28,7 @@ function titleCase(value: string): string {
 }
 
 function districtsFor(state: string): string[] {
-  return Object.keys(data.states[state] ?? {}).sort();
+  return Object.keys(priceData.states[state] ?? {}).sort();
 }
 
 /** Area key for change detection; an absent area reads as an empty string. */
@@ -176,10 +175,10 @@ export function Settings({
         <h2>Price provenance</h2>
         <p className="source-note">{catalog.note}</p>
         <p>
-          Prices as of {dates.length > 0 ? dates.join(', ') : 'unknown'} · {data.meta.license}
+          Prices as of {dates.length > 0 ? dates.join(', ') : 'unknown'} · {priceData.meta.license}
         </p>
         <ul className="source-urls">
-          {data.meta.sourceUrls.map(url => (
+          {priceData.meta.sourceUrls.map(url => (
             <li key={url}><a href={url} rel="noreferrer" target="_blank">{url}</a></li>
           ))}
         </ul>

@@ -1,9 +1,7 @@
 import { useState } from 'react';
-import prices from '../data/generated/prices.json';
 import { titleCaseLabel } from '../lib/display';
-import type { Basket, PriceData } from '../lib/types';
-
-const data = prices as PriceData;
+import { priceData } from '../lib/price-data';
+import type { Basket } from '../lib/types';
 
 function money(value: number): string {
   return `RM ${value.toFixed(2)}`;
@@ -34,7 +32,7 @@ function asText(basket: Basket): string {
   if (basket.unpriced.length > 0) {
     rows.push(`Not priced in this district: ${basket.unpriced.join(', ')}`);
   }
-  rows.push(`Price data: ${data.meta.license}`);
+  rows.push(`Price data: ${priceData.meta.license}`);
   return rows.join('\n');
 }
 
@@ -138,7 +136,7 @@ export function ShoppingList({ basket }: ShoppingListProps) {
         <button type="button" onClick={() => window.print()}>Print list</button>
       </div>
       <p className="copy-status" role="status">{status}</p>
-      <footer className="attribution">Price data: {data.meta.license}</footer>
+      <footer className="attribution">Price data: {priceData.meta.license}</footer>
     </section>
   );
 }
