@@ -13,9 +13,7 @@ const EMPTY_HEADING = 'No areas found';
 const EMPTY_BODY = 'Try a 5-digit postcode such as 01000, or type a town or district name.';
 const ERROR_COPY =
   "We couldn't read that search. Try a 5-digit postcode (for example 01000) or a shorter town name.";
-const LEADING_ZERO_HINT = 'Postcodes include a leading zero, e.g. 01000.';
-const CAPABILITY_COPY = 'Search by postcode or town';
-const PLACEHOLDER_COPY = 'e.g. 01000 or Batu Pahat';
+const PLACEHOLDER_COPY = 'Search by postcode or town, e.g. 01000 or Batu Pahat';
 const DISTRICT_FALLBACK_LABEL = 'District area — includes shops without a reliable postcode';
 
 function badge(kind: AreaSearchResult['kind']): string {
@@ -74,8 +72,7 @@ export function AreaPicker({ value, onSelect }: AreaPickerProps) {
   return (
     <div className="area-picker card">
       <div className="field">
-        <label htmlFor="area-search">Grocery area</label>
-        <p className="area-picker__capability">{CAPABILITY_COPY}</p>
+        <label htmlFor="area-search">Search your grocery area</label>
         <input
           id="area-search"
           className="area-picker__input"
@@ -86,11 +83,10 @@ export function AreaPicker({ value, onSelect }: AreaPickerProps) {
           placeholder={PLACEHOLDER_COPY}
         />
       </div>
-      <p className="area-picker__tip">{LEADING_ZERO_HINT}</p>
 
       {error ? (
         <p className="area-picker__empty" role="alert">{ERROR_COPY}</p>
-      ) : results.length === 0 ? (
+      ) : query.trim().length > 0 && results.length === 0 ? (
         <div className="area-picker__empty">
           <h3>{EMPTY_HEADING}</h3>
           <p>{EMPTY_BODY}</p>

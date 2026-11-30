@@ -38,29 +38,32 @@ describe('AreaPicker', () => {
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
-  it('shows the leading-zero hint and a single-result header for one match', async () => {
+  it('hides the empty state in the default state before any query is typed', () => {
+    render(<AreaPicker value={null} onSelect={vi.fn()} />);
+    expect(input()).toHaveValue('');
+    expect(screen.queryByText('No areas found')).not.toBeInTheDocument();
+    expect(screen.queryByRole('option')).not.toBeInTheDocument();
+  });
+
+  it('shows the field title and a single-result header for one match', async () => {
     const user = userEvent.setup();
     render(<AreaPicker value={null} onSelect={vi.fn()} />);
-    expect(screen.getByText('Postcodes include a leading zero, e.g. 01000.'))
-      .toBeInTheDocument();
+    expect(screen.getByText('Search your grocery area')).toBeInTheDocument();
     await user.type(input(), '01000');
     expect(screen.getByText('1 area found')).toBeInTheDocument();
     expect(screen.getByRole('option', { name: /01000.*Perlis.*Kangar/i })).toBeInTheDocument();
   });
 
-  it('states both search modes visibly above the input before any search', () => {
+  it('keeps the capability and examples in the placeholder only', () => {
     render(<AreaPicker value={null} onSelect={vi.fn()} />);
-    const capability = screen.getByText('Search by postcode or town');
-    expect(capability).toBeInTheDocument();
-    // The capability paragraph precedes the input in DOM order.
-    expect(capability.compareDocumentPosition(input()) & Node.DOCUMENT_POSITION_FOLLOWING)
-      .toBeTruthy();
+    expect(screen.getByText('Search your grocery area')).toBeInTheDocument();
     const placeholder = input().getAttribute('placeholder') ?? '';
-    expect(placeholder.length).toBeGreaterThan(0);
+    expect(placeholder, 'placeholder states both search modes').toMatch(/postcode or town/);
     expect(placeholder, 'placeholder offers a postcode example').toMatch(/\d{5}/);
     expect(placeholder, 'placeholder offers a town example').toMatch(/[A-Za-z]/);
-    expect(screen.getByText('Postcodes include a leading zero, e.g. 01000.'))
-      .toBeInTheDocument();
+    expect(screen.queryByText('Search by postcode or town')).not.toBeInTheDocument();
+    expect(screen.queryByText('Postcodes include a leading zero, e.g. 01000.'))
+      .not.toBeInTheDocument();
     // The aria-label query used across the suite must still resolve the input.
     expect(screen.getByLabelText('Search area by postcode or town')).toBe(input());
   });
