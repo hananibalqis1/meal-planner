@@ -146,6 +146,7 @@ Recent decisions affecting current work:
 - [Phase 03]: Decoded compact JSON back to the existing PriceData contract at module load; catalog.ts, basket.ts, storage.ts and markup untouched
 - [Phase 03]: Migrated the committed snapshot offline with a one-off node conversion; no CSVs read, no premise invented (full refresh stays plan 14)
 - [Phase 03]: Plan 13 required no code edits: plan 12 commit 7e725fb had already applied the eleven-file priceData rewire, so the plan was closed by verifying all three gates (201 tests, strict build) against the pre-existing state.
+- [Phase 03/14]: This decision supersedes the locked `PREMISES_PER_DISTRICT = 2` policy recorded above (STATE.md:141 / `03-11-PLAN.md` / REQUIREMENTS.md DATA-03). The user explicitly asked to choose every priced shop in the searched area, so `scripts/refresh-data.mjs` now emits all 2,137 priced premises with columnar price serialization, `areas.json` is derived from all of them, and static imports plus the offline byte gate remain. DATA-03 is no longer deferred as a v2 option. Measured combined artifact: 1,569,506 bytes (prices.json 1,391,019 + areas.json 178,487) against the unchanged 2,097,152-byte gate, so the gate was not raised and no separately fetched asset or runtime fetch was added.
 
 ### Pending Todos
 
@@ -163,7 +164,7 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 | Category | Item | Status | Deferred At | Milestone |
 |----------|------|--------|-------------|-----------|
-| Data (v2) | DATA-03 — targeted expansion of shops per area within the ~2 MB snapshot budget; `PREMISES_PER_DISTRICT` stays at 2 and the generated snapshot is unchanged in v1 | Deferred | 2026-11-30 | v2 |
+| Data (v2) | DATA-03 — targeted expansion of shops per area within the ~2 MB snapshot budget; the `PREMISES_PER_DISTRICT = 2` cap was overridden in Phase 03 by explicit user request, so all priced premises are now shipped in v1 | Superseded in Phase 03 | 2026-11-30 | v2 |
 
 ## Session Continuity
 
