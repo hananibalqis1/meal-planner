@@ -1,14 +1,18 @@
 ---
-status: complete
+status: testing
 phase: 03-area-shop-list-store-chooser
 source: [03-VERIFICATION.md]
 started: 2026-11-27T08:32:31Z
-updated: 2026-11-30T01:35:44.197Z
+updated: 2026-11-30T03:40:00Z
 ---
 
 ## Current Test
 
-[testing complete]
+number: 5
+name: Title-case label readability
+expected: |
+  In a real browser, open the chooser, shopping list and area-picker rows; premise names, addresses, item names and town labels read as natural title case and are not distracting.
+awaiting: user response
 
 ## Tests
 
@@ -30,12 +34,25 @@ result: issue
 reported: "User reported during UI check: (1) after typing a grocery area query and pressing Enter, the app navigates away to the dashboard/meal-plan summary, losing the user's context and with no way to go back to the form they were filling; (2) store names, addresses and item names are shown in ALL CAPS, which is distracting; (3) the weekly plan should be a table for easier scanning rather than a list of points."
 severity: major
 
+
+### 5. Title-case label readability
+expected: In a real browser, open the chooser, shopping list and area-picker rows; premise names, addresses, item names and town labels read as natural title case and are not distracting.
+result: [pending]
+
+### 6. Weekly table narrow-width layout
+expected: Narrow the viewport below 44rem; the table scrolls horizontally in its container, the day column stays sticky/visible, all four meal slots stay column-aligned, and print/preview output is unchanged.
+result: [pending]
+
+### 7. MVP user-flow re-walk (Enter symptom)
+expected: Fresh app → type a Grocery area query and press Enter → the form stays intact with query/chooser/submit (no navigation) → see shops → tick shops → live count → select all → clear → change area → reset.
+result: [pending]
+
 ## Summary
 
-total: 4
+total: 7
 passed: 3
 issues: 1
-pending: 0
+pending: 3
 skipped: 0
 blocked: 0
 
@@ -43,7 +60,9 @@ blocked: 0
 
 - gap_id: G-03-4
   truth: "MVP user-flow walk-through: choosing an area and pressing Enter must keep the user in the form with their context intact; data labels must not be ALL CAPS; the weekly plan is scannable as a table."
-  status: failed
+  status: resolved
+  resolved_by: [03-04-PLAN.md, 03-05-PLAN.md, 03-06-PLAN.md]
+  resolved_at: 2026-11-30
   reason: "User reported: User reported during UI check: (1) after typing a grocery area query and pressing Enter, the app navigates away to the dashboard/meal-plan summary, losing the user's context and with no way to go back to the form they were filling; (2) store names, addresses and item names are shown in ALL CAPS, which is distracting; (3) the weekly plan should be a table for easier scanning rather than a list of points."
   severity: major
   test: 4
