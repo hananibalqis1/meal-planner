@@ -49,7 +49,7 @@ describe('StoreChooser', () => {
     expect(screen.getByRole('heading', { name: 'No shops found in this area' }))
       .toBeInTheDocument();
     expect(screen.getByText(
-      'Try choosing a different grocery area, then pick the shops you actually visit.',
+      /No shops are included for this area in the offline snapshot/i,
     )).toBeInTheDocument();
     expect(screen.queryByRole('alert'), 'empty state is not an error').not.toBeInTheDocument();
     expect(screen.queryByRole('checkbox'), 'empty state has no shop rows').not.toBeInTheDocument();
@@ -66,6 +66,10 @@ describe('StoreChooser', () => {
     render(<StoreChooser area={unknown} selectedCodes={[]} onChange={vi.fn()} />);
     expect(screen.getByRole('heading', { name: 'No shops found in this area' }))
       .toBeInTheDocument();
+    expect(screen.getByText(
+      /No shops are included for this area in the offline snapshot/i,
+    )).toBeInTheDocument();
+    expect(screen.queryByRole('alert'), 'empty state is not an error').not.toBeInTheDocument();
     expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
   });
 
@@ -108,6 +112,23 @@ describe('StoreChooser', () => {
     );
     expect(screen.getByRole('status'), 'count with two selections')
       .toHaveTextContent('2 selected');
+  });
+
+  it('labels rows as unselected options and discloses the offline coverage before the list', () => {
+    renderChooser();
+    const hint = screen.getByText(/unselected options/i);
+    const disclosure = screen.getByText(/up to 2 best-covered shops/i);
+    expect(hint).toBeInTheDocument();
+    expect(disclosure).toBeInTheDocument();
+    const firstBox = screen.getAllByRole('checkbox')[0];
+    expect(
+      firstBox.compareDocumentPosition(hint) & Node.DOCUMENT_POSITION_PRECEDING,
+      'selection instruction precedes the first shop row',
+    ).toBeTruthy();
+    expect(
+      firstBox.compareDocumentPosition(disclosure) & Node.DOCUMENT_POSITION_PRECEDING,
+      'coverage disclosure precedes the first shop row',
+    ).toBeTruthy();
   });
 
   it('uses one derived toggle whose label and aria-pressed follow selection state', async () => {
