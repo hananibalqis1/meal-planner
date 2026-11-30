@@ -94,6 +94,13 @@ skipped: 0
 blocked: 0
 
 
+## Diagnoses (final UAT round)
+
+- D-CAP: `scripts/refresh-data.mjs:57,246-251` top-2 cap + full-object serialization; columnar encoding measured ~1.6MB for all ~2,137 priced premises + ~0.37MB area index = ~1.94MB under 2MiB gate. Fix: emit all priced premises, columnar prices, pure decode module, derive areas from all; keep static imports/offline. (`.planning/debug/full-shop-index.md`)
+- D-COPY2: `AreaPicker.tsx` title/hint/empty-state + `areas.ts` ranking order; user wants concise title, placeholder copy, no leading-zero tip, no default empty state, town-before-postcode ranking. (`.planning/debug/area-copy-refinements.md`)
+- D-WCAG: `styles.css:253-256,338-341` pressed rules override background but not color → white on #f1f8e9 = 1.09:1; fix add `color:#1b5e20` (7.25:1). No genuine disabled attribute exists — the "disabled" bucket is the pressed one. (`.planning/debug/wcag-button-contrast.md`)
+- D-SUPPER: supper data heavy; pending. (`.planning/debug/supper-light-data.md`)
+
 ## Diagnoses (UAT re-check round 2)
 
 - D-COPY: `AreaPicker.tsx:16,85` shows only a postcode-specific hint visibly; "postcode or town" exists only as aria-label/failure copy; no placeholder; hierarchy inverted. Fix: visible dual-mode capability line above input, demote leading-zero tip, regression test. (`.planning/debug/area-form-copy-hierarchy.md`)
