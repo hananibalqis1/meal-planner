@@ -1,18 +1,14 @@
 ---
-status: testing
+status: complete
 phase: 03-area-shop-list-store-chooser
 source: [03-VERIFICATION.md]
 started: 2026-11-27T08:32:31Z
-updated: 2026-11-30T05:06:30.346Z
+updated: 2026-11-30T09:04:05.911Z
 ---
 
 ## Current Test
 
-number: 13
-name: Final MVP walk-through
-expected: |
-  Fresh app → type a Grocery area query and press Enter → form stays intact → choose a row → shops section appears → tick shops → live count → toggle all/clear → change area → reset → reload → no selection restored.
-awaiting: user response
+[testing complete]
 
 ## Tests
 
@@ -86,14 +82,14 @@ severity: major
 
 ### 13. Final MVP walk-through
 expected: Fresh app → type a Grocery area query and press Enter → form stays intact → choose a row → shops section appears → tick shops → live count → toggle all/clear → change area → reset → reload → no selection restored.
-result: [pending]
+result: pass
 
 ## Summary
 
 total: 13
-passed: 5
+passed: 6
 issues: 9
-pending: 1
+pending: 0
 skipped: 0
 blocked: 0
 
