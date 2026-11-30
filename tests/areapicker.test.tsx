@@ -2,9 +2,14 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import areasJson from '../src/data/generated/areas.json';
 import { AreaPicker } from '../src/components/AreaPicker';
+import { searchAreas } from '../src/lib/areas';
+import { titleCaseLabel } from '../src/lib/display';
 import { STORAGE_KEY } from '../src/lib/storage';
-import type { SelectedArea } from '../src/lib/types';
+import type { AreaIndex, SelectedArea } from '../src/lib/types';
+
+const index = areasJson as AreaIndex;
 
 afterEach(() => {
   cleanup();
@@ -119,5 +124,33 @@ describe('AreaPicker', () => {
     expect(onSubmit).not.toHaveBeenCalled();
     expect(onSelect).not.toHaveBeenCalled();
     expect(field).toHaveValue('01000');
+  });
+
+  it('title-cases town labels at display time without changing search results', async () => {
+    const user = userEvent.setup();
+    const onSelect = vi.fn();
+    const capsTown = Object.values(index.towns).find(
+      town => /[A-Z]/.test(town.raw) && town.raw === town.raw.toUpperCase()
+        && town.normalized === town.raw.toLowerCase(),
+    )!;
+    const query = capsTown.raw.toLowerCase();
+    expect(searchAreas(query).some(row => row.kind === 'town' && row.label === capsTown.raw),
+      'the committed town row is reachable through search').toBe(true);
+
+    render(<AreaPicker value={null} onSelect={onSelect} />);
+    await user.type(input(), query);
+
+    const options = screen.getAllByRole('option');
+    const labels = options.map(option => option.querySelector('.area-picker__label')?.textContent);
+    expect(labels, 'the row shows the formatted town label')
+      .toContain(titleCaseLabel(capsTown.raw));
+    expect(labels, 'no row shows the raw capitals').not.toContain(capsTown.raw);
+
+    // Searching and selection still carry the verbatim label to the caller.
+    await user.click(options[labels.indexOf(titleCaseLabel(capsTown.raw))]);
+    expect(onSelect, 'persisted label stays verbatim')
+      .toHaveBeenCalledWith(expect.objectContaining({ label: capsTown.raw }));
+    expect(searchAreas(query).some(row => row.label === capsTown.raw),
+      'the search API still returns the raw label').toBe(true);
   });
 });

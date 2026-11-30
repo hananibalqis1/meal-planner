@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Onboarding } from '../src/components/Onboarding';
+import { titleCaseLabel } from '../src/lib/display';
 import { shopsForArea } from '../src/lib/shops';
 import type { SelectedArea } from '../src/lib/types';
 
@@ -123,7 +124,7 @@ describe('Onboarding', () => {
       />,
     );
     expect(screen.getByRole('checkbox', {
-      name: `Select ${shop.premise} — ${shop.address}`,
+      name: `Select ${titleCaseLabel(shop.premise)} — ${titleCaseLabel(shop.address)}`,
     })).toBeChecked();
     expect(screen.getByText('1 selected')).toHaveAttribute('role', 'status');
     expect(setItem).not.toHaveBeenCalled();

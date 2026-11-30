@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { KeyboardEvent } from 'react';
 import { searchAreas } from '../lib/areas';
+import { titleCaseLabel } from '../lib/display';
 import type { AreaSearchResult, SelectedArea } from '../lib/types';
 
 export interface AreaPickerProps {
@@ -109,7 +110,7 @@ export function AreaPicker({ value, onSelect }: AreaPickerProps) {
                   onClick={() => choose(result)}
                   onKeyDown={event => onRowKeyDown(event, result)}
                 >
-                  <span className="area-picker__label">{result.label}</span>
+                  <span className="area-picker__label">{titleCaseLabel(result.label)}</span>
                   <span className="area-picker__meta">{result.state} · {result.district}</span>
                   {result.kind === 'district' && (
                     <span className="area-picker__fallback">{DISTRICT_FALLBACK_LABEL}</span>
