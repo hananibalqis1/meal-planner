@@ -3,16 +3,16 @@ gsd_state_version: "1.0"
 current_phase: 3
 current_phase_name: Area Shop List & Store Chooser
 status: executing
-stopped_at: Completed 03-09-PLAN.md
-last_updated: "2026-11-30T07:24:52.039Z"
+stopped_at: Completed 03-10-PLAN.md
+last_updated: "2026-11-30T07:33:37.584Z"
 last_activity: 2026-11-30
 last_activity_desc: Phase 3 execution resumed (wave continue)
-state_head: c2968c0ecc8708d6613b37d18166dda95f3a1bfa
+state_head: cc0aae64b4f67edca54aecf55ecd22faac8e0a37
 progress:
   total_phases: 5
   completed_phases: 2
   total_plans: 17
-  completed_plans: 15
+  completed_plans: 16
   percent: 40
 ---
 
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-11-27)
 ## Current Position
 
 Phase: 3 (Area Shop List & Store Chooser) — EXECUTING
-Plan: 10 of 11
+Plan: 11 of 11
 Status: Ready to execute
 Last activity: 2026-11-30 — Phase 3 execution resumed (wave continue)
 
@@ -72,6 +72,7 @@ Progress: [████░░░░░░] 40%
 | Phase 03-area-shop-list-store-chooser P07 | 1 min | 2 tasks | 4 files |
 | Phase 03 P08 | 5min | 2 tasks | 5 files |
 | Phase 03 P09 | 7 min | 3 tasks | 9 files |
+| Phase 03 P10 | 6 min | 3 tasks | 3 files |
 
 ## Accumulated Context
 
@@ -129,6 +130,11 @@ Recent decisions affecting current work:
 - [Phase 03]: One allSelected boolean derived from listed shops and selectedCodes drives the label, aria-pressed and either all premise codes or [].
 - [Phase 03]: Pressed-state styling reuses the approved #1b5e20 / #f1f8e9 selected-row tokens with a #c8e6c9 base border to avoid layout shift.
 - [Phase 03]: Enter in the area search remains a visibility no-op; only selecting a result row reveals the chooser.
+- [Phase 03]: Meal times are static display copy in SLOT_TIME; no time field was added to recipes, plan data or generated JSON.
+- [Phase 03]: Only the first thead column header is pinned with z-index 2 above the z-index 1 day row cells; no vertical sticky thead, scroll/min-width or print-rule changes.
+- [Phase 03]: activeBucket is derived solely from loggedKcal after its buckets dependency, so a custom typed kcal value leaves all three cheat CTAs unselected.
+- [Phase 03]: The selected cheat bucket reuses the approved #1b5e20/#f1f8e9 tokens with a transparent 2px base border to avoid layout shift.
+- [Phase 03]: The roll-up legend defines the same +/-1% tolerance as weeklyStatus(); status assertions are scoped to [data-status] so legend copy cannot spoof a status.
 
 ### Pending Todos
 
@@ -150,6 +156,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-30T07:24:51.679Z
-Stopped at: Completed 03-09-PLAN.md
+Last session: 2026-11-30T07:33:37.244Z
+Stopped at: Completed 03-10-PLAN.md
 Resume file: None
