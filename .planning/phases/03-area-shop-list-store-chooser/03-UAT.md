@@ -8,10 +8,10 @@ updated: 2026-11-30T03:40:00Z
 
 ## Current Test
 
-number: 6
-name: Weekly table narrow-width layout
+number: 7
+name: MVP user-flow re-walk (Enter symptom)
 expected: |
-  Narrow the viewport below 44rem; the table scrolls horizontally in its container, the day column stays sticky/visible, all four meal slots stay column-aligned, and print output is unchanged.
+  Fresh app → type a Grocery area query and press Enter → the form stays intact with query/chooser/submit (no navigation) → see shops → tick shops → live count → select all → clear → change area → reset.
 awaiting: user response
 
 ## Tests
@@ -65,6 +65,15 @@ skipped: 0
 blocked: 0
 
 ## Gaps
+
+- gap_id: G-03-10
+  truth: "The area picker/shop list covers the full available premise dataset (or clearly explains the coverage limit), so users are not shown only 2 shops per area with no explanation."
+  status: failed
+  reason: "User noticed only 2 shops per area and 0-area results despite many premises in the source data; root cause is the Phase 1 PREMISES_PER_DISTRICT=2 cap plus the ~16MB→2MB size trade-off, not a broken three-table join."
+  severity: major
+  test: 7
+  artifacts: []
+  missing: []
 
 - gap_id: G-03-9
   truth: "Weekly plan table: sticky day-column header; meal-slot headers include suggested meal times; cheat-day CTA buttons show clear selected state; concise daily kcal display; weekly roll-up card and status tags are self-explanatory."
