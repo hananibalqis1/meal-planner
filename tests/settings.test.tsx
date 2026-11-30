@@ -8,6 +8,7 @@ import { RECIPES } from '../src/data/recipes';
 import prices from '../src/data/generated/prices.json';
 import { buildBasket } from '../src/lib/basket';
 import { districtCatalog } from '../src/lib/catalog';
+import { titleCaseLabel } from '../src/lib/display';
 import { generateWeekPlan } from '../src/lib/plan';
 import { calculateBudget } from '../src/lib/profile';
 import { shopsForArea } from '../src/lib/shops';
@@ -225,7 +226,7 @@ describe('Settings shop chooser', () => {
     );
     const shop = shopsForArea(profile.area)[0];
     await user.click(screen.getByRole('checkbox', {
-      name: `Select ${shop.premise} — ${shop.address}`,
+      name: `Select ${titleCaseLabel(shop.premise)} — ${titleCaseLabel(shop.address)}`,
     }));
     expect(onSelectionChange).toHaveBeenCalledWith([shop.premiseCode]);
 

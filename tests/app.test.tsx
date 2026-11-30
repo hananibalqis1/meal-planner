@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import App from '../src/App';
+import { titleCaseLabel } from '../src/lib/display';
 import { shopsForArea } from '../src/lib/shops';
 import { STORAGE_KEY } from '../src/lib/storage';
 import type { AppState } from '../src/lib/storage';
@@ -174,7 +175,7 @@ describe('App shop-selection ephemerality', () => {
   /** Derive the accessible name from the resolved default-area shop, never a hardcoded name. */
   function firstShopCheckboxName(): string {
     const shop = shopsForArea(DEFAULT_AREA)[0];
-    return `Select ${shop.premise} — ${shop.address}`;
+    return `Select ${titleCaseLabel(shop.premise)} — ${titleCaseLabel(shop.address)}`;
   }
 
   it('writes nothing to storage when a shop is selected before submit', async () => {
