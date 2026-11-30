@@ -8,17 +8,19 @@ updated: 2026-11-30T03:40:00Z
 
 ## Current Test
 
-number: 5
-name: Title-case label readability
+number: 1
+name: Overflow — long shop list at narrow width (re-check)
 expected: |
-  In a real browser, open the chooser, shopping list and area-picker rows; premise names, addresses, item names and town labels read as natural title case and are not distracting.
+  In a real browser, choose an area with a long shop list and narrow the window; rows remain reachable by scrolling inside the 18rem container with no clipping or horizontal page scroll.
 awaiting: user response
 
 ## Tests
 
 ### 1. Overflow — long shop list at narrow width
 expected: In a real browser, choose an area with a long shop list and narrow the window; rows remain reachable by scrolling inside the 18rem container with no clipping or horizontal page scroll.
-result: pass
+result: issue
+reported: "The long shop list at narrow width is fine for now. However, the form copywriting in this section makes user think they only can enter postcode for their grocery area. Even the visual hierarchy of the information and the text are mixed up."
+severity: major
 
 ### 2. Long text — premise name and address wrapping
 expected: Inspect a premise with an unusually long name and a free-text address; both wrap inside the row with no horizontal scroll or clipped text, and the 44px row target holds.
@@ -50,17 +52,27 @@ result: [pending]
 ## Summary
 
 total: 7
-passed: 3
-issues: 1
+passed: 2
+issues: 2
 pending: 3
 skipped: 0
 blocked: 0
 
 ## Gaps
 
+- gap_id: G-03-5
+  truth: "Grocery area form copy and visual hierarchy clearly communicate that users can search by postcode OR town name, with information arranged in a readable order."
+  status: failed
+  reason: "User reported during re-check: form copywriting makes user think they can only enter postcode; visual hierarchy of information and text is mixed up."
+  severity: major
+  test: 1
+  artifacts: []
+  missing: []
+
 - gap_id: G-03-4
   truth: "MVP user-flow walk-through: choosing an area and pressing Enter must keep the user in the form with their context intact; data labels must not be ALL CAPS; the weekly plan is scannable as a table."
-  status: resolved
+  status: failed
+  recheck_note: "Overflow passes but new copywriting/hierarchy issue reported during re-check of test 1; needs a fresh gap."
   resolved_by: [03-04-PLAN.md, 03-05-PLAN.md, 03-06-PLAN.md]
   resolved_at: 2026-11-30
   reason: "User reported: User reported during UI check: (1) after typing a grocery area query and pressing Enter, the app navigates away to the dashboard/meal-plan summary, losing the user's context and with no way to go back to the form they were filling; (2) store names, addresses and item names are shown in ALL CAPS, which is distracting; (3) the weekly plan should be a table for easier scanning rather than a list of points."
