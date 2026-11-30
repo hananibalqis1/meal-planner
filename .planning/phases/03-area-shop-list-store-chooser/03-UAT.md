@@ -8,10 +8,10 @@ updated: 2026-11-30T03:40:00Z
 
 ## Current Test
 
-number: 1
-name: Overflow — long shop list at narrow width (re-check)
+number: 3
+name: Affordances — selected row and focus ring (re-check)
 expected: |
-  In a real browser, choose an area with a long shop list and narrow the window; rows remain reachable by scrolling inside the 18rem container with no clipping or horizontal page scroll.
+  Visually confirm the selected-row border/tint and the keyboard focus ring on a checkbox and both bulk buttons.
 awaiting: user response
 
 ## Tests
@@ -25,6 +25,7 @@ severity: major
 ### 2. Long text — premise name and address wrapping
 expected: Inspect a premise with an unusually long name and a free-text address; both wrap inside the row with no horizontal scroll or clipped text, and the 44px row target holds.
 result: pass
+note: "Wrapping is clean. User also asked to clean up text formatting, e.g. add a space after commas in addresses."
 
 ### 3. Affordances — selected row and focus ring
 expected: Visually confirm the selected-row border/tint and the keyboard focus ring on a checkbox and both bulk buttons: selected row shows #1b5e20 border + #f1f8e9 tint; focus-visible shows a 3px #ff8f00 ring at 2px offset.
@@ -59,6 +60,15 @@ skipped: 0
 blocked: 0
 
 ## Gaps
+
+- gap_id: G-03-6
+  truth: "Displayed address/label text uses correct punctuation spacing (a space after commas), in addition to normal title case."
+  status: failed
+  reason: "User reported during re-check: clean up the text writing to a correct format, e.g. a space after ','"
+  severity: minor
+  test: 2
+  artifacts: []
+  missing: []
 
 - gap_id: G-03-5
   truth: "Grocery area form copy and visual hierarchy clearly communicate that users can search by postcode OR town name, with information arranged in a readable order."
