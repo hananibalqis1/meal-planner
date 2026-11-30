@@ -12,8 +12,6 @@ const HEADING = 'Shops in your area';
 const EMPTY_HEADING = 'No shops found in this area';
 const EMPTY_BODY = 'Try choosing a different grocery area, then pick the shops you actually visit.';
 const ERROR_COPY = "We couldn't load shops for this area. Choose another area and try again.";
-const SELECT_ALL_LABEL = 'Select all shops';
-const CLEAR_LABEL = 'Clear selection';
 
 /** Resolution is synchronous over bundled JSON; keep documented copy off raw errors. */
 function safeShops(area: SelectedArea | null): { shops: PremisePrice[]; error: boolean } {
@@ -29,6 +27,9 @@ function safeShops(area: SelectedArea | null): { shops: PremisePrice[]; error: b
 export function StoreChooser({ area, selectedCodes, onChange }: StoreChooserProps) {
   const { shops, error } = safeShops(area);
   const count = selectedCodes.length;
+  const allSelected = shops.length > 0
+    && shops.every(shop => selectedCodes.includes(shop.premiseCode));
+  const bulkLabel = allSelected ? 'Clear all selection' : 'Select all shops';
 
   const toggle = (code: number): void => {
     onChange(
@@ -54,10 +55,13 @@ export function StoreChooser({ area, selectedCodes, onChange }: StoreChooserProp
       ) : (
         <>
           <div className="store-chooser__actions">
-            <button type="button" onClick={() => onChange(shops.map(shop => shop.premiseCode))}>
-              {SELECT_ALL_LABEL}
+            <button
+              type="button"
+              aria-pressed={allSelected}
+              onClick={() => onChange(allSelected ? [] : shops.map(shop => shop.premiseCode))}
+            >
+              {bulkLabel}
             </button>
-            <button type="button" onClick={() => onChange([])}>{CLEAR_LABEL}</button>
           </div>
           <div className="area-picker__list store-chooser__list">
             {shops.map(shop => {

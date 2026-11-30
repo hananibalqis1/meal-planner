@@ -110,16 +110,39 @@ describe('StoreChooser', () => {
       .toHaveTextContent('2 selected');
   });
 
-  it('emits every listed premise code from Select all and an empty array from Clear', async () => {
+  it('uses one derived toggle whose label and aria-pressed follow selection state', async () => {
     const user = userEvent.setup();
     const onChange = vi.fn();
-    renderChooser([], onChange);
-    await user.click(screen.getByRole('button', { name: 'Select all shops' }));
+    const allCodes = listed.map(shop => shop.premiseCode);
+    const { rerender } = renderChooser([], onChange);
+
+    const selectToggle = screen.getByRole('button', { name: 'Select all shops' });
+    expect(screen.getAllByRole('button'), 'a single bulk control, not a two-button pair')
+      .toHaveLength(1);
+    expect(selectToggle).toHaveAttribute('aria-pressed', 'false');
+    await user.click(selectToggle);
     expect(onChange, 'select-all payload').toHaveBeenCalledTimes(1);
-    expect(onChange).toHaveBeenCalledWith(listed.map(shop => shop.premiseCode));
-    await user.click(screen.getByRole('button', { name: 'Clear selection' }));
-    expect(onChange, 'clear payload').toHaveBeenCalledTimes(2);
-    expect(onChange).toHaveBeenLastCalledWith([]);
+    expect(onChange).toHaveBeenCalledWith(allCodes);
+
+    onChange.mockClear();
+    rerender(<StoreChooser area={area} selectedCodes={allCodes} onChange={onChange} />);
+    const clearToggle = screen.getByRole('button', { name: 'Clear all selection' });
+    expect(screen.getAllByRole('button'), 'still a single bulk control').toHaveLength(1);
+    expect(clearToggle).toHaveAttribute('aria-pressed', 'true');
+    await user.click(clearToggle);
+    expect(onChange, 'clear payload').toHaveBeenCalledTimes(1);
+    expect(onChange).toHaveBeenCalledWith([]);
+  });
+
+  it('keeps the select-all label and pressed state off for a partial selection', async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    renderChooser([first.premiseCode], onChange);
+    const toggle = screen.getByRole('button', { name: 'Select all shops' });
+    expect(toggle).toHaveAttribute('aria-pressed', 'false');
+    await user.click(toggle);
+    expect(onChange, 'a partial selection still selects every listed shop')
+      .toHaveBeenCalledWith(listed.map(shop => shop.premiseCode));
   });
 
   it('toggles a single shop from both the checkbox and its associated label', async () => {
@@ -162,7 +185,9 @@ describe('StoreChooser', () => {
     vi.spyOn(shops, 'shopsForArea').mockReturnValue(surviving);
     const onChange = vi.fn();
     renderChooser([], onChange);
-    await user.click(screen.getByRole('button', { name: 'Select all shops' }));
+    const toggle = screen.getByRole('button', { name: 'Select all shops' });
+    expect(toggle).toHaveAttribute('aria-pressed', 'false');
+    await user.click(toggle);
     expect(onChange, 'select-all excludes missing premises')
       .toHaveBeenCalledWith([surviving[0].premiseCode]);
   });
@@ -184,9 +209,16 @@ describe('StoreChooser', () => {
   it('never writes the ephemeral selection to localStorage', async () => {
     const user = userEvent.setup();
     const setItem = vi.spyOn(Storage.prototype, 'setItem');
-    renderChooser();
+    const { rerender } = renderChooser();
     await user.click(screen.getByRole('button', { name: 'Select all shops' }));
-    await user.click(screen.getByRole('button', { name: 'Clear selection' }));
+    rerender(
+      <StoreChooser
+        area={area}
+        selectedCodes={listed.map(shop => shop.premiseCode)}
+        onChange={vi.fn()}
+      />,
+    );
+    await user.click(screen.getByRole('button', { name: 'Clear all selection' }));
     expect(setItem, 'no chooser interaction persists').not.toHaveBeenCalled();
     expect(localStorage.getItem(STORAGE_KEY), 'storage key stays empty').toBeNull();
   });

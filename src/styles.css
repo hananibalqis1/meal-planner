@@ -246,6 +246,15 @@ select:focus-visible {
   background: #f1f8e9;
 }
 
+.store-chooser__actions button {
+  border: 1px solid #c8e6c9;
+}
+
+.store-chooser__actions button[aria-pressed='true'] {
+  border-color: #1b5e20;
+  background: #f1f8e9;
+}
+
 .store-chooser__name {
   font-size: 1rem;
   font-weight: 600;
