@@ -225,8 +225,9 @@ describe('Settings shop chooser', () => {
       />,
     );
     const shop = shopsForArea(profile.area)[0];
+    // Accessible names are whitespace-trimmed, so a trailing comma's added space is absent.
     await user.click(screen.getByRole('checkbox', {
-      name: `Select ${titleCaseLabel(shop.premise)} — ${titleCaseLabel(shop.address)}`,
+      name: `Select ${titleCaseLabel(shop.premise)} — ${titleCaseLabel(shop.address)}`.trim(),
     }));
     expect(onSelectionChange).toHaveBeenCalledWith([shop.premiseCode]);
 

@@ -74,7 +74,8 @@ describe('StoreChooser', () => {
     const boxes = screen.getAllByRole('checkbox');
     expect(boxes, 'one native checkbox per resolved shop').toHaveLength(listed.length);
     for (const shop of listed) {
-      const name = `Select ${titleCaseLabel(shop.premise)} — ${titleCaseLabel(shop.address)}`;
+      // Accessible names are whitespace-trimmed, so a trailing comma's added space is absent.
+      const name = `Select ${titleCaseLabel(shop.premise)} — ${titleCaseLabel(shop.address)}`.trim();
       const box = screen.getByRole('checkbox', { name });
       expect(box, `checkbox id for ${shop.premiseCode}`).toHaveAttribute(
         'id',

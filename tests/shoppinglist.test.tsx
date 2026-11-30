@@ -2,9 +2,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import prices from '../src/data/generated/prices.json';
 import { ShoppingList } from '../src/components/ShoppingList';
 import { titleCaseLabel } from '../src/lib/display';
-import type { Basket } from '../src/lib/types';
+import type { Basket, PriceData } from '../src/lib/types';
 
 afterEach(() => {
   cleanup();
@@ -14,6 +15,14 @@ afterEach(() => {
 // Values come from the bundled PriceCatcher snapshot; presentation applies
 // display-time title casing to snapshot-sourced labels while pack units,
 // prices, dates and provenance stay exact. Never rewrite the source values.
+const data = prices as PriceData;
+const premises = Object.values(data.states)
+  .flatMap(byDistrict => Object.values(byDistrict))
+  .flat();
+const commaAddress = premises
+  .map(store => store.address)
+  .find(address => /,[A-Za-z0-9]/.test(address))!;
+
 const basket: Basket = {
   stores: [
     {
@@ -135,6 +144,40 @@ describe('ShoppingList', () => {
 
     await user.click(screen.getByRole('button', { name: /print list/i }));
     expect(print).toHaveBeenCalledTimes(1);
+  });
+
+  it('spaces commas in the visual address and the copied clipboard text', async () => {
+    // StoreChooser and AreaPicker need no edits: they call the same titleCaseLabel.
+    // The full-suite run is the propagation guard proving comma spacing on every surface.
+    const user = userEvent.setup();
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText },
+    });
+    expect(commaAddress, 'fixture is a real snapshot address with a bare comma')
+      .toMatch(/,[A-Za-z0-9]/);
+    const store = { ...basket.stores[0], address: commaAddress };
+    render(<ShoppingList basket={{ ...basket, stores: [store] }} />);
+
+    const article = screen.getByRole('article', {
+      name: `${titleCaseLabel(store.premise)} basket`,
+    });
+    const addressCell = within(article).getByText(titleCaseLabel(commaAddress));
+    expect(addressCell.textContent, 'visual address has a space after every comma')
+      .not.toMatch(/,(?! )/);
+    expect(addressCell.textContent, 'visual address follows the shared formatter')
+      .toBe(titleCaseLabel(commaAddress));
+
+    await user.click(screen.getByRole('button', { name: /copy list/i }));
+    const text = writeText.mock.calls[0][0] as string;
+    const lines = text.split('\n');
+    const clipboardAddress = lines[lines.findIndex(
+      line => line.startsWith(titleCaseLabel(store.premise))) + 1];
+    expect(clipboardAddress, 'clipboard address has a space after every comma')
+      .not.toMatch(/,(?! )/);
+    expect(clipboardAddress, 'clipboard address matches the visual, comma-spaced label')
+      .toBe(addressCell.textContent);
   });
 
   it('still shows a grand total when no store could be priced', () => {
