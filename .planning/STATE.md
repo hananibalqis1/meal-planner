@@ -2,17 +2,17 @@
 gsd_state_version: "1.0"
 current_phase: 3
 current_phase_name: Area Shop List & Store Chooser
-status: executing
-stopped_at: Completed 03-06-PLAN.md
-last_updated: "2026-11-30T03:18:23.004Z"
+status: verifying
+stopped_at: Completed 03-05-PLAN.md
+last_updated: "2026-11-30T03:27:29Z"
 last_activity: 2026-11-30
-last_activity_desc: Phase 3 execution started
-state_head: 175147af49dd61d5d63441df17fd0fca13d5c7dc
+last_activity_desc: Phase 3 title-case gap plan completed
+state_head: 6f645d4e5c3624287d3065bb342f0d044a6e0635
 progress:
   total_phases: 5
   completed_phases: 2
   total_plans: 12
-  completed_plans: 11
+  completed_plans: 12
   percent: 40
 ---
 
@@ -29,8 +29,8 @@ See: .planning/PROJECT.md (updated 2026-11-27)
 
 Phase: 3 (Area Shop List & Store Chooser) — EXECUTING
 Plan: 6 of 6
-Status: Ready to execute
-Last activity: 2026-11-30 — Phase 3 execution started
+Status: Phase complete — ready for verification
+Last activity: 2026-11-30 — Phase 3 title-case gap plan completed
 
 Progress: [████░░░░░░] 40%
 
@@ -67,6 +67,7 @@ Progress: [████░░░░░░] 40%
 | Phase 03 P02 | 4min | 2 tasks | 2 files |
 | Phase 3 P03 | 5 min | 2 tasks | 4 files |
 | Phase 03 P04 | 5 min | 2 tasks | 3 files |
+| Phase 03 P05 | 7 min | 3 tasks | 11 files |
 | Phase 03 P06 | 6 min | 2 tasks | 6 files |
 
 ## Accumulated Context
@@ -112,6 +113,10 @@ Recent decisions affecting current work:
 - [Phase 03]: Week-plan presentation uses days as rows and meal slots as columns, mirroring src/lib/plan.ts slot order for deterministic column alignment
 - [Phase 03]: The cheat day remains one row with a colSpan=5 cell so its kcal input, three buckets and role=status overage message stay verbatim
 - [Phase 03]: Week-table CSS reuses approved basket-table cell/header tokens and the cream/green cheat palette with a sticky day column; no new design system or dependency
+- [Phase 03]: Display-time title casing lives in one pure `titleCaseLabel`; generated snapshots, `searchAreas()` results and persisted `SelectedArea.label` stay verbatim
+- [Phase 03]: Formatter early-returns on uppercase-free values and capitalises the first character of each alphanumeric run, preserving separators and staying idempotent
+- [Phase 03]: Accessible names and clipboard text are formatted with visual text so the copied list matches the screen; no CSS uppercase rule or new dependency
+- [Phase 03]: Downstream App/Settings checkbox-name assertions follow the formatted aria-label contract; version-2 storage shape and STATE_VERSION are untouched
 
 ### Pending Todos
 
@@ -133,6 +138,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-30T03:18:22.739Z
-Stopped at: Completed 03-06-PLAN.md
+Last session: 2026-11-30T03:27:29Z
+Stopped at: Completed 03-05-PLAN.md
 Resume file: None
