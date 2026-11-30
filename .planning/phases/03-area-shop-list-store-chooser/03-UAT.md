@@ -97,7 +97,7 @@ blocked: 0
 ## Diagnoses (final UAT round)
 
 - D-CAP: `scripts/refresh-data.mjs:57,246-251` top-2 cap + full-object serialization; columnar encoding measured ~1.6MB for all ~2,137 priced premises + ~0.37MB area index = ~1.94MB under 2MiB gate. Fix: emit all priced premises, columnar prices, pure decode module, derive areas from all; keep static imports/offline. (`.planning/debug/full-shop-index.md`)
-- D-COPY2: `AreaPicker.tsx` title/hint/empty-state + `areas.ts` ranking order; user wants concise title, placeholder copy, no leading-zero tip, no default empty state, town-before-postcode ranking. (`.planning/debug/area-copy-refinements.md`)
+- D-COPY2: four sites — `AreaPicker.tsx:77` label, `:17/78` capability paragraph, `:16/89` leading-zero tip, `:93` ungated empty-state (`searchAreas('')` → [] at `areas.ts:62-63`), `areas.ts:112-128` postcode-first ranking. Fix: title "Search your grocery area", capability in placeholder, remove tip, gate empty state on non-empty query, town-first ranking. (`.planning/debug/area-copy-refinements.md`)
 - D-WCAG: `styles.css:253-256,338-341` pressed rules override background but not color → white on #f1f8e9 = 1.09:1; fix add `color:#1b5e20` (7.25:1). No genuine disabled attribute exists — the "disabled" bucket is the pressed one. (`.planning/debug/wcag-button-contrast.md`)
 - D-SUPPER: supper data heavy; pending. (`.planning/debug/supper-light-data.md`)
 
