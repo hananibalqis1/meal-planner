@@ -157,12 +157,15 @@ describe('WeekPlanView', () => {
     const planned = plan.days.filter(day => !day.isCheat)
       .reduce((sum, day) => sum + day.totalKcal, 0);
     const rollup = screen.getByRole('region', { name: /weekly roll-up/i });
+    const statusPill = rollup.querySelector('[data-status]')!;
     expect(rollup).toHaveTextContent(String(Math.round(planned)));
     expect(rollup).toHaveTextContent(String(budget.weeklyBudget));
-    expect(rollup).toHaveTextContent(/under/i);
+    expect(statusPill).toHaveTextContent(/under/i);
     await user.type(screen.getByLabelText(/cheat kcal/i), '3200');
     expect(rollup).toHaveTextContent(String(Math.round(planned) + 3200));
-    expect(rollup).toHaveTextContent(/over/i);
+    expect(statusPill).toHaveTextContent(/over/i);
+    expect(rollup).toHaveTextContent(/how this week compares with your weekly budget/i);
+    expect(rollup).toHaveTextContent(/more than 1% below/i);
   });
 
   it('clears a logged cheat kcal when the cheat day moves', async () => {

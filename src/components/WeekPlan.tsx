@@ -223,12 +223,17 @@ export function WeekPlanView({ plan, profile, budget, catalog, onChange }: WeekP
 
       <section className="card weekly-rollup" aria-label="Weekly roll-up">
         <h2>Weekly roll-up</h2>
+        <p>How this week compares with your weekly budget.</p>
         <p>
           Planned {Math.round(plannedKcal)} kcal + logged cheat {Math.round(loggedKcal)} kcal
           = {Math.round(weeklyActual)} kcal of {budget.weeklyBudget} kcal weekly budget
         </p>
         <p className={`status-ring status-${status}`} data-status={status}>
           {STATUS_LABEL[status]}
+        </p>
+        <p className="status-legend">
+          Met = within 1% of budget · Over = more than 1% above budget ·
+          Under = more than 1% below your weekly budget.
         </p>
         {budget.maintenance && status === 'over' && (
           <p className="maintenance-note">
