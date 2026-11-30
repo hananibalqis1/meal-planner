@@ -100,4 +100,24 @@ describe('AreaPicker', () => {
     expect(setItem).not.toHaveBeenCalled();
     expect(localStorage.getItem(STORAGE_KEY)).toBeNull();
   });
+
+  it('pressing Enter in the area search does not submit the host form', async () => {
+    const user = userEvent.setup();
+    const onSubmit = vi.fn();
+    const onSelect = vi.fn();
+    // A submit button is required for the browser's implicit-submission condition.
+    render(
+      <form onSubmit={onSubmit}>
+        <AreaPicker value={null} onSelect={onSelect} />
+        <button type="submit">Start my plan</button>
+      </form>,
+    );
+    const field = screen.getByLabelText('Search area by postcode or town');
+    await user.type(field, '01000');
+    await user.click(field);
+    await user.keyboard('{Enter}');
+    expect(onSubmit).not.toHaveBeenCalled();
+    expect(onSelect).not.toHaveBeenCalled();
+    expect(field).toHaveValue('01000');
+  });
 });

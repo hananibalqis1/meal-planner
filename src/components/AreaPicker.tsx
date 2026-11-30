@@ -58,6 +58,16 @@ export function AreaPicker({ value, onSelect }: AreaPickerProps) {
     }
   };
 
+  /**
+   * Enter while typing is not a selection: keep the keystroke local so the host
+   * form's implicit submit cannot navigate away and drop the user's context.
+   */
+  const onSearchKeyDown = (event: KeyboardEvent<HTMLInputElement>): void => {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+    }
+  };
+
   return (
     <div className="area-picker card">
       <div className="field">
@@ -68,6 +78,7 @@ export function AreaPicker({ value, onSelect }: AreaPickerProps) {
           aria-label="Search area by postcode or town"
           value={query}
           onChange={event => setQuery(event.target.value)}
+          onKeyDown={onSearchKeyDown}
         />
       </div>
       <p className="area-picker__hint">{LEADING_ZERO_HINT}</p>
