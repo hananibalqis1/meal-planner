@@ -56,13 +56,22 @@ result: [pending]
 ## Summary
 
 total: 7
-passed: 2
+passed: 3
 issues: 2
 pending: 3
 skipped: 0
 blocked: 0
 
 ## Gaps
+
+- gap_id: G-03-8
+  truth: "The shop chooser makes clear that visible shops are selectable options (not pre-selected suggestions) when zero shops are selected, and the app shows/explains the full set of shops available for an area rather than an unexplained two-shop cap."
+  status: failed
+  reason: "User reported: with 0 selected, the visible shop list looks like suggestions rather than unselected options; only 2 shops display and the reason is not communicated."
+  severity: major
+  test: 4
+  artifacts: []
+  missing: []
 
 - gap_id: G-03-7
   truth: "After a grocery area is entered, the 'Shops in your area' section is visible; bulk selection uses ONE toggle button labelled 'Select all shops' / 'Clear all selection' based on selection state."
