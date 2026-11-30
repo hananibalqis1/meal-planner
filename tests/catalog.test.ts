@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { districtCatalog, recipeSlotCoverage } from '../src/lib/catalog';
+import { districtCatalog, recipeSlotCoverage, slotCoverage } from '../src/lib/catalog';
 import { ITEM_ALIASES } from '../src/data/item-aliases';
 import { RECIPES } from '../src/data/recipes';
 import { priceData } from '../src/lib/price-data';
@@ -93,12 +93,15 @@ describe('districtCatalog', () => {
     expect(c.note).toBe('No price data available for this area');
   });
 
-  it('breaks equal-premise-count fallbacks deterministically with the generated snapshot', () => {
+  it('picks the best-covered real district deterministically with the generated snapshot', () => {
     const first = districtCatalog(realData, 'Selangor', 'Nowhere');
     const second = districtCatalog(realData, 'Selangor', 'Nowhere');
+    const candidates = Object.entries(realData.states.Selangor)
+      .filter(([, list]) => list.length > 0 && slotCoverage(list).complete)
+      .sort((a, b) => b[1].length - a[1].length || (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
     expect(first).toEqual(second);
-    expect(first.sourceDistrict).toBe('Gombak');
-    expect(first.note).toMatch(/Gombak/);
+    expect(first.sourceDistrict).toBe(candidates[0][0]);
+    expect(first.note).toMatch(new RegExp(candidates[0][0]));
     expect(first.availableIngredients.has('rice')).toBe(true);
   });
 });

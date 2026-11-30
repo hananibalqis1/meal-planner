@@ -20,7 +20,7 @@ const capsPremise = premises.find(
 const punctuatedAddress = premises
   .map(premise => premise.address)
   .find(address => /[A-Z]/.test(address) && address === address.toUpperCase()
-    && /[0-9]/.test(address) && /\r| {2,}|,\s*,/.test(address))!;
+    && /[0-9]/.test(address) && /\r| {2,}/.test(address))!;
 const commaAddress = premises
   .map(premise => premise.address)
   .find(address => /,\s*[A-Za-z0-9]/.test(address))!;

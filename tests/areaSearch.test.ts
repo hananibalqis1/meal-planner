@@ -52,18 +52,24 @@ describe('searchAreas ranked offline search', () => {
 
   it('ranks town startsWith ahead of town includes and towns ahead of districts', () => {
     // 'batu' reaches both town branches plus district startsWith in this index.
+    // Only the first 8 rows are visible, so assert ordering rather than full
+    // set equality — a full refresh can add many more matching towns.
     const results = searchAreas('batu');
-    const startsWith = Object.values(index.towns)
-      .filter(town => town.normalized.startsWith('batu'))
-      .map(town => town.raw);
-    const includes = Object.values(index.towns)
-      .filter(town => !town.normalized.startsWith('batu') && town.normalized.includes('batu'))
-      .map(town => town.raw);
+    const startsWithKeys = new Set(Object.entries(index.towns)
+      .filter(([, town]) => town.normalized.startsWith('batu'))
+      .map(([key]) => key));
+    const includesKeys = new Set(Object.entries(index.towns)
+      .filter(([, town]) => !town.normalized.startsWith('batu') && town.normalized.includes('batu'))
+      .map(([key]) => key));
     const townRows = results.filter(result => result.kind === 'town');
-
-    expect(townRows.slice(0, startsWith.length).map(row => row.label)).toEqual(startsWith);
-    expect(townRows[startsWith.length].label).toBe(includes[0]);
-    expect(results[startsWith.length + includes.length].kind).toBe('district');
+    expect(townRows.length).toBeGreaterThan(0);
+    expect(townRows.every(row => startsWithKeys.has(row.key) || includesKeys.has(row.key)))
+      .toBe(true);
+    const firstIncludes = townRows.findIndex(row => includesKeys.has(row.key));
+    expect(townRows.slice(0, firstIncludes < 0 ? townRows.length : firstIncludes)
+      .every(row => startsWithKeys.has(row.key))).toBe(true);
+    const lastTown = results.findLastIndex(result => result.kind === 'town');
+    expect(results.findIndex(result => result.kind === 'district')).toBeGreaterThan(lastTown);
   });
 
   it('preserves the exact district-name match inside the cap on a broad query', () => {
