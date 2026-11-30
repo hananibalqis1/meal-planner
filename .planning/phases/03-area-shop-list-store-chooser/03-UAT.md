@@ -8,10 +8,10 @@ updated: 2026-11-30T05:06:30.346Z
 
 ## Current Test
 
-number: 12
-name: Coverage/selection copy honesty
+number: 13
+name: Final MVP walk-through
 expected: |
-  At zero selected, the chooser clearly says rows are unselected options to tick and discloses the 2-shop offline snapshot limit, without blaming the area choice.
+  Fresh app → type a Grocery area query and press Enter → form stays intact → choose a row → shops section appears → tick shops → live count → toggle all/clear → change area → reset → reload → no selection restored.
 awaiting: user response
 
 ## Tests
@@ -80,7 +80,9 @@ severity: major
 
 ### 12. Coverage/selection copy honesty
 expected: At zero selected, the chooser clearly says rows are unselected options to tick and discloses the 2-shop offline snapshot limit, without blaming the area choice.
-result: [pending]
+result: issue
+reported: "Lets not limit to 2 shop, allow user to choose all shop available within the search area." — user explicitly overrides the locked PREMISES_PER_DISTRICT=2 cap; wants full shop choice in the searched area.
+severity: major
 
 ### 13. Final MVP walk-through
 expected: Fresh app → type a Grocery area query and press Enter → form stays intact → choose a row → shops section appears → tick shops → live count → toggle all/clear → change area → reset → reload → no selection restored.
@@ -90,8 +92,8 @@ result: [pending]
 
 total: 13
 passed: 5
-issues: 8
-pending: 2
+issues: 9
+pending: 1
 skipped: 0
 blocked: 0
 
@@ -105,6 +107,15 @@ blocked: 0
 - D-COVERAGE: merged G-03-8/G-03-10 — (a) `StoreChooser.tsx` has no visible copy that rows are unselected options and no coverage disclosure; (b) `PREMISES_PER_DISTRICT=2` in `scripts/refresh-data.mjs:57,246-251` intentionally keeps 325 premises (165 districts, ~1.67 MiB vs 2 MiB gate) — join intact, cap is a ruled-on build-time policy. Fix now: honest copy + tests, do NOT change cap; v2 options are targeted expansion / larger bundle. (`.planning/debug/shop-coverage-clarity.md`)
 
 ## Gaps
+
+- gap_id: G-03-14
+  truth: "User can choose from ALL priced shops available within the searched area; the 2-per-district cap is removed. This overrides the prior v1 ruling and requires a build-time pipeline + offline-bundle-size decision."
+  status: failed
+  reason: "User explicitly requested removing the 2-shop limit and showing all shops in the search area."
+  severity: major
+  test: 12
+  artifacts: []
+  missing: []
 
 - gap_id: G-03-13
   truth: "Disabled/quick-log cheat buttons meet WCAG contrast, and supper meals are light (fruit/simple snacks with low kcal relative to main meals)."
