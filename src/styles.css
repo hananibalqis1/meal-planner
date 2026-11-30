@@ -45,7 +45,6 @@ h2 {
 }
 
 .cards,
-.day-cards,
 .store-list {
   display: grid;
   grid-template-columns: 1fr;
@@ -54,7 +53,6 @@ h2 {
 }
 
 .cards .card,
-.day-cards .day-card,
 .store-list .store-card {
   margin: 0;
 }
@@ -302,22 +300,6 @@ a {
   border-radius: 6px;
 }
 
-.day-card {
-  background: #ffffff;
-  border: 1px solid #c8e6c9;
-  border-radius: 10px;
-  padding: 0.75rem;
-}
-
-.day-card h3 {
-  margin: 0 0 0.5rem;
-}
-
-.cheat-card {
-  background-color: #fff8e1;
-  border: 2px solid #1b5e20;
-}
-
 .cheat-badge,
 .day-kcal {
   font-weight: 600;
@@ -337,14 +319,12 @@ a {
   padding: 0.4rem 0.6rem;
 }
 
-.meals,
 .unpriced ul,
 .source-urls {
   padding-left: 1.2rem;
   margin: 0.5rem 0;
 }
 
-.meals li,
 .unpriced li,
 .source-urls li {
   margin: 0.25rem 0;
@@ -406,20 +386,60 @@ a {
 }
 
 .basket-table th,
-.basket-table td {
+.basket-table td,
+.week-table th,
+.week-table td {
   border-bottom: 1px solid #c8e6c9;
   padding: 0.5rem;
   text-align: left;
   vertical-align: top;
 }
 
-.basket-table th {
+.basket-table th,
+.week-table thead th {
   background: #f1f8e9;
   white-space: nowrap;
 }
 
 .basket-table td:nth-child(n + 3) {
   white-space: nowrap;
+}
+
+/* Week plan: horizontal scroll under 44rem with the day column pinned in view. */
+.week-table-scroll {
+  overflow-x: auto;
+  max-width: 100%;
+  margin: 1rem 0;
+}
+
+.week-table {
+  width: 100%;
+  min-width: 44rem;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+
+.week-table th[scope='row'] {
+  position: sticky;
+  left: 0;
+  background: #ffffff;
+  z-index: 1;
+}
+
+.week-table .cheat-row th[scope='row'] {
+  background: #fff8e1;
+}
+
+.week-table .cheat-row {
+  background-color: #fff8e1;
+  border-top: 2px solid #1b5e20;
+  border-bottom: 2px solid #1b5e20;
+}
+
+.week-table .meal-kcal {
+  display: block;
+  font-size: 0.8rem;
+  color: #436b47;
 }
 
 .ingredient {
@@ -465,22 +485,12 @@ a {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
-  .day-cards {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
   .store-list {
     grid-template-columns: repeat(auto-fit, minmax(22rem, 1fr));
   }
 
   .settings-form {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (min-width: 64rem) {
-  .day-cards {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 

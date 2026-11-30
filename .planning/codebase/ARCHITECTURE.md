@@ -55,7 +55,7 @@ generates the snapshot that the app consumes as static JSON.
 | App orchestrator | Owns the single `AppState`, runs the pipeline, persists state, remounts `WeekPlanView` via a key | `src/App.tsx` |
 | Onboarding form | Collects every `Profile` field with a live BMI preview and validation | `src/components/Onboarding.tsx` |
 | Dashboard | Renders headline metrics, the Met/Over/Under status ring, and all safety/planning caveats | `src/components/Dashboard.tsx` |
-| WeekPlanView | Renders seven day cards, cheat-day kcal logging, weekly roll-up, and confirmed cheat-day moves | `src/components/WeekPlan.tsx` |
+| WeekPlanView | Renders a seven-row weekly table, cheat-day kcal logging, weekly roll-up, and confirmed cheat-day moves | `src/components/WeekPlan.tsx` |
 | ShoppingList | Renders store-grouped basket, provenance, copy-to-clipboard and print | `src/components/ShoppingList.tsx` |
 | Settings | Edits saved profile with a live BMI preview, price provenance, and confirm dialog for regenerating changes | `src/components/Settings.tsx` |
 | Dialog | Reusable accessible modal (Escape, Tab focus trap, focus restoration) | `src/components/Dialog.tsx` |

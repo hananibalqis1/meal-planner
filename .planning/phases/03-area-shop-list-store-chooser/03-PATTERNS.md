@@ -419,7 +419,6 @@ Insert the chooser directly after it (D-05). Leave the provenance block untouche
 }
 
 .cards,
-.day-cards,
 .store-list {
   display: grid;
   grid-template-columns: 1fr;
@@ -427,6 +426,11 @@ Insert the chooser directly after it (D-05). Leave the provenance block untouche
   margin: 1rem 0;
 }
 ```
+The retained `.cards` / `.store-list` pair is a generic one-column grid base. The week plan
+no longer uses it: gap closure G-03-4 renders a `.week-table` inside `.week-table-scroll`
+(min-width 44rem, horizontal scroll) with a sticky `th[scope='row']` day column and a cream,
+green-bordered `.cheat-row`; slot cells reuse the `.basket-table` cell tokens.
+
 **Capped scroll / selected tint / focus ring** (`src/styles.css:98-139`):
 ```css
 /* Area picker: panel, capped scroll list, 44px rows and long-text backstops. */
