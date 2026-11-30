@@ -3,12 +3,13 @@ import Dialog from './Dialog';
 import { RECIPES } from '../data/recipes';
 import { generateWeekPlan } from '../lib/plan';
 import type {
-  Budget, DistrictCatalog, Profile, WeekPlan, WeekPlanStatus, Weekday,
+  Budget, DistrictCatalog, MealSlot, Profile, WeekPlan, WeekPlanStatus, Weekday,
 } from '../lib/types';
 
 const WEEKDAYS: Weekday[] = [
   'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday',
 ];
+const SLOTS: MealSlot[] = ['breakfast', 'lunch', 'dinner', 'supper'];
 const STATUS_LABEL: Record<WeekPlanStatus, string> = {
   met: 'Met',
   over: 'Over',
@@ -38,7 +39,7 @@ export interface WeekPlanViewProps {
 }
 
 /**
- * Seven meal cards in week order. The cheat card collects an unverified kcal
+ * Seven meal rows in week order. The cheat row collects an unverified kcal
  * log (with quick buckets) that is added to the planned days for the weekly
  * roll-up; logging above the cheat limit is reported, never rejected. Moving
  * the cheat day needs confirmation because it regenerates the whole week.
@@ -130,69 +131,90 @@ export function WeekPlanView({ plan, profile, budget, catalog, onChange }: WeekP
         </select>
       </div>
 
-      <div className="day-cards">
-        {WEEKDAYS.map(day => {
-          const planned = viewPlan.days.find(item => item.day === day);
-          if (!planned) return null;
-          const isCheat = planned.isCheat;
-          return (
-            <article
-              key={day}
-              className={`day-card${isCheat ? ' cheat-card' : ''}`}
-              aria-label={isCheat ? 'Cheat card' : undefined}
-              data-day={day}
-              data-cheat={isCheat || undefined}
-              style={isCheat ? CHEAT_STYLE : undefined}
-            >
-              <h3>{titleCase(day)}</h3>
-              {isCheat ? (
-                <>
-                  <p className="cheat-badge">Cheat day · no meals planned</p>
-                  <div className="cheat-log">
-                    <label htmlFor="cheat-kcal">Cheat kcal</label>
-                    <input
-                      id="cheat-kcal"
-                      type="number"
-                      inputMode="numeric"
-                      value={kcalInput}
-                      onChange={event => logCheat(event.target.value)}
-                    />
-                    <div className="cheat-buckets">
-                      {buckets.map(bucket => (
-                        <button
-                          key={bucket.label}
-                          type="button"
-                          aria-label={`Log ${bucket.kcal} kcal (${bucket.label})`}
-                          onClick={() => logCheat(String(bucket.kcal))}
-                        >
-                          {bucket.label} · {bucket.kcal} kcal
-                        </button>
-                      ))}
-                    </div>
-                    {overBy > 0 && (
-                      <p className="cheat-over" role="status">
-                        Over by {overBy} kcal — logged without blocking.
-                      </p>
-                    )}
-                  </div>
-                </>
-              ) : (
-                <>
-                  <p className="day-kcal">
-                    {planned.totalKcal} kcal of {planned.targetKcal} kcal target
-                  </p>
-                  <ul className="meals">
-                    {planned.meals.map(meal => (
-                      <li key={`${meal.slot}-${meal.recipeId}`}>
-                        {titleCase(meal.slot)}: {meal.name} — {meal.kcal} kcal
-                      </li>
-                    ))}
-                  </ul>
-                </>
-              )}
-            </article>
-          );
-        })}
+      <div className="table-scroll week-table-scroll">
+        <table className="week-table" aria-label="Weekly meal plan">
+          <thead>
+            <tr>
+              <th scope="col">Day</th>
+              <th scope="col">Breakfast</th>
+              <th scope="col">Lunch</th>
+              <th scope="col">Dinner</th>
+              <th scope="col">Supper</th>
+              <th scope="col">Daily kcal</th>
+            </tr>
+          </thead>
+          <tbody>
+            {WEEKDAYS.map(day => {
+              const planned = viewPlan.days.find(item => item.day === day);
+              if (!planned) return null;
+              const isCheat = planned.isCheat;
+              return (
+                <tr
+                  key={day}
+                  data-day={day}
+                  data-cheat={isCheat || undefined}
+                  className={isCheat ? 'cheat-row' : undefined}
+                  style={isCheat ? CHEAT_STYLE : undefined}
+                >
+                  <th scope="row">{titleCase(day)}</th>
+                  {isCheat ? (
+                    <td colSpan={5}>
+                      <p className="cheat-badge">Cheat day · no meals planned</p>
+                      <div className="cheat-log">
+                        <label htmlFor="cheat-kcal">Cheat kcal</label>
+                        <input
+                          id="cheat-kcal"
+                          type="number"
+                          inputMode="numeric"
+                          value={kcalInput}
+                          onChange={event => logCheat(event.target.value)}
+                        />
+                        <div className="cheat-buckets">
+                          {buckets.map(bucket => (
+                            <button
+                              key={bucket.label}
+                              type="button"
+                              aria-label={`Log ${bucket.kcal} kcal (${bucket.label})`}
+                              onClick={() => logCheat(String(bucket.kcal))}
+                            >
+                              {bucket.label} · {bucket.kcal} kcal
+                            </button>
+                          ))}
+                        </div>
+                        {overBy > 0 && (
+                          <p className="cheat-over" role="status">
+                            Over by {overBy} kcal — logged without blocking.
+                          </p>
+                        )}
+                      </div>
+                    </td>
+                  ) : (
+                    <>
+                      {SLOTS.map(slot => {
+                        const meal = planned.meals.find(item => item.slot === slot);
+                        return (
+                          <td key={slot}>
+                            {meal ? (
+                              <>
+                                {meal.name}
+                                <span className="meal-kcal">{meal.kcal} kcal</span>
+                              </>
+                            ) : (
+                              '—'
+                            )}
+                          </td>
+                        );
+                      })}
+                      <td>
+                        {planned.totalKcal} kcal of {planned.targetKcal} kcal target
+                      </td>
+                    </>
+                  )}
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
       </div>
 
       <section className="card weekly-rollup" aria-label="Weekly roll-up">

@@ -30,15 +30,37 @@ const WEEKDAYS: Weekday[] = [
 const title = (day: string): string => day.charAt(0).toUpperCase() + day.slice(1);
 
 describe('WeekPlanView', () => {
-  it('renders seven Monday-to-Sunday cards with a distinct cheat card', () => {
+  it('renders seven Monday-to-Sunday rows with a distinct cheat row', () => {
     render(<WeekPlanView plan={plan} profile={profile} budget={budget} catalog={catalog} onChange={vi.fn()} />);
-    const cards = screen.getAllByRole('article');
-    expect(cards).toHaveLength(7);
-    expect(cards.map(card => within(card).getByRole('heading', { level: 3 }).textContent))
+    const table = screen.getByRole('table', { name: 'Weekly meal plan' });
+    const rows = within(table).getAllByRole('row')
+      .filter(row => row.querySelector('th[scope="row"]'));
+    expect(rows).toHaveLength(7);
+    expect(rows.map(row => within(row).getByRole('rowheader').textContent))
       .toEqual(WEEKDAYS.map(title));
-    const cheat = screen.getByRole('article', { name: /cheat card/i });
-    expect(cheat).toHaveClass('cheat-card');
-    expect(within(cheat).getByLabelText(/cheat kcal/i)).toBeInTheDocument();
+    const cheatRow = screen.getByRole('rowheader', { name: /Sunday/i }).closest('tr')!;
+    expect(cheatRow).toHaveAttribute('data-cheat', 'true');
+    expect(within(cheatRow).getByLabelText(/cheat kcal/i)).toBeInTheDocument();
+  });
+
+  it('aligns all four meal slots in scannable columns', () => {
+    render(<WeekPlanView plan={plan} profile={profile} budget={budget} catalog={catalog} onChange={vi.fn()} />);
+    const table = screen.getByRole('table', { name: 'Weekly meal plan' });
+    const headerRow = within(table).getAllByRole('row')[0];
+    expect(within(headerRow).getAllByRole('columnheader').map(cell => cell.textContent))
+      .toEqual(['Day', 'Breakfast', 'Lunch', 'Dinner', 'Supper', 'Daily kcal']);
+    const rows = within(table).getAllByRole('row')
+      .filter(row => row.querySelector('th[scope="row"]'));
+    for (const row of rows.filter(item => item.getAttribute('data-cheat') !== 'true')) {
+      expect(within(row).getAllByRole('rowheader')).toHaveLength(1);
+      expect(within(row).getAllByRole('cell')).toHaveLength(5);
+    }
+    const slots = ['breakfast', 'lunch', 'dinner', 'supper'];
+    const day = plan.days.find(item => !item.isCheat && item.meals.length > 0)!;
+    const row = rows.find(item => within(item).getByRole('rowheader').textContent === title(day.day))!;
+    const meal = day.meals[0];
+    expect(within(row).getAllByRole('cell')[slots.indexOf(meal.slot)])
+      .toHaveTextContent(meal.name);
   });
 
   it('moves the cheat day after confirmation and resets the log', async () => {

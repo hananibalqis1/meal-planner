@@ -32,6 +32,14 @@ function weekRegion() {
   return within(screen.getByRole('region', { name: 'Week plan' }));
 }
 
+/** The confirmed cheat day is Wednesday; assert its table row, not a card. */
+function wednesdayCheatRow(week: ReturnType<typeof weekRegion>): HTMLElement {
+  const row = week.getByRole('rowheader', { name: /Wednesday/i }).closest('tr')!;
+  expect(row).toHaveAttribute('data-cheat', 'true');
+  expect(row).toHaveTextContent('Wednesday');
+  return row;
+}
+
 describe('App state persistence', () => {
   it('keeps a moved cheat day and its log through reload and a later body-stat save', async () => {
     const user = userEvent.setup();
@@ -42,7 +50,7 @@ describe('App state persistence', () => {
     await user.selectOptions(week.getByLabelText(/cheat day/i), 'wednesday');
     await user.click(week.getByRole('button', { name: /move and reset log/i }));
     week = weekRegion(); // the cheat-day change intentionally remounts the view
-    expect(week.getByRole('article', { name: /cheat card/i })).toHaveTextContent('Wednesday');
+    wednesdayCheatRow(week);
 
     await user.type(week.getByLabelText(/cheat kcal/i), '2500');
     expect(savedState().profile.cheatDay).toBe('wednesday');
@@ -53,7 +61,7 @@ describe('App state persistence', () => {
     render(<App />);
     week = weekRegion();
     expect(week.getByLabelText(/cheat day/i)).toHaveValue('wednesday');
-    expect(week.getByRole('article', { name: /cheat card/i })).toHaveTextContent('Wednesday');
+    wednesdayCheatRow(week);
     expect(week.getByLabelText(/cheat kcal/i)).toHaveValue(2500);
 
     // A body-stat-only edit must not move the cheat day back or wipe the log.
@@ -69,7 +77,7 @@ describe('App state persistence', () => {
     expect(state.cheatLog.wednesday).toBe(2500);
     expect(state.plan.days.find(day => day.isCheat)?.day).toBe('wednesday' as Weekday);
     week = weekRegion();
-    expect(week.getByRole('article', { name: /cheat card/i })).toHaveTextContent('Wednesday');
+    wednesdayCheatRow(week);
     expect(week.getByLabelText(/cheat kcal/i)).toHaveValue(2500);
   });
 
