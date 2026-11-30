@@ -46,8 +46,10 @@ expected: In a real browser, open the chooser, shopping list and area-picker row
 result: pass
 
 ### 6. Weekly table narrow-width layout
-expected: Narrow the viewport below 44rem; the table scrolls horizontally in its container, the day column stays sticky/visible, all four meal slots stay column-aligned, and print/preview output is unchanged.
-result: [pending]
+expected: The table scrolls horizontally inside .week-table-scroll, the day column stays sticky/visible, all four meal slots stay column-aligned, and print/preview output is unchanged.
+result: issue
+reported: "1. Day column header not sticky as the days column. 2. Suggest adding meal times in headers, e.g. Breakfast (8-10am), Lunch (12-2pm). 3. Cheat day CTA buttons: selected vs not selected all same hierarchy, not clear which is selected. 4. Don't include daily kcal as '2077 kcal of 2078 kcal target' — use a shorter version; user is clear what they took. 5. Weekly roll-up card is unclear — what is it for, and what does the [Under] tag mean?"
+severity: major
 
 ### 7. MVP user-flow re-walk (Enter symptom)
 expected: Fresh app → type a Grocery area query and press Enter → the form stays intact with query/chooser/submit (no navigation) → see shops → tick shops → live count → select all → clear → change area → reset.
@@ -63,6 +65,15 @@ skipped: 0
 blocked: 0
 
 ## Gaps
+
+- gap_id: G-03-9
+  truth: "Weekly plan table: sticky day-column header; meal-slot headers include suggested meal times; cheat-day CTA buttons show clear selected state; concise daily kcal display; weekly roll-up card and status tags are self-explanatory."
+  status: failed
+  reason: "User reported five clarity issues on the weekly table (sticky header, meal times in headers, cheat CTA selected state, concise kcal, roll-up/Under tag explanation)."
+  severity: major
+  test: 6
+  artifacts: []
+  missing: []
 
 - gap_id: G-03-8
   truth: "The shop chooser makes clear that visible shops are selectable options (not pre-selected suggestions) when zero shops are selected, and the app shows/explains the full set of shops available for an area rather than an unexplained two-shop cap."
