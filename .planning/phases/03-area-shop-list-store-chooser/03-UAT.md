@@ -62,7 +62,7 @@ blocked: 0
 
 ## Gaps
 
-- gap_id: G-03-10
+- gap_id: G-03-10 (merged with G-03-8 for diagnosis — one UX confusion: 2-shop cap + unclear selection state)
   truth: "The area picker/shop list covers the full available premise dataset (or clearly explains the coverage limit), so users are not shown only 2 shops per area with no explanation."
   status: failed
   reason: "User noticed only 2 shops per area and 0-area results despite many premises in the source data; root cause is the Phase 1 PREMISES_PER_DISTRICT=2 cap plus the ~16MB→2MB size trade-off, not a broken three-table join."
