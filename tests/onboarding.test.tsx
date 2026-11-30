@@ -1,6 +1,7 @@
 // tests/onboarding.test.tsx
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { Onboarding } from '../src/components/Onboarding';
 import { shopsForArea } from '../src/lib/shops';
 import type { SelectedArea } from '../src/lib/types';
@@ -134,5 +135,27 @@ describe('Onboarding', () => {
     fireEvent.click(screen.getByRole('option', { name: /01000.*Perlis.*Kangar/i }));
     expect(onSelectionChange).toHaveBeenCalledWith([]);
     expect(setItem).not.toHaveBeenCalled();
+  });
+
+  it('does not complete when Enter is pressed in the area search', async () => {
+    const user = userEvent.setup();
+    const fn = vi.fn();
+    render(<Onboarding onComplete={fn} selectedCodes={[]} onSelectionChange={vi.fn()} />);
+
+    const field = screen.getByLabelText(/search area by postcode or town/i);
+    await user.type(field, '01000');
+    await user.click(field);
+    await user.keyboard('{Enter}');
+
+    // Context is intact: still on the form with the query, chooser and submit button.
+    expect(fn).not.toHaveBeenCalled();
+    expect(field).toHaveValue('01000');
+    expect(screen.getByText('Shops in your area')).toBeInTheDocument();
+    expect(screen.getByText('0 selected')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /start my plan/i })).toBeInTheDocument();
+
+    // The legitimate submit path is still live.
+    await user.click(screen.getByRole('button', { name: /start my plan/i }));
+    expect(fn).toHaveBeenCalledTimes(1);
   });
 });
