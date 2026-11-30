@@ -12,11 +12,9 @@ const HEADING = 'Shops in your area';
 const EMPTY_HEADING = 'No shops found in this area';
 const SELECTION_HINT =
   'These are unselected options — tick the shops you actually visit to include them in your price comparison.';
-const COVERAGE_NOTE =
-  'This offline snapshot includes up to 2 best-covered shops per area, chosen by item coverage.';
 const EMPTY_BODY =
-  'No shops are included for this area in the offline snapshot, which holds up to 2 best-covered shops per area. '
-  + 'Try a nearby town or district, then tick the shops you actually visit.';
+  'No shops are included for this area in the offline snapshot. Try a nearby town '
+  + 'or district, then tick the shops you actually visit.';
 const ERROR_COPY = "We couldn't load shops for this area. Choose another area and try again.";
 
 /** Resolution is synchronous over bundled JSON; keep documented copy off raw errors. */
@@ -70,7 +68,6 @@ export function StoreChooser({ area, selectedCodes, onChange }: StoreChooserProp
               {bulkLabel}
             </button>
           </div>
-          <p className="store-chooser__coverage">{COVERAGE_NOTE}</p>
           <div className="area-picker__list store-chooser__list">
             {shops.map(shop => {
               const id = `store-${shop.premiseCode}`;

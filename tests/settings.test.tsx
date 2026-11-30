@@ -8,10 +8,8 @@ import { RECIPES } from '../src/data/recipes';
 import { priceData } from '../src/lib/price-data';
 import { buildBasket } from '../src/lib/basket';
 import { districtCatalog } from '../src/lib/catalog';
-import { titleCaseLabel } from '../src/lib/display';
 import { generateWeekPlan } from '../src/lib/plan';
 import { calculateBudget } from '../src/lib/profile';
-import { shopsForArea } from '../src/lib/shops';
 import { STORAGE_KEY } from '../src/lib/storage';
 import type { AppState } from '../src/lib/storage';
 import type { DistrictCatalog, Profile } from '../src/lib/types';
@@ -229,18 +227,18 @@ describe('Settings shop chooser', () => {
       />,
     );
     await choosePostcode(user, '47500');
-    const shop = shopsForArea(profile.area)[0];
-    // Accessible names are whitespace-trimmed, so a trailing comma's added space is absent.
-    await user.click(screen.getByRole('checkbox', {
-      name: `Select ${titleCaseLabel(shop.premise)} — ${titleCaseLabel(shop.address)}`.trim(),
-    }));
-    expect(onSelectionChange).toHaveBeenCalledWith([shop.premiseCode]);
+    // Derive the code from the rendered row: the chosen postcode area can
+    // resolve to a different first premise than the original district profile.
+    const firstBox = screen.getAllByRole('checkbox')[0];
+    const shopCode = Number(firstBox.getAttribute('id')?.replace(/^store-/, ''));
+    await user.click(firstBox);
+    expect(onSelectionChange).toHaveBeenCalledWith([shopCode]);
 
     // The host echoes the controlled selection back; the draft Profile stays clean.
     rerender(
       <Settings
         profile={profile} catalog={catalog} onChange={onChange}
-        selectedCodes={[shop.premiseCode]} onSelectionChange={onSelectionChange}
+        selectedCodes={[shopCode]} onSelectionChange={onSelectionChange}
       />,
     );
     expect(screen.getByText('1 selected')).toHaveAttribute('role', 'status');

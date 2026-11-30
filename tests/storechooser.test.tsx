@@ -49,8 +49,9 @@ describe('StoreChooser', () => {
     expect(screen.getByRole('heading', { name: 'No shops found in this area' }))
       .toBeInTheDocument();
     expect(screen.getByText(
-      /No shops are included for this area in the offline snapshot/i,
+      /No shops are included for this area in the offline snapshot\./i,
     )).toBeInTheDocument();
+    expect(screen.getByText(/Try a nearby town or district/i)).toBeInTheDocument();
     expect(screen.queryByRole('alert'), 'empty state is not an error').not.toBeInTheDocument();
     expect(screen.queryByRole('checkbox'), 'empty state has no shop rows').not.toBeInTheDocument();
   });
@@ -67,8 +68,9 @@ describe('StoreChooser', () => {
     expect(screen.getByRole('heading', { name: 'No shops found in this area' }))
       .toBeInTheDocument();
     expect(screen.getByText(
-      /No shops are included for this area in the offline snapshot/i,
+      /No shops are included for this area in the offline snapshot\./i,
     )).toBeInTheDocument();
+    expect(screen.getByText(/Try a nearby town or district/i)).toBeInTheDocument();
     expect(screen.queryByRole('alert'), 'empty state is not an error').not.toBeInTheDocument();
     expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
   });
@@ -78,8 +80,9 @@ describe('StoreChooser', () => {
     const boxes = screen.getAllByRole('checkbox');
     expect(boxes, 'one native checkbox per resolved shop').toHaveLength(listed.length);
     for (const shop of listed) {
-      // Accessible names are whitespace-trimmed, so a trailing comma's added space is absent.
-      const name = `Select ${titleCaseLabel(shop.premise)} — ${titleCaseLabel(shop.address)}`.trim();
+      // Accessible names collapse whitespace runs and trim edges (trailing commas).
+      const name = `Select ${titleCaseLabel(shop.premise)} — ${titleCaseLabel(shop.address)}`
+        .replace(/\s+/g, ' ').trim();
       const box = screen.getByRole('checkbox', { name });
       expect(box, `checkbox id for ${shop.premiseCode}`).toHaveAttribute(
         'id',
@@ -114,21 +117,19 @@ describe('StoreChooser', () => {
       .toHaveTextContent('2 selected');
   });
 
-  it('labels rows as unselected options and discloses the offline coverage before the list', () => {
+  it('labels rows as unselected options with no two-shop cap copy before the list', () => {
     renderChooser();
     const hint = screen.getByText(/unselected options/i);
-    const disclosure = screen.getByText(/up to 2 best-covered shops/i);
     expect(hint).toBeInTheDocument();
-    expect(disclosure).toBeInTheDocument();
     const firstBox = screen.getAllByRole('checkbox')[0];
     expect(
       firstBox.compareDocumentPosition(hint) & Node.DOCUMENT_POSITION_PRECEDING,
       'selection instruction precedes the first shop row',
     ).toBeTruthy();
     expect(
-      firstBox.compareDocumentPosition(disclosure) & Node.DOCUMENT_POSITION_PRECEDING,
-      'coverage disclosure precedes the first shop row',
-    ).toBeTruthy();
+      document.querySelector('.store-chooser')?.textContent,
+      'no two-shop cap claim remains in the chooser',
+    ).not.toMatch(/up to 2|covered shops/i);
   });
 
   it('uses one derived toggle whose label and aria-pressed follow selection state', async () => {
@@ -169,7 +170,8 @@ describe('StoreChooser', () => {
   it('toggles a single shop from both the checkbox and its associated label', async () => {
     const user = userEvent.setup();
     const onChange = vi.fn();
-    const name = `Select ${titleCaseLabel(first.premise)} — ${titleCaseLabel(first.address)}`;
+    const name = `Select ${titleCaseLabel(first.premise)} — ${titleCaseLabel(first.address)}`
+      .replace(/\s+/g, ' ').trim();
     const { rerender } = renderChooser([], onChange);
     await user.click(screen.getByRole('checkbox', { name }));
     expect(onChange, 'checkbox toggle').toHaveBeenCalledWith([first.premiseCode]);
@@ -194,7 +196,8 @@ describe('StoreChooser', () => {
     expect(screen.getAllByRole('checkbox'), 'only surviving rows render')
       .toHaveLength(surviving.length);
     expect(screen.getByRole('checkbox', {
-      name: `Select ${titleCaseLabel(surviving[0].premise)} — ${titleCaseLabel(surviving[0].address)}`,
+      name: `Select ${titleCaseLabel(surviving[0].premise)} — ${titleCaseLabel(surviving[0].address)}`
+        .replace(/\s+/g, ' ').trim(),
     })).toBeInTheDocument();
     expect(screen.queryByRole('alert'), 'partial resolution is not an error')
       .not.toBeInTheDocument();
