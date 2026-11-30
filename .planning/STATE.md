@@ -3,16 +3,16 @@ gsd_state_version: "1.0"
 current_phase: 3
 current_phase_name: Area Shop List & Store Chooser
 status: executing
-stopped_at: Completed 03-04-PLAN.md
-last_updated: "2026-11-30T03:02:03.515Z"
+stopped_at: Completed 03-06-PLAN.md
+last_updated: "2026-11-30T03:18:23.004Z"
 last_activity: 2026-11-30
 last_activity_desc: Phase 3 execution started
-state_head: b0ce21b7124c32b04d46fddb3eead19f174e69a4
+state_head: 175147af49dd61d5d63441df17fd0fca13d5c7dc
 progress:
   total_phases: 5
   completed_phases: 2
   total_plans: 12
-  completed_plans: 9
+  completed_plans: 11
   percent: 40
 ---
 
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-11-27)
 ## Current Position
 
 Phase: 3 (Area Shop List & Store Chooser) — EXECUTING
-Plan: 5 of 6
+Plan: 6 of 6
 Status: Ready to execute
 Last activity: 2026-11-30 — Phase 3 execution started
 
@@ -67,6 +67,7 @@ Progress: [████░░░░░░] 40%
 | Phase 03 P02 | 4min | 2 tasks | 2 files |
 | Phase 3 P03 | 5 min | 2 tasks | 4 files |
 | Phase 03 P04 | 5 min | 2 tasks | 3 files |
+| Phase 03 P06 | 6 min | 2 tasks | 6 files |
 
 ## Accumulated Context
 
@@ -108,6 +109,9 @@ Recent decisions affecting current work:
 - [Phase 03]: Fix the implicit-submit navigation loss at the shared AreaPicker input with an onKeyDown Enter guard, so Onboarding and Settings both inherit it without touching their submit handlers or App state.
 - [Phase 03]: Enter in the search input calls preventDefault only: it never selects, calls onSelect or persists; result-row Enter/click and the explicit Start my plan / Save settings buttons stay the sole selection and submit paths.
 - [Phase 03]: No reverse-navigation affordance added: the reported 'no way back' was a consequence of the unwanted implicit submit, so keeping the user on the form removes it without a state-machine, storage or generated-data change.
+- [Phase 03]: Week-plan presentation uses days as rows and meal slots as columns, mirroring src/lib/plan.ts slot order for deterministic column alignment
+- [Phase 03]: The cheat day remains one row with a colSpan=5 cell so its kcal input, three buckets and role=status overage message stay verbatim
+- [Phase 03]: Week-table CSS reuses approved basket-table cell/header tokens and the cream/green cheat palette with a sticky day column; no new design system or dependency
 
 ### Pending Todos
 
@@ -129,6 +133,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-30T03:02:03.263Z
-Stopped at: Completed 03-04-PLAN.md
+Last session: 2026-11-30T03:18:22.739Z
+Stopped at: Completed 03-06-PLAN.md
 Resume file: None
