@@ -246,6 +246,7 @@ select:focus-visible {
 .store-chooser__actions button[aria-pressed='true'] {
   border-color: #1b5e20;
   background: #f1f8e9;
+  color: #1b5e20;
 }
 
 .store-chooser__name {
@@ -331,6 +332,7 @@ a {
 .cheat-buckets button[aria-pressed='true'] {
   border: 2px solid #1b5e20;
   background: #f1f8e9;
+  color: #1b5e20;
 }
 
 .unpriced ul,
