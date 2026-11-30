@@ -8,10 +8,10 @@ updated: 2026-11-30T05:06:30.346Z
 
 ## Current Test
 
-number: 10
-name: Weekly table sticky Day header and narrow width
+number: 12
+name: Coverage/selection copy honesty
 expected: |
-  Below 44rem the table scrolls horizontally in its container, the Day header stays pinned above the sticky day cells, all four meal slots stay column-aligned, and print output is unchanged.
+  At zero selected, the chooser clearly says rows are unselected options to tick and discloses the 2-shop offline snapshot limit, without blaming the area choice.
 awaiting: user response
 
 ## Tests
@@ -70,11 +70,13 @@ severity: major
 
 ### 10. Weekly table sticky Day header and narrow width
 expected: Below 44rem the table scrolls horizontally in its container, the Day header stays pinned above the sticky day cells, all four meal slots stay column-aligned, and print output is unchanged.
-result: [pending]
+result: pass
 
 ### 11. Cheat-bucket selected state and concise kcal
 expected: Clicking a quick-log bucket highlights exactly that bucket; a custom kcal value leaves all buckets unpressed; daily kcal cell is concise with no verbose "of target" text.
-result: [pending]
+result: issue
+reported: "1. The disabled button fails WCAG contrast. 2. Custom value leaves buckets unpressed — OK. 3. Concise kcal — OK. Additionally: supper food looks like a heavy intake; suggest changing supper data to only fruits or simple snacks with small kcal compared to main meals."
+severity: major
 
 ### 12. Coverage/selection copy honesty
 expected: At zero selected, the chooser clearly says rows are unselected options to tick and discloses the 2-shop offline snapshot limit, without blaming the area choice.
@@ -87,9 +89,9 @@ result: [pending]
 ## Summary
 
 total: 13
-passed: 4
-issues: 7
-pending: 4
+passed: 5
+issues: 8
+pending: 2
 skipped: 0
 blocked: 0
 
@@ -103,6 +105,15 @@ blocked: 0
 - D-COVERAGE: merged G-03-8/G-03-10 — (a) `StoreChooser.tsx` has no visible copy that rows are unselected options and no coverage disclosure; (b) `PREMISES_PER_DISTRICT=2` in `scripts/refresh-data.mjs:57,246-251` intentionally keeps 325 premises (165 districts, ~1.67 MiB vs 2 MiB gate) — join intact, cap is a ruled-on build-time policy. Fix now: honest copy + tests, do NOT change cap; v2 options are targeted expansion / larger bundle. (`.planning/debug/shop-coverage-clarity.md`)
 
 ## Gaps
+
+- gap_id: G-03-13
+  truth: "Disabled/quick-log cheat buttons meet WCAG contrast, and supper meals are light (fruit/simple snacks with low kcal relative to main meals)."
+  status: failed
+  reason: "User reported disabled-button WCAG contrast failure and that supper suggestions look like heavy meals; wants fruit/simple low-kcal snacks."
+  severity: major
+  test: 11
+  artifacts: []
+  missing: []
 
 - gap_id: G-03-12
   truth: "The bulk toggle button meets WCAG text contrast in both states, including 'Clear all selection' (no white text on a light background)."
