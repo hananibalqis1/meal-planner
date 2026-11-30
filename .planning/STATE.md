@@ -3,16 +3,16 @@ gsd_state_version: "1.0"
 current_phase: 3
 current_phase_name: Area Shop List & Store Chooser
 status: executing
-stopped_at: Completed 03-14-PLAN.md
-last_updated: "2026-11-30T09:58:43.000Z"
+stopped_at: Completed 03-15-PLAN.md
+last_updated: "2026-11-30T10:04:17.000Z"
 last_activity: 2026-11-30
-last_activity_desc: Phase 3 plan 14 — full CSV refresh and two-shop cap removal
+last_activity_desc: Phase 3 plan 15 — area-field copy refinements and town-first ranking
 state_head: ca5ca1445c72193f767bf7624d58087e1ab7d066
 progress:
   total_phases: 5
   completed_phases: 2
   total_plans: 23
-  completed_plans: 20
+  completed_plans: 21
   percent: 40
 ---
 
@@ -28,9 +28,9 @@ See: .planning/PROJECT.md (updated 2026-11-27)
 ## Current Position
 
 Phase: 3 (Area Shop List & Store Chooser) — EXECUTING
-Plan: 15 of 17
+Plan: 16 of 17
 Status: Ready to execute
-Last activity: 2026-11-30 — Phase 3 plan 14 full CSV refresh and two-shop cap removal
+Last activity: 2026-11-30 — Phase 3 plan 15 area-field copy refinements and town-first ranking
 
 Progress: [████░░░░░░] 40%
 
@@ -77,6 +77,7 @@ Progress: [████░░░░░░] 40%
 | Phase 03 P12 | 10min | 3 tasks | 22 files |
 | Phase 03 P13 | 1min | 3 tasks | 11 files |
 | Phase 03 P14 | 8min | 3 tasks | 13 files |
+| Phase 03 P15 | 3min | 3 tasks | 5 files |
 
 ## Accumulated Context
 
@@ -148,6 +149,7 @@ Recent decisions affecting current work:
 - [Phase 03]: Migrated the committed snapshot offline with a one-off node conversion; no CSVs read, no premise invented (full refresh stays plan 14)
 - [Phase 03]: Plan 13 required no code edits: plan 12 commit 7e725fb had already applied the eleven-file priceData rewire, so the plan was closed by verifying all three gates (201 tests, strict build) against the pre-existing state.
 - [Phase 03/14]: This decision supersedes the locked `PREMISES_PER_DISTRICT = 2` policy recorded above (STATE.md:141 / `03-11-PLAN.md` / REQUIREMENTS.md DATA-03). The user explicitly asked to choose every priced shop in the searched area, so `scripts/refresh-data.mjs` now emits all 2,137 priced premises with columnar price serialization, `areas.json` is derived from all of them, and static imports plus the offline byte gate remain. DATA-03 is no longer deferred as a v2 option. Measured combined artifact: 1,569,506 bytes (prices.json 1,391,019 + areas.json 178,487) against the unchanged 2,097,152-byte gate, so the gate was not raised and no separately fetched asset or runtime fetch was added.
+- [Phase 03/15]: Supersedes the earlier capability-paragraph/leading-zero-tip decision recorded above: the area field now has one 'Search your grocery area' title, the capability and examples live only in the placeholder, the tip is removed, and 'No areas found' is gated on a non-empty zero-match query. `searchAreas` adds town rows before postcode rows, verified by a structural line-order gate because no town name in the current data contains digits. The aria-label, Enter guard, selection callbacks, storage shape and generated data remain byte-for-byte unchanged; the Phase 2 UI-SPEC was updated to match.
 
 ### Pending Todos
 
@@ -169,6 +171,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-30T09:58:43.000Z
-Stopped at: Completed 03-14-PLAN.md
+Last session: 2026-11-30T10:04:17.000Z
+Stopped at: Completed 03-15-PLAN.md
 Resume file: None
