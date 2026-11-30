@@ -140,6 +140,6 @@ Plans:
 |-------|----------------|--------|-----------|
 | 1. Build-Time Area Index Pipeline | 3/3 | Complete    | 2026-11-27 |
 | 2. Area Search & Picker UI | 3/3 | Complete    | 2026-11-27 |
-| 3. Area Shop List & Store Chooser | 15/17 | In Progress | - |
+| 3. Area Shop List & Store Chooser | 16/17 | In Progress | - |
 | 4. Selected-Store Basket Pricing & Empty States | 0/TBD | Not started | - |
 | 5. Coverage, Size, Attribution & Offline Hardening | 0/TBD | Not started | - |
