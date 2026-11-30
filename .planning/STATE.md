@@ -152,7 +152,7 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 | Category | Item | Status | Deferred At | Milestone |
 |----------|------|--------|-------------|-----------|
-| *(none)* | | | | |
+| Data (v2) | DATA-03 — targeted expansion of shops per area within the ~2 MB snapshot budget; `PREMISES_PER_DISTRICT` stays at 2 and the generated snapshot is unchanged in v1 | Deferred | 2026-11-30 | v2 |
 
 ## Session Continuity
 

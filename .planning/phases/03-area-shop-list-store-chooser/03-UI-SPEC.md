@@ -81,10 +81,12 @@ Accent reserved for: primary form submit button (`Start my plan` / `Save setting
 |---------|------|
 | Shop-list heading | "Shops in your area" (planner default) |
 | Live selected count | "0 selected" / "1 selected" / "N selected" (near heading, `role="status"`, locked D-06) |
+| Selection instruction | "These are unselected options — tick the shops you actually visit to include them in your price comparison." (visible paragraph between the live count and the bulk toggle; planner default) |
+| Coverage disclosure | "This offline snapshot includes up to 2 best-covered shops per area, chosen by item coverage." (visible paragraph between the bulk toggle and the shop list; planner default) |
 | Shop row checkbox accessible label | "Select {premise name} — {address}" (native checkbox state conveys checked/unchecked) |
 | Bulk selection toggle | "Select all shops" until all listed shops are selected, then "Clear all selection"; exposes aria-pressed (success criterion 3) |
 | Empty state heading | "No shops found in this area" (planner default; locked D-03) |
-| Empty state body | "Try choosing a different grocery area, then pick the shops you actually visit." (planner default) |
+| Empty state body | "No shops are included for this area in the offline snapshot, which holds up to 2 best-covered shops per area. Try a nearby town or district, then tick the shops you actually visit." (planner default; explains coverage instead of blaming the area choice) |
 | Error state | "We couldn't load shops for this area. Choose another area and try again." — defensive only; never a raw exception message (planner default) |
 | Form submit CTA (unchanged) | "Start my plan" (Onboarding) · "Save settings" (Settings) |
 | Destructive confirmation | None — no destructive actions in this phase. Resetting the ephemeral selection needs no confirmation. |
