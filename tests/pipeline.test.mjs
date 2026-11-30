@@ -1,6 +1,6 @@
 // tests/pipeline.test.mjs
 import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, statSync } from 'node:fs';
 import { test as nodeTest } from 'node:test';
 import { it as vitestIt } from 'vitest';
 import assert from 'node:assert/strict';
@@ -18,18 +18,30 @@ const cliReport = execFileSync(process.execPath, ['scripts/refresh-data.mjs',
 const data = JSON.parse(readFileSync(output, 'utf8'));
 const areas = JSON.parse(readFileSync(areasOutput, 'utf8'));
 
+// Compact-artifact helpers: item names and units live in the global catalog;
+// each premise stores only [catalog index, price in sen] pairs.
+function premisesIn(state) {
+  return data.premises.filter(shop => shop.state === state);
+}
+function itemsOf(shop) {
+  return shop.prices.map(([index, sen]) => {
+    const entry = data.catalog[index];
+    return { item: entry.item, unit: entry.unit, price: sen / 100 };
+  });
+}
+
 test('drops restaurant premises and haram/prepared items', () => {
-  const premises = Object.values(data.states.Selangor).flat();
+  const premises = premisesIn('Selangor');
   assert.ok(!premises.some(p => /Restoran/i.test(p.premiseType)));
-  const items = premises.flatMap(p => p.items);
+  const items = premises.flatMap(itemsOf);
   assert.ok(!items.some(i => /BABI/i.test(i.item)));
   assert.ok(!items.some(i => i.unit === 'sepinggan'));
 });
 test('uses median of recent window and records asOf', () => {
   // Anchor to premise 1: new Selangor fixtures sort into earlier districts, so a
   // broad premiseType search would pick a different shop than this median check.
-  const p = Object.values(data.states.Selangor).flat().find(p => p.premiseCode === 1);
-  const chicken = p.items.find(i => /AYAM BERSIH/i.test(i.item));
+  const p = premisesIn('Selangor').find(shop => shop.premiseCode === 1);
+  const chicken = itemsOf(p).find(i => /AYAM BERSIH/i.test(i.item));
   assert.equal(chicken.price, 11.5);
   assert.equal(p.asOf, '2026-11-25');
 });
@@ -151,6 +163,15 @@ test('--from-snapshot regenerates only the areas artifact from committed prices'
     '--from-snapshot', 'src/data/generated/prices.json',
     '--output', snapshotOutput]);
   const snapshotAreas = JSON.parse(readFileSync('/tmp/opencode/meal-planner-snapshot/areas.json', 'utf8'));
-  assert.equal(snapshotAreas.meta.counts.premises, 325);
+  const committed = JSON.parse(readFileSync('src/data/generated/prices.json', 'utf8'));
+  assert.equal(snapshotAreas.meta.counts.premises, committed.premises.length);
   assert.ok(!existsSync(snapshotOutput), 'snapshot mode must not write the prices artifact');
+});
+
+test('emits a global catalog with no nested states and stays under the offline byte ceiling', () => {
+  const raw = readFileSync(output, 'utf8');
+  assert.ok(!/"states"\s*:/.test(raw), 'compact artifact must not carry a nested states key');
+  assert.ok(Array.isArray(data.catalog) && Array.isArray(data.premises));
+  const combined = statSync(output).size + statSync(areasOutput).size;
+  assert.ok(combined <= 2097152, `combined ${combined} bytes exceeds 2097152`);
 });

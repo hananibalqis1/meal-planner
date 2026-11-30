@@ -10,7 +10,7 @@
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { parseCsv } from './csv.mjs';
-import { deriveAreaIndex, flattenPremises, MAX_GENERATED_BYTES } from './area-index.mjs';
+import { deriveAreaIndex, MAX_GENERATED_BYTES } from './area-index.mjs';
 
 const SOURCE_BASE_URL = 'https://storage.data.gov.my/pricecatcher/';
 const ITEM_URL = `${SOURCE_BASE_URL}lookup_item.csv`;
@@ -52,9 +52,6 @@ const RECIPE_ITEM_PATTERNS = [
 ];
 const RECIPE_ITEM = new RegExp(`^(?:${RECIPE_ITEM_PATTERNS.join('|')})`, 'i');
 
-// At most two shops per district (best item coverage first) keep the snapshot
-// small while still allowing the basket's two-store price comparison.
-const PREMISES_PER_DISTRICT = 2;
 const DAY_MS = 24 * 60 * 60 * 1000;
 const LICENSE = 'CC BY 4.0 — data.gov.my PriceCatcher (Jabatan Perangkaan Malaysia)';
 
@@ -126,7 +123,7 @@ function buildSnapshot({ inputDir, windowDays }) {
     deniedItems: 0, servingItems: 0, nonRecipeItems: 0, blankItems: 0,
     nonGroceryPremises: 0, blankLocationPremises: 0,
     unknownPremiseRows: 0, unknownItemRows: 0, invalidPriceRows: 0, invalidDateRows: 0,
-    outsideWindow: 0, premisesWithPrices: 0, droppedPremises: 0,
+    outsideWindow: 0, premisesWithPrices: 0,
   };
 
   const priceFiles = readdirSync(inputDir)
@@ -236,54 +233,56 @@ function buildSnapshot({ inputDir, windowDays }) {
     });
   }
 
-  const states = {};
-  const selected = [];
-  // `selected` price records omit state/district (they are keys in `states`);
-  // the area index needs both for its tuple keys, so keep a flat projection.
+  // One global item catalog, emitted once, with prices stored per premise as
+  // compact [catalog index, price in sen] pairs so full coverage fits the
+  // offline byte budget (G-03-14).
+  const catalogByCode = new Map();
+  for (const shops of byLocation.values()) {
+    for (const shop of shops.values()) {
+      for (const entry of shop.entries) {
+        if (!catalogByCode.has(entry.itemCode)) {
+          catalogByCode.set(entry.itemCode, { code: entry.itemCode, item: entry.item, unit: entry.unit });
+        }
+      }
+    }
+  }
+  const catalog = [...catalogByCode.values()].sort((a, b) => a.code - b.code);
+  const indexByCode = new Map(catalog.map((entry, index) => [entry.code, index]));
+
+  const emittedPremises = [];
+  // The area index needs state/district alongside every premise, so keep a flat
+  // projection fed by the same uncapped loop that emits the prices.
   const areaPremises = [];
   for (const [location, shops] of byLocation) {
     const [state, district] = location.split('\u0000');
-    const ranked = [...shops.values()].sort(
-      (a, b) => b.entries.length - a.entries.length || a.premise.premiseCode - b.premise.premiseCode,
-    );
-    stats.premisesWithPrices += ranked.length;
-    stats.droppedPremises += Math.max(0, ranked.length - PREMISES_PER_DISTRICT);
-    const chosen = ranked.slice(0, PREMISES_PER_DISTRICT);
-    for (const shop of chosen) {
-      const itemsOut = shop.entries
-        .sort((a, b) => a.itemCode - b.itemCode)
-        .map(({ itemCode, item, unit, price }) => ({ itemCode, item, unit, price }));
+    for (const shop of shops.values()) {
+      stats.premisesWithPrices += 1;
+      const prices = shop.entries
+        .map((entry) => [indexByCode.get(entry.itemCode), Math.round(entry.price * 100)])
+        .sort((a, b) => a[0] - b[0]);
       const asOf = shop.entries.reduce((latest, entry) => (entry.asOf > latest ? entry.asOf : latest), '');
-      const record = {
+      emittedPremises.push({
         premiseCode: shop.premise.premiseCode,
         premise: shop.premise.premise,
         address: shop.premise.address,
         premiseType: shop.premise.premiseType,
         asOf,
-        items: itemsOut,
-      };
-      (states[state] ??= {})[district] ??= [];
-      states[state][district].push(record);
-      selected.push(record);
+        state,
+        district,
+        prices,
+      });
       areaPremises.push({
-        premiseCode: record.premiseCode,
-        address: record.address,
+        premiseCode: shop.premise.premiseCode,
+        address: shop.premise.address,
         state,
         district,
       });
     }
   }
 
-  const orderedStates = {};
-  for (const state of Object.keys(states).sort()) {
-    const districts = {};
-    for (const district of Object.keys(states[state]).sort()) {
-      districts[district] = states[state][district].sort(
-        (a, b) => b.items.length - a.items.length || a.premiseCode - b.premiseCode,
-      );
-    }
-    orderedStates[state] = districts;
-  }
+  const byText = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
+  emittedPremises.sort((a, b) => byText(a.state, b.state) || byText(a.district, b.district)
+    || b.prices.length - a.prices.length || a.premiseCode - b.premiseCode);
 
   const sourceUrls = [ITEM_URL, PREMISE_URL, ...priceFiles.map((file) => `${SOURCE_BASE_URL}${file}`)];
   const payload = {
@@ -293,7 +292,8 @@ function buildSnapshot({ inputDir, windowDays }) {
       sourceUrls,
       license: LICENSE,
     },
-    states: orderedStates,
+    catalog,
+    premises: emittedPremises,
   };
 
   const areas = deriveAreaIndex(areaPremises, LICENSE);
@@ -303,21 +303,18 @@ function buildSnapshot({ inputDir, windowDays }) {
     stats,
     newestDate,
     cutoffDate,
-    selected,
+    premises: payload.premises,
     areas,
     locationCount: byLocation.size,
   };
 }
 
-function printReport({ payload, stats, newestDate, cutoffDate, selected, locationCount, areas }, output, bytes, areasPath, areasBytes, combined, maxBytes) {
-  const premises = selected;
-  const itemCount = premises.reduce((total, shop) => total + shop.items.length, 0);
-  const stateNames = Object.keys(payload.states);
-  const districtCount = stateNames.reduce(
-    (total, state) => total + Object.keys(payload.states[state]).length, 0,
-  );
+function printReport({ payload, stats, newestDate, cutoffDate, premises, locationCount, areas }, output, bytes, areasPath, areasBytes, combined, maxBytes) {
+  const itemCount = premises.reduce((total, shop) => total + shop.prices.length, 0);
+  const stateNames = [...new Set(premises.map((shop) => shop.state))].sort();
+  const districtCount = new Set(premises.map((shop) => `${shop.state}|${shop.district}`)).size;
   const top = [...premises]
-    .sort((a, b) => b.items.length - a.items.length || a.premiseCode - b.premiseCode)
+    .sort((a, b) => b.prices.length - a.prices.length || a.premiseCode - b.premiseCode)
     .slice(0, 10);
 
   console.log('PriceCatcher build report');
@@ -328,11 +325,10 @@ function printReport({ payload, stats, newestDate, cutoffDate, selected, locatio
   console.log(`    blank items=${stats.blankItems}, unknown premise=${stats.unknownPremiseRows}, unknown item=${stats.unknownItemRows},`);
   console.log(`    invalid price=${stats.invalidPriceRows}, invalid date=${stats.invalidDateRows}, outside window=${stats.outsideWindow}`);
   console.log(`  kept: states=${stateNames.length}, districts=${districtCount}, locations=${locationCount},`);
-  console.log(`    shops=${premises.length} (top ${PREMISES_PER_DISTRICT} per district from ${stats.premisesWithPrices} with prices;`);
-  console.log(`    ${stats.droppedPremises} lower-coverage shops omitted), prices=${itemCount}`);
+  console.log(`    shops=${premises.length} (all ${stats.premisesWithPrices} premises with prices), prices=${itemCount}`);
   console.log('  top 10 shops by item coverage:');
   for (const shop of top) {
-    console.log(`    ${shop.premiseCode} ${shop.premise} (${shop.premiseType}) — ${shop.items.length} items`);
+    console.log(`    ${shop.premiseCode} ${shop.premise} (${shop.premiseType}) — ${shop.prices.length} items`);
   }
   const postcodeShops = new Set(Object.values(areas.postcodes).flatMap((record) => record.premiseCodes)).size;
   const fallbackShops = premises.length - postcodeShops;
@@ -350,8 +346,14 @@ function main() {
   if (options.fromSnapshot) {
     // Snapshot mode skips CSV reading entirely and regenerates only the index.
     const pricesJson = readFileSync(options.fromSnapshot, 'utf8');
-    const priceData = JSON.parse(pricesJson);
-    const areas = deriveAreaIndex(flattenPremises(priceData), LICENSE);
+    const compact = JSON.parse(pricesJson);
+    const premises = compact.premises.map((shop) => ({
+      premiseCode: shop.premiseCode,
+      address: shop.address,
+      state: shop.state,
+      district: shop.district,
+    }));
+    const areas = deriveAreaIndex(premises, LICENSE);
     const areasJson = JSON.stringify(areas);
     const pricesBytes = Buffer.byteLength(pricesJson, 'utf8');
     const areasBytes = Buffer.byteLength(areasJson, 'utf8');
