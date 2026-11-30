@@ -47,5 +47,18 @@ blocked: 0
   reason: "User reported: User reported during UI check: (1) after typing a grocery area query and pressing Enter, the app navigates away to the dashboard/meal-plan summary, losing the user's context and with no way to go back to the form they were filling; (2) store names, addresses and item names are shown in ALL CAPS, which is distracting; (3) the weekly plan should be a table for easier scanning rather than a list of points."
   severity: major
   test: 4
-  artifacts: []
+  artifacts:
+    - .planning/debug/enter-navigation-context-loss.md
+    - .planning/debug/allcaps-labels.md
+    - .planning/debug/weekly-plan-table.md
   missing: []
+  diagnoses:
+    - id: D-ENTER
+      root_cause: "Search input inside <form onSubmit>; Enter triggers implicit form submit with no onKeyDown preventDefault (AreaPicker.tsx:65-71, Onboarding.tsx:105/160, App.tsx:43-52/88-96). No back/edit affordance after one-way navigation."
+      fix_direction: "Add onKeyDown to AreaPicker search input to preventDefault on Enter; optionally select first result; add regression test with <form> ancestor; consider back/edit affordance."
+    - id: D-CAPS
+      root_cause: "PriceCatcher strings are ALL CAPS in generated prices.json/areas.json (324/325 premises, 19,759/19,855 items); rendered verbatim by StoreChooser/ShoppingList/AreaPicker; no CSS uppercase."
+      fix_direction: "Add display-time title-case formatter (e.g. src/lib/display.ts) applied to store names, addresses, item cells, aria-labels and clipboard text plus area-picker town labels; do not edit generated JSON."
+    - id: D-TABLE
+      root_cause: "WeekPlanView renders 7 day-cards with <ul> meal lists in a CSS grid (WeekPlan.tsx:133-196, styles.css:47-60/468-484); no aligned columns, so not scannable."
+      fix_direction: "Presentational refactor to semantic <table>, days as rows and meal slots as columns; cheat row keeps input/buckets; mobile horizontal scroll with sticky day column; update tests/weekplan.test.tsx card assertions to row/cell assertions."
