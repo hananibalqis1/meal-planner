@@ -1,18 +1,14 @@
 ---
-status: testing
+status: complete
 phase: 03-area-shop-list-store-chooser
 source: [03-VERIFICATION.md]
 started: 2026-11-27T08:32:31Z
-updated: 2026-11-30T03:40:00Z
+updated: 2026-11-30T05:06:30.346Z
 ---
 
 ## Current Test
 
-number: 7
-name: MVP user-flow re-walk (Enter symptom)
-expected: |
-  Fresh app → type a Grocery area query and press Enter → the form stays intact with query/chooser/submit (no navigation) → see shops → tick shops → live count → select all → clear → change area → reset.
-awaiting: user response
+[testing complete]
 
 ## Tests
 
@@ -53,14 +49,14 @@ severity: major
 
 ### 7. MVP user-flow re-walk (Enter symptom)
 expected: Fresh app → type a Grocery area query and press Enter → the form stays intact with query/chooser/submit (no navigation) → see shops → tick shops → live count → select all → clear → change area → reset.
-result: [pending]
+result: pass
 
 ## Summary
 
 total: 7
-passed: 3
-issues: 2
-pending: 3
+passed: 4
+issues: 5
+pending: 0
 skipped: 0
 blocked: 0
 
