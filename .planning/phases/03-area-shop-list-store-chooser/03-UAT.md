@@ -8,10 +8,10 @@ updated: 2026-11-30T03:40:00Z
 
 ## Current Test
 
-number: 4
-name: MVP user-flow walk-through (re-check)
+number: 6
+name: Weekly table narrow-width layout
 expected: |
-  Fresh app → type a Grocery area query and press Enter → form stays intact → see shops → tick shops → count → select all → clear → change area → reset.
+  Narrow the viewport below 44rem; the table scrolls horizontally in its container, the day column stays sticky/visible, all four meal slots stay column-aligned, and print output is unchanged.
 awaiting: user response
 
 ## Tests
@@ -43,7 +43,7 @@ severity: major
 
 ### 5. Title-case label readability
 expected: In a real browser, open the chooser, shopping list and area-picker rows; premise names, addresses, item names and town labels read as natural title case and are not distracting.
-result: [pending]
+result: pass
 
 ### 6. Weekly table narrow-width layout
 expected: Narrow the viewport below 44rem; the table scrolls horizontally in its container, the day column stays sticky/visible, all four meal slots stay column-aligned, and print/preview output is unchanged.
@@ -70,6 +70,7 @@ blocked: 0
   reason: "User reported during re-check: button functions fine but UX needs enhancement — show shops section after area entry; merge the two bulk buttons into one label-changing toggle."
   severity: major
   test: 4
+  note2: "User also asked why only 2 shops are displayed when 0 are selected."
   artifacts: []
   missing: []
 
