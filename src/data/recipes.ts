@@ -158,14 +158,14 @@ const templates: RecipeTemplate[] = [
   },
   {
     id: 'bihun-sup-udang',
-    name: 'Betik Susu / Papaya milk bowl',
+    name: 'Yogurt Susu / Yogurt milk cup',
     slots: ['supper'],
     proteinFamily: 'seafood',
     ingredients: [
-      { name: 'papaya', grams: 160 },
+      { name: 'low-fat yogurt', grams: 100 },
       { name: 'milk', grams: 100 },
     ],
-    note: 'Blend ripe papaya with fresh milk for a creamy, no-cook supper bowl.',
+    note: 'Stir low-fat yogurt into fresh milk for a creamy, no-cook supper cup.',
     tags: ['halal', 'light', 'soup'],
   },
   {

@@ -77,6 +77,23 @@ describe('generateWeekPlan', () => {
     });
   });
 
+  it('keeps the light fruit suppers inside the daily target without relaxing the cap', () => {
+    const p = generateWeekPlan(base, budget, catalog, RECIPES);
+    const planned = p.days.filter(d => !d.isCheat);
+    expect(planned.length).toBe(6);
+    for (const day of planned) {
+      const deviation = Math.abs(day.totalKcal - budget.plannedDayTarget) / budget.plannedDayTarget;
+      expect(deviation, `${day.day}: ${day.totalKcal} kcal vs ${budget.plannedDayTarget}`)
+        .toBeLessThan(0.03);
+      const supper = day.meals.find(m => m.slot === 'supper')!;
+      expect(supper.kcal / day.totalKcal, `${day.day}: supper share`)
+        .toBeLessThanOrEqual(0.2);
+    }
+    expect(p.targetMiss, 'normal profile should have no target miss').toBeNull();
+    expect(p.warnings.filter(w => /supper|cap/i.test(w)), p.warnings.join(' | '))
+      .toEqual([]);
+  });
+
   it('emits Monday-to-Sunday order, a meal-less cheat day at the cheat limit', () => {
     const p = generateWeekPlan(base, budget, catalog, RECIPES);
     expect(p.days.map(d => d.day)).toEqual(WEEKDAYS);
