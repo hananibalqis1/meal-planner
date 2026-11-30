@@ -7,15 +7,20 @@
  * markup (README.md, 03-UI-SPEC.md, Phase 1 D-08), not a lock on uppercase
  * lettering: React text interpolation supplies the casing, never an HTML string.
  *
- * A value with no uppercase ASCII letter is returned unchanged, so numeric
- * postcodes, pack units and already-normal copy are byte-for-byte no-ops.
- * Otherwise every maximal run of letters/digits is lowercased with only its
- * first character capitalised; all separators survive exactly. The transform
+ * A comma (with any following whitespace) becomes exactly one comma and one
+ * space, including on values with no uppercase ASCII letter. Otherwise every
+ * maximal run of letters/digits is lowercased with only its first character
+ * capitalised; all other separators — digits, hyphens and repeated spaces not
+ * after a comma — survive unchanged. Numeric postcodes, pack units and
+ * already-normal copy without commas stay byte-for-byte no-ops. The transform
  * is deterministic and idempotent.
  */
+const normalizeCommaSpacing = (value: string): string => value.replace(/,\s*/g, ', ');
+
 export function titleCaseLabel(value: string): string {
-  if (value === '' || !/[A-Z]/.test(value)) return value;
-  return value.replace(/[A-Za-z0-9]+/g, word =>
+  const normalized = normalizeCommaSpacing(value);
+  if (normalized === '' || !/[A-Z]/.test(normalized)) return normalized;
+  return normalized.replace(/[A-Za-z0-9]+/g, word =>
     word.charAt(0).toUpperCase() + word.slice(1).toLowerCase(),
   );
 }

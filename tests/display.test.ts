@@ -21,6 +21,9 @@ const punctuatedAddress = premises
   .map(premise => premise.address)
   .find(address => /[A-Z]/.test(address) && address === address.toUpperCase()
     && /[0-9]/.test(address) && /\r| {2,}|,\s*,/.test(address))!;
+const commaAddress = premises
+  .map(premise => premise.address)
+  .find(address => /,\s*[A-Za-z0-9]/.test(address))!;
 const hyphenatedItem = items.find(
   item => item.item.includes('-') && /[A-Z]/.test(item.item)
     && item.item === item.item.toUpperCase(),
@@ -45,15 +48,27 @@ describe('titleCaseLabel', () => {
       .toBe(titleOfSimpleCaps(capsPremise.premise));
   });
 
-  it('preserves digits, punctuation and repeated separators byte-for-byte', () => {
-    const formatted = titleCaseLabel(punctuatedAddress);
-    const separators = (value: string): string => value.replace(/[A-Za-z0-9]/g, '');
-    expect(separators(formatted), 'every separator and its spacing survives untouched')
-      .toBe(separators(punctuatedAddress));
-    expect(formatted.replace(/[A-Za-z]/g, ''), 'digit runs survive unchanged')
-      .toBe(punctuatedAddress.replace(/[A-Za-z]/g, ''));
-    expect(formatted, 'the repeated separator sequence is still present')
-      .toContain(punctuatedAddress.match(/\r| {2,}|,\s*,/)![0]);
+  it('space after each comma', () => {
+    const formatted = titleCaseLabel(commaAddress);
+    expect(commaAddress, 'fixture is a real committed address with a no-space comma')
+      .toMatch(/,[A-Za-z0-9]/);
+    expect(formatted, 'every comma is followed by one space, never a bare character')
+      .not.toMatch(/,(?! )| {2,}/);
+    expect(formatted.split(',').length, 'the number of comma characters is unchanged')
+      .toBe(commaAddress.split(',').length);
+    expect(formatted.match(/[0-9]+/g), 'digit runs survive unchanged')
+      .toEqual(commaAddress.match(/[0-9]+/g));
+    const otherSeparators = (value: string): string =>
+      value.replace(/[A-Za-z0-9]/g, '').replace(/,\s*/g, ',');
+    expect(otherSeparators(formatted), 'hyphens and other separators survive unchanged')
+      .toBe(otherSeparators(commaAddress));
+    const punctuatedFormatted = titleCaseLabel(punctuatedAddress);
+    expect(punctuatedFormatted, 'a non-comma separator such as \\r still survives')
+      .toContain(punctuatedAddress.match(/\r| {2,}/)![0]);
+    const hyphenatedRuns = (value: string): string[] | null =>
+      value.match(/[A-Za-z0-9]+-[A-Za-z0-9]+/g)?.map(run => run.toLowerCase()) ?? null;
+    expect(hyphenatedRuns(punctuatedFormatted), 'hyphenated runs survive title casing')
+      .toEqual(hyphenatedRuns(punctuatedAddress));
   });
 
   it('title-cases a hyphenated item name from the snapshot', () => {
@@ -69,7 +84,9 @@ describe('titleCaseLabel', () => {
   });
 
   it('is idempotent on real premise, address and item strings', () => {
-    for (const value of [capsPremise.premise, punctuatedAddress, hyphenatedItem.item]) {
+    const lowercaseCommaAddress = commaAddress.toLowerCase();
+    for (const value of [capsPremise.premise, punctuatedAddress, hyphenatedItem.item,
+      lowercaseCommaAddress, titleCaseLabel(lowercaseCommaAddress)]) {
       const once = titleCaseLabel(value);
       expect(titleCaseLabel(once), `second pass changes nothing for ${value.slice(0, 24)}`)
         .toBe(once);
@@ -82,5 +99,12 @@ describe('titleCaseLabel', () => {
       .toBe(lowercase.toLowerCase());
     expect(titleCaseLabel(lowercase), 'already-lowercase copy stays byte-for-byte identical')
       .toBe(lowercase);
+    const lowercaseAddress = commaAddress.toLowerCase();
+    expect(lowercaseAddress, 'address fixture is lowercase-only with a bare comma')
+      .toMatch(/,[A-Za-z0-9]/);
+    expect(titleCaseLabel(lowercaseAddress), 'comma is spaced despite the uppercase guard')
+      .toBe(lowercaseAddress.replace(/,\s*/g, ', '));
+    expect(titleCaseLabel(lowercaseAddress), 'no uppercase letter is introduced')
+      .not.toMatch(/[A-Z]/);
   });
 });
