@@ -76,7 +76,7 @@ Plans:
   2. User can multi-select stores from that list and sees a live count of how many are selected.
   3. User can select all shops or clear the selection in one action.
   4. The shop list is scoped to the chosen area with state/district context, not a nationwide catalog.
-**Plans**: 10/11 plans executed
+**Plans**: 11/11 plans executed
 **UI hint**: yes
 
 Plans:
@@ -84,7 +84,7 @@ Plans:
 - [x] 03-08-PLAN.md
 - [x] 03-09-PLAN.md
 - [x] 03-10-PLAN.md
-- [ ] 03-11-PLAN.md
+- [x] 03-11-PLAN.md
 - [x] 03-04-PLAN.md
 - [x] 03-05-PLAN.md
 - [x] 03-06-PLAN.md
@@ -134,6 +134,6 @@ Plans:
 |-------|----------------|--------|-----------|
 | 1. Build-Time Area Index Pipeline | 3/3 | Complete    | 2026-11-27 |
 | 2. Area Search & Picker UI | 3/3 | Complete    | 2026-11-27 |
-| 3. Area Shop List & Store Chooser | 10/11 | In Progress | - |
+| 3. Area Shop List & Store Chooser | 11/11 | In Progress | - |
 | 4. Selected-Store Basket Pricing & Empty States | 0/TBD | Not started | - |
 | 5. Coverage, Size, Attribution & Offline Hardening | 0/TBD | Not started | - |

@@ -2,17 +2,17 @@
 gsd_state_version: "1.0"
 current_phase: 3
 current_phase_name: Area Shop List & Store Chooser
-status: executing
-stopped_at: Completed 03-10-PLAN.md
-last_updated: "2026-11-30T07:33:37.584Z"
+status: verifying
+stopped_at: Completed 03-11-PLAN.md
+last_updated: "2026-11-30T07:42:43.638Z"
 last_activity: 2026-11-30
 last_activity_desc: Phase 3 execution resumed (wave continue)
-state_head: cc0aae64b4f67edca54aecf55ecd22faac8e0a37
+state_head: 77ff45c5da628d4d188a3c01a2501c268eb93027
 progress:
   total_phases: 5
   completed_phases: 2
   total_plans: 17
-  completed_plans: 16
+  completed_plans: 17
   percent: 40
 ---
 
@@ -29,7 +29,7 @@ See: .planning/PROJECT.md (updated 2026-11-27)
 
 Phase: 3 (Area Shop List & Store Chooser) — EXECUTING
 Plan: 11 of 11
-Status: Ready to execute
+Status: Phase complete — ready for verification
 Last activity: 2026-11-30 — Phase 3 execution resumed (wave continue)
 
 Progress: [████░░░░░░] 40%
@@ -73,6 +73,7 @@ Progress: [████░░░░░░] 40%
 | Phase 03 P08 | 5min | 2 tasks | 5 files |
 | Phase 03 P09 | 7 min | 3 tasks | 9 files |
 | Phase 03 P10 | 6 min | 3 tasks | 3 files |
+| Phase 03 P11 | 5 min | 2 tasks | 4 files |
 
 ## Accumulated Context
 
@@ -135,6 +136,9 @@ Recent decisions affecting current work:
 - [Phase 03]: activeBucket is derived solely from loggedKcal after its buckets dependency, so a custom typed kcal value leaves all three cheat CTAs unselected.
 - [Phase 03]: The selected cheat bucket reuses the approved #1b5e20/#f1f8e9 tokens with a transparent 2px base border to avoid layout shift.
 - [Phase 03]: The roll-up legend defines the same +/-1% tolerance as weeklyStatus(); status assertions are scoped to [data-status] so legend copy cannot spoof a status.
+- [Phase 03]: SELECTION_HINT and COVERAGE_NOTE are static React text in the populated branch — no runtime fetch, display limit, pagination, dependency or per-row district detail was added.
+- [Phase 03]: The empty state now explains that this area has no shops in the offline snapshot and suggests a nearby town or district, rather than implying the user chose the wrong area.
+- [Phase 03]: The disclosure describes the ruled-on build-time cap honestly while DATA-03 targeted expansion stays a deferred v2 option; PREMISES_PER_DISTRICT = 2 and the generated snapshot are untouched.
 
 ### Pending Todos
 
@@ -156,6 +160,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-30T07:33:37.244Z
-Stopped at: Completed 03-10-PLAN.md
+Last session: 2026-11-30T07:42:43.298Z
+Stopped at: Completed 03-11-PLAN.md
 Resume file: None
