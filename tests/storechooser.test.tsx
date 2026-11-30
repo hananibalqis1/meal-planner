@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import StoreChooser from '../src/components/StoreChooser';
+import { titleCaseLabel } from '../src/lib/display';
 import * as shops from '../src/lib/shops';
 import { shopsForArea, shopsForCodes } from '../src/lib/shops';
 import { STORAGE_KEY } from '../src/lib/storage';
@@ -73,7 +74,7 @@ describe('StoreChooser', () => {
     const boxes = screen.getAllByRole('checkbox');
     expect(boxes, 'one native checkbox per resolved shop').toHaveLength(listed.length);
     for (const shop of listed) {
-      const name = `Select ${shop.premise} — ${shop.address}`;
+      const name = `Select ${titleCaseLabel(shop.premise)} — ${titleCaseLabel(shop.address)}`;
       const box = screen.getByRole('checkbox', { name });
       expect(box, `checkbox id for ${shop.premiseCode}`).toHaveAttribute(
         'id',
@@ -83,8 +84,8 @@ describe('StoreChooser', () => {
       expect(label, `native label tied by htmlFor for ${shop.premiseCode}`).not.toBeNull();
       const row = box.closest('.store-chooser__row');
       expect(row, `row exists for ${shop.premiseCode}`).not.toBeNull();
-      expect(row?.textContent, 'row shows premise and address and nothing else')
-        .toBe(`${shop.premise}${shop.address}`);
+      expect(row?.textContent, 'row shows formatted premise and address and nothing else')
+        .toBe(`${titleCaseLabel(shop.premise)}${titleCaseLabel(shop.address)}`);
       expect(row?.querySelector('.store-chooser__meta'), 'no per-row district detail')
         .toBeNull();
     }
@@ -123,7 +124,7 @@ describe('StoreChooser', () => {
   it('toggles a single shop from both the checkbox and its associated label', async () => {
     const user = userEvent.setup();
     const onChange = vi.fn();
-    const name = `Select ${first.premise} — ${first.address}`;
+    const name = `Select ${titleCaseLabel(first.premise)} — ${titleCaseLabel(first.address)}`;
     const { rerender } = renderChooser([], onChange);
     await user.click(screen.getByRole('checkbox', { name }));
     expect(onChange, 'checkbox toggle').toHaveBeenCalledWith([first.premiseCode]);
@@ -148,7 +149,7 @@ describe('StoreChooser', () => {
     expect(screen.getAllByRole('checkbox'), 'only surviving rows render')
       .toHaveLength(surviving.length);
     expect(screen.getByRole('checkbox', {
-      name: `Select ${surviving[0].premise} — ${surviving[0].address}`,
+      name: `Select ${titleCaseLabel(surviving[0].premise)} — ${titleCaseLabel(surviving[0].address)}`,
     })).toBeInTheDocument();
     expect(screen.queryByRole('alert'), 'partial resolution is not an error')
       .not.toBeInTheDocument();

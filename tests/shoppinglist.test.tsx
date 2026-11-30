@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ShoppingList } from '../src/components/ShoppingList';
+import { titleCaseLabel } from '../src/lib/display';
 import type { Basket } from '../src/lib/types';
 
 afterEach(() => {
@@ -10,8 +11,9 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-// Product names, pack units and prices are copied verbatim from the bundled
-// PriceCatcher snapshot; the UI must never rewrite them.
+// Values come from the bundled PriceCatcher snapshot; presentation applies
+// display-time title casing to snapshot-sourced labels while pack units,
+// prices, dates and provenance stay exact. Never rewrite the source values.
 const basket: Basket = {
   stores: [
     {
@@ -56,6 +58,12 @@ const basket: Basket = {
   sourceNote: 'Prices from Selangor — Petaling.',
 };
 
+/** Formatted label as a regex so Testing Library's whitespace collapsing still matches. */
+function labelPattern(value: string): RegExp {
+  const escaped = titleCaseLabel(value).trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return new RegExp(escaped.replace(/\s+/g, '\\s+'));
+}
+
 describe('ShoppingList', () => {
   it('shows store subtotals, the grand total and price provenance', () => {
     render(<ShoppingList basket={basket} />);
@@ -65,21 +73,27 @@ describe('ShoppingList', () => {
     expect(screen.getByText(/CC BY 4.0/i)).toBeInTheDocument();
   });
 
-  it('keeps product names verbatim and shows each store metadata and line values', () => {
+  it('shows formatted product names with each store metadata and line values', () => {
     render(<ShoppingList basket={basket} />);
-    const aeon = screen.getByRole('article', { name: /AEON BIG SUBANG JAYA/i });
-    expect(aeon).toHaveTextContent(basket.stores[0].address);
+    const aeon = screen.getByRole('article', {
+      name: `${titleCaseLabel(basket.stores[0].premise)} basket`,
+    });
+    expect(aeon).toHaveTextContent(titleCaseLabel(basket.stores[0].address));
     expect(aeon).toHaveTextContent(basket.stores[0].premiseType);
     expect(aeon).toHaveTextContent(basket.stores[0].asOf);
     // Testing Library collapses whitespace, but the fixture keeps the source's double space.
-    expect(within(aeon).getByText(/BERAS SUPER CAP JATI TWR\s+5% \(IMPORT\)/))
+    expect(within(aeon).getByText(labelPattern(basket.stores[0].lines[0].item)))
       .toBeInTheDocument();
-    expect(within(aeon).getByText('QUAKER OATS INSTANT OATMEALS')).toBeInTheDocument();
+    expect(within(aeon).getByText(titleCaseLabel(basket.stores[0].lines[1].item)))
+      .toBeInTheDocument();
     expect(within(aeon).getByText('1kg')).toBeInTheDocument();
     expect(aeon).toHaveTextContent('RM 13.90');
     expect(aeon).toHaveTextContent('RM 21.00');
-    const mydin = screen.getByRole('article', { name: /MYDIN USJ/i });
-    expect(within(mydin).getByText('TELUR AYAM GRED A')).toBeInTheDocument();
+    const mydin = screen.getByRole('article', {
+      name: `${titleCaseLabel(basket.stores[1].premise)} basket`,
+    });
+    expect(within(mydin).getByText(titleCaseLabel(basket.stores[1].lines[0].item)))
+      .toBeInTheDocument();
     expect(within(mydin).getByText('30 biji')).toBeInTheDocument();
     expect(mydin).toHaveTextContent('RM 8.19');
     expect(mydin).toHaveTextContent('RM 13.90');
@@ -105,8 +119,16 @@ describe('ShoppingList', () => {
     await user.click(screen.getByRole('button', { name: /copy list/i }));
     expect(writeText).toHaveBeenCalledTimes(1);
     const text = writeText.mock.calls[0][0] as string;
-    expect(text).toContain('AEON BIG SUBANG JAYA');
-    expect(text).toContain('BERAS SUPER CAP JATI TWR  5% (IMPORT)');
+    const first = basket.stores[0];
+    expect(text, 'clipboard premise matches the displayed label')
+      .toContain(titleCaseLabel(first.premise));
+    expect(text, 'clipboard address matches the displayed label')
+      .toContain(titleCaseLabel(first.address));
+    expect(text, 'clipboard item matches the displayed label')
+      .toContain(titleCaseLabel(first.lines[0].item));
+    expect(text, 'source-cased premise is not copied').not.toContain(first.premise);
+    expect(text, 'source-cased address is not copied').not.toContain(first.address);
+    expect(text, 'source-cased item is not copied').not.toContain(first.lines[0].item);
     expect(text).toContain('Grand total: RM 34.90');
     expect(text).toContain('CC BY 4.0');
     expect(screen.getByRole('status')).toHaveTextContent(/copied/i);

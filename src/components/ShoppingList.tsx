@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import prices from '../data/generated/prices.json';
+import { titleCaseLabel } from '../lib/display';
 import type { Basket, PriceData } from '../lib/types';
 
 const data = prices as PriceData;
@@ -8,7 +9,7 @@ function money(value: number): string {
   return `RM ${value.toFixed(2)}`;
 }
 
-/** Plain text for the clipboard button: no markup, but the same verbatim names. */
+/** Plain text for the clipboard button: no markup, and the same casing as the screen. */
 function asText(basket: Basket): string {
   const dates = [...new Set(basket.stores.map(store => store.asOf))].sort().reverse();
   const rows: string[] = [
@@ -17,11 +18,14 @@ function asText(basket: Basket): string {
     dates.length > 0 ? `Prices as of ${dates.join(', ')}` : 'Price date unavailable',
   ];
   for (const store of basket.stores) {
-    rows.push('', `${store.premise} (${store.premiseType})`, store.address);
+    rows.push('',
+      `${titleCaseLabel(store.premise)} (${store.premiseType})`,
+      titleCaseLabel(store.address),
+    );
     rows.push(`Price date: ${store.asOf}`);
     for (const line of store.lines) {
       rows.push(
-        `${line.qty} x ${line.item} (${line.unit}) — ${money(line.unitPrice)} each = ${money(line.lineTotal)}`,
+        `${line.qty} x ${titleCaseLabel(line.item)} (${line.unit}) — ${money(line.unitPrice)} each = ${money(line.lineTotal)}`,
       );
     }
     rows.push(`Subtotal: ${money(store.subtotal)}`);
@@ -39,8 +43,9 @@ export interface ShoppingListProps {
 }
 
 /**
- * One card per store. Item codes, names, pack units and prices are displayed
- * exactly as they appear in the bundled snapshot; only the presentation is ours.
+ * One card per store. Item codes, pack units, prices and provenance keep their
+ * snapshot values; snapshot-sourced label text is title-cased at this display
+ * boundary (see titleCaseLabel) so the clipboard matches what the user sees.
  */
 export function ShoppingList({ basket }: ShoppingListProps) {
   const [status, setStatus] = useState('');
@@ -74,11 +79,11 @@ export function ShoppingList({ basket }: ShoppingListProps) {
           <article
             key={store.premiseCode}
             className="card store-card"
-            aria-label={`${store.premise} basket`}
+            aria-label={`${titleCaseLabel(store.premise)} basket`}
           >
-            <h2>{store.premise}</h2>
+            <h2>{titleCaseLabel(store.premise)}</h2>
             <p className="store-meta">{store.premiseType}</p>
-            <p className="store-address">{store.address}</p>
+            <p className="store-address">{titleCaseLabel(store.address)}</p>
             <p className="price-date">Price date: {store.asOf}</p>
 
             <div className="table-scroll">
@@ -96,7 +101,7 @@ export function ShoppingList({ basket }: ShoppingListProps) {
                   {store.lines.map(line => (
                     <tr key={`${line.itemCode}-${line.ingredient}`}>
                       <td>
-                        {line.item}
+                        {titleCaseLabel(line.item)}
                         <span className="ingredient">for {line.ingredient}</span>
                       </td>
                       <td>{line.unit}</td>

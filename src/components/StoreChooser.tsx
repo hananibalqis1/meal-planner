@@ -1,3 +1,4 @@
+import { titleCaseLabel } from '../lib/display';
 import { shopsForArea } from '../lib/shops';
 import type { PremisePrice, SelectedArea } from '../lib/types';
 
@@ -74,13 +75,13 @@ export function StoreChooser({ area, selectedCodes, onChange }: StoreChooserProp
                   <input
                     type="checkbox"
                     id={id}
-                    aria-label={`Select ${shop.premise} — ${shop.address}`}
+                    aria-label={`Select ${titleCaseLabel(shop.premise)} — ${titleCaseLabel(shop.address)}`}
                     checked={checked}
                     onChange={() => toggle(shop.premiseCode)}
                   />
                   <label htmlFor={id}>
-                    <span className="store-chooser__name">{shop.premise}</span>
-                    <span className="store-chooser__address">{shop.address}</span>
+                    <span className="store-chooser__name">{titleCaseLabel(shop.premise)}</span>
+                    <span className="store-chooser__address">{titleCaseLabel(shop.address)}</span>
                   </label>
                 </div>
               );
