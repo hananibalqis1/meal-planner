@@ -2,11 +2,11 @@
 // strings taken from the committed generated snapshots; nothing writes back.
 import { describe, expect, it } from 'vitest';
 import areas from '../src/data/generated/areas.json';
-import prices from '../src/data/generated/prices.json';
 import { titleCaseLabel } from '../src/lib/display';
-import type { AreaIndex, PriceData } from '../src/lib/types';
+import { priceData } from '../src/lib/price-data';
+import type { AreaIndex } from '../src/lib/types';
 
-const data = prices as PriceData;
+const data = priceData;
 const index = areas as AreaIndex;
 
 const premises = Object.values(data.states)

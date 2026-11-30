@@ -3,17 +3,16 @@
 // the D-01/D-03 contract for every bundled area record.
 import { describe, expect, it } from 'vitest';
 import areas from '../src/data/generated/areas.json';
-import prices from '../src/data/generated/prices.json';
+import { priceData } from '../src/lib/price-data';
 import { shopsForArea, shopsForCodes } from '../src/lib/shops';
-import type { AreaIndex, PremisePrice, PriceData, SelectedArea } from '../src/lib/types';
+import type { AreaIndex, PremisePrice, SelectedArea } from '../src/lib/types';
 
 const index = areas as AreaIndex;
-const data = prices as PriceData;
 
 /** Every premiseCode in the snapshot, plus its state|district pair. */
 const premiseByCode = new Map<number, PremisePrice>();
 const pairsByCode = new Map<number, string>();
-for (const [state, byDistrict] of Object.entries(data.states)) {
+for (const [state, byDistrict] of Object.entries(priceData.states)) {
   for (const [district, premises] of Object.entries(byDistrict)) {
     for (const premise of premises) {
       premiseByCode.set(premise.premiseCode, premise);

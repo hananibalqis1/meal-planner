@@ -4,9 +4,9 @@ import { generateWeekPlan } from '../src/lib/plan';
 import { districtCatalog } from '../src/lib/catalog';
 import { recipeKcal } from '../src/lib/nutrition';
 import { RECIPES } from '../src/data/recipes';
-import prices from '../src/data/generated/prices.json';
+import { priceData } from '../src/lib/price-data';
 import type {
-  MealSlot, PriceData, Profile, ProteinFamily, Recipe, Weekday,
+  MealSlot, Profile, ProteinFamily, Recipe, Weekday,
 } from '../src/lib/types';
 
 const base: Profile = {
@@ -15,7 +15,7 @@ const base: Profile = {
   area: { kind: 'district', key: 'Selangor|Petaling', label: 'Petaling', state: 'Selangor', district: 'Petaling' },
 };
 const budget = calculateBudget(base);
-const catalog = districtCatalog(prices as PriceData, 'Selangor', 'Petaling');
+const catalog = districtCatalog(priceData, 'Selangor', 'Petaling');
 const WEEKDAYS: Weekday[] = [
   'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday',
 ];
@@ -188,7 +188,7 @@ describe('generateWeekPlan', () => {
   });
 
   it('still returns four slots per day and a target miss when no prices are available', () => {
-    const empty = districtCatalog({ meta: (prices as PriceData).meta, states: {} }, 'Perlis', 'Kangar');
+    const empty = districtCatalog({ meta: priceData.meta, states: {} }, 'Perlis', 'Kangar');
     const p = generateWeekPlan(base, budget, empty, RECIPES);
     expect(p.days.filter(d => !d.isCheat).every(d => d.meals.length === 4)).toBe(true);
     expect(p.targetMiss).toMatch(/no price data/i);

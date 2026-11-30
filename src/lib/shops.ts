@@ -1,11 +1,10 @@
 // Pure, offline premise-code resolution over the committed area/price snapshot.
 // No React, no fetch, and no new runtime dependency.
 import areasJson from '../data/generated/areas.json';
-import pricesJson from '../data/generated/prices.json';
-import type { AreaIndex, PremisePrice, PriceData, SelectedArea } from './types';
+import { priceData } from './price-data';
+import type { AreaIndex, PremisePrice, SelectedArea } from './types';
 
 const index = areasJson as AreaIndex;
-const data = pricesJson as PriceData;
 
 /**
  * Immutable premise-code to shop lookup derived once from the committed
@@ -13,7 +12,7 @@ const data = pricesJson as PriceData;
  * maps them back to real premise rows (D-01).
  */
 const premiseByCode: Record<number, PremisePrice> = Object.fromEntries(
-  Object.entries(data.states).flatMap(([, byDistrict]) =>
+  Object.entries(priceData.states).flatMap(([, byDistrict]) =>
     Object.entries(byDistrict).flatMap(([, premises]) =>
       premises.map((premise): [number, PremisePrice] => [premise.premiseCode, premise]),
     ),

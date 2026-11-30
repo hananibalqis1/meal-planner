@@ -3,13 +3,13 @@ import { gramsForUnit, ingredientKcal, purchaseGrams, recipeKcal } from '../src/
 import { ALIAS_GRAMS_PER_UNIT, ITEM_ALIASES } from '../src/data/item-aliases';
 import { nutrition } from '../src/data/nutrition';
 import { RECIPES } from '../src/data/recipes';
-import prices from '../src/data/generated/prices.json';
-import type { MealSlot, PriceData, ProteinFamily } from '../src/lib/types';
+import { priceData } from '../src/lib/price-data';
+import type { MealSlot, ProteinFamily } from '../src/lib/types';
 
 // Derived from the committed snapshot so a data refresh cannot leave a stale
 // hand-copied list behind (the assertion below pins aliases to real prices).
 const AVAILABLE_CODES = new Set(
-  Object.values((prices as PriceData).states)
+  Object.values(priceData.states)
     .flatMap(districts => Object.values(districts))
     .flatMap(premises => premises.flatMap(premise => premise.items.map(item => item.itemCode))),
 );

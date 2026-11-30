@@ -2,15 +2,15 @@
 // an explicit "no price data" explanation. Thin districts must not silently
 // fall through to zero-kcal meals and an RM 0 basket.
 import { describe, expect, it } from 'vitest';
-import prices from '../src/data/generated/prices.json';
+import { priceData } from '../src/lib/price-data';
 import { RECIPES } from '../src/data/recipes';
 import { buildBasket } from '../src/lib/basket';
 import { districtCatalog, recipeSlotCoverage } from '../src/lib/catalog';
 import { generateWeekPlan } from '../src/lib/plan';
 import { calculateBudget } from '../src/lib/profile';
-import type { PriceData, Profile } from '../src/lib/types';
+import type { Profile } from '../src/lib/types';
 
-const data = prices as PriceData;
+const data = priceData;
 const profile: Profile = {
   sex: 'male', age: 30, weightKg: 80, heightCm: 175,
   activity: 'moderate', cheatDay: 'sunday', state: 'Selangor', district: 'Petaling',

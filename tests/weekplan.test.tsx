@@ -4,12 +4,12 @@ import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { WeekPlanView } from '../src/components/WeekPlan';
 import { RECIPES } from '../src/data/recipes';
-import prices from '../src/data/generated/prices.json';
 import { districtCatalog } from '../src/lib/catalog';
 import { generateWeekPlan } from '../src/lib/plan';
+import { priceData } from '../src/lib/price-data';
 import { calculateBudget } from '../src/lib/profile';
 import type {
-  Budget, DistrictCatalog, PriceData, Profile, WeekPlan, Weekday,
+  Budget, DistrictCatalog, Profile, WeekPlan, Weekday,
 } from '../src/lib/types';
 
 afterEach(cleanup);
@@ -21,7 +21,7 @@ const profile: Profile = {
 };
 const budget: Budget = calculateBudget(profile);
 const catalog: DistrictCatalog = districtCatalog(
-  prices as PriceData, profile.state, profile.district,
+  priceData, profile.state, profile.district,
 );
 const plan: WeekPlan = generateWeekPlan(profile, budget, catalog, RECIPES);
 const WEEKDAYS: Weekday[] = [

@@ -2,10 +2,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import prices from '../src/data/generated/prices.json';
 import { ShoppingList } from '../src/components/ShoppingList';
 import { titleCaseLabel } from '../src/lib/display';
-import type { Basket, PriceData } from '../src/lib/types';
+import { priceData } from '../src/lib/price-data';
+import type { Basket } from '../src/lib/types';
 
 afterEach(() => {
   cleanup();
@@ -15,7 +15,7 @@ afterEach(() => {
 // Values come from the bundled PriceCatcher snapshot; presentation applies
 // display-time title casing to snapshot-sourced labels while pack units,
 // prices, dates and provenance stay exact. Never rewrite the source values.
-const data = prices as PriceData;
+const data = priceData;
 const premises = Object.values(data.states)
   .flatMap(byDistrict => Object.values(byDistrict))
   .flat();

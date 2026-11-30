@@ -5,7 +5,7 @@ import userEvent from '@testing-library/user-event';
 import App from '../src/App';
 import { Settings } from '../src/components/Settings';
 import { RECIPES } from '../src/data/recipes';
-import prices from '../src/data/generated/prices.json';
+import { priceData } from '../src/lib/price-data';
 import { buildBasket } from '../src/lib/basket';
 import { districtCatalog } from '../src/lib/catalog';
 import { titleCaseLabel } from '../src/lib/display';
@@ -14,14 +14,14 @@ import { calculateBudget } from '../src/lib/profile';
 import { shopsForArea } from '../src/lib/shops';
 import { STORAGE_KEY } from '../src/lib/storage';
 import type { AppState } from '../src/lib/storage';
-import type { DistrictCatalog, PriceData, Profile } from '../src/lib/types';
+import type { DistrictCatalog, Profile } from '../src/lib/types';
 
 const profile: Profile = {
   sex: 'male', age: 30, weightKg: 80, heightCm: 175,
   activity: 'moderate', cheatDay: 'sunday', state: 'Selangor', district: 'Petaling',
   area: { kind: 'district', key: 'Selangor|Petaling', label: 'Petaling', state: 'Selangor', district: 'Petaling' },
 };
-const data = prices as PriceData;
+const data = priceData;
 const catalog: DistrictCatalog = districtCatalog(data, profile.state, profile.district);
 
 /** Types a postcode and clicks its exact-match option, as the picker requires. */

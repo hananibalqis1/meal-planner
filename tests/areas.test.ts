@@ -3,17 +3,16 @@
 // can prove every bundled shop stays reachable and no phantom key slipped in.
 import { describe, expect, it } from 'vitest';
 import areas from '../src/data/generated/areas.json';
-import prices from '../src/data/generated/prices.json';
 import { searchAreas } from '../src/lib/areas';
-import type { AreaIndex, PriceData } from '../src/lib/types';
+import { priceData } from '../src/lib/price-data';
+import type { AreaIndex } from '../src/lib/types';
 
 const index = areas as AreaIndex;
-const data = prices as PriceData;
 
 /** Every premiseCode in the snapshot, plus its state|district pair. */
 const shopCodes = new Set<number>();
 const snapshotPairs = new Set<string>();
-for (const [state, byDistrict] of Object.entries(data.states)) {
+for (const [state, byDistrict] of Object.entries(priceData.states)) {
   for (const [district, shops] of Object.entries(byDistrict)) {
     snapshotPairs.add(`${state}|${district}`);
     for (const shop of shops) shopCodes.add(shop.premiseCode);
@@ -31,7 +30,7 @@ describe('committed areas.json data-wide invariants', () => {
   it('references exactly the snapshot shops and covers each district fallback exactly', () => {
     expect(referencedCodes).toEqual(shopCodes);
     expect(shopCodes.size).toBe(325);
-    for (const [state, byDistrict] of Object.entries(data.states)) {
+    for (const [state, byDistrict] of Object.entries(priceData.states)) {
       for (const [district, shops] of Object.entries(byDistrict)) {
         const key = `${state}|${district}`;
         const expected = shops.map(shop => shop.premiseCode).sort((a, b) => a - b);

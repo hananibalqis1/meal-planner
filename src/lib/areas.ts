@@ -1,13 +1,12 @@
 // Pure, offline area search over the committed Phase 1 index. No React, no
 // fetch, and no RegExp or numeric conversion of user input.
 import areasJson from '../data/generated/areas.json';
-import pricesJson from '../data/generated/prices.json';
+import { priceData } from './price-data';
 import type {
-  AreaIndex, AreaSearchResult, DistrictArea, PostcodeArea, PriceData, TownArea,
+  AreaIndex, AreaSearchResult, DistrictArea, PostcodeArea, TownArea,
 } from './types';
 
 const index = areasJson as AreaIndex;
-const data = pricesJson as PriceData;
 
 /** Upper bound on the rows returned for any one query. */
 const RESULT_LIMIT = 8;
@@ -23,7 +22,7 @@ interface PremiseLocation {
  * district context is resolved here (UI-SPEC "Picker interaction rules").
  */
 const premiseLocations: Record<number, PremiseLocation> = Object.fromEntries(
-  Object.entries(data.states).flatMap(([state, byDistrict]) =>
+  Object.entries(priceData.states).flatMap(([state, byDistrict]) =>
     Object.entries(byDistrict).flatMap(([district, premises]) =>
       premises.map(premise => [premise.premiseCode, { state, district }]),
     ),

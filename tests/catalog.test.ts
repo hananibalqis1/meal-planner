@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { districtCatalog, recipeSlotCoverage } from '../src/lib/catalog';
 import { ITEM_ALIASES } from '../src/data/item-aliases';
 import { RECIPES } from '../src/data/recipes';
-import prices from '../src/data/generated/prices.json';
+import { priceData } from '../src/lib/price-data';
 import type { PriceData, PremisePrice, PriceRecord } from '../src/lib/types';
 
 /** One simple priced template per slot, derived from the recipe/alias tables. */
@@ -53,7 +53,7 @@ const withAliases: PriceData = {
   },
 };
 
-const realData = prices as PriceData;
+const realData = priceData;
 
 describe('districtCatalog', () => {
   it('falls back from an empty district to another district in the same state', () => {

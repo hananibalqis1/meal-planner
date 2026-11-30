@@ -3,12 +3,12 @@
 // tests/catalog.test.ts idiom of casting the committed JSON snapshots.
 import { describe, expect, it } from 'vitest';
 import areas from '../src/data/generated/areas.json';
-import prices from '../src/data/generated/prices.json';
 import { searchAreas } from '../src/lib/areas';
-import type { AreaIndex, PriceData } from '../src/lib/types';
+import { priceData } from '../src/lib/price-data';
+import type { AreaIndex } from '../src/lib/types';
 
 const index = areas as AreaIndex;
-const data = prices as PriceData;
+const data = priceData;
 
 /** Resolve a premiseCode through the committed snapshot, never an API. */
 function contextFor(code: number): { state: string; district: string } | undefined {
