@@ -3,16 +3,16 @@ gsd_state_version: "1.0"
 current_phase: 3
 current_phase_name: Area Shop List & Store Chooser
 status: executing
-stopped_at: Completed 03-11-PLAN.md
-last_updated: "2026-11-30T09:29:23.723Z"
+stopped_at: Completed 03-12-PLAN.md
+last_updated: "2026-11-30T09:43:09.136Z"
 last_activity: 2026-11-30
-last_activity_desc: Phase 3 execution started
-state_head: d8f2f20bde280d0e5c6b273d1451e8b464d79a37
+last_activity_desc: Phase 3 execution resumed (wave continue)
+state_head: 5962ae21d83d9a4f327f3a842cbefd4dccc5c799
 progress:
   total_phases: 5
   completed_phases: 2
   total_plans: 23
-  completed_plans: 17
+  completed_plans: 18
   percent: 40
 ---
 
@@ -28,9 +28,9 @@ See: .planning/PROJECT.md (updated 2026-11-27)
 ## Current Position
 
 Phase: 3 (Area Shop List & Store Chooser) — EXECUTING
-Plan: 12 of 17
-Status: Executing Phase 3
-Last activity: 2026-11-30 — Phase 3 execution started
+Plan: 13 of 17
+Status: Ready to execute
+Last activity: 2026-11-30 — Phase 3 execution resumed (wave continue)
 
 Progress: [████░░░░░░] 40%
 
@@ -74,6 +74,7 @@ Progress: [████░░░░░░] 40%
 | Phase 03 P09 | 7 min | 3 tasks | 9 files |
 | Phase 03 P10 | 6 min | 3 tasks | 3 files |
 | Phase 03 P11 | 5 min | 2 tasks | 4 files |
+| Phase 03 P12 | 10min | 3 tasks | 22 files |
 
 ## Accumulated Context
 
@@ -139,6 +140,10 @@ Recent decisions affecting current work:
 - [Phase 03]: SELECTION_HINT and COVERAGE_NOTE are static React text in the populated branch — no runtime fetch, display limit, pagination, dependency or per-row district detail was added.
 - [Phase 03]: The empty state now explains that this area has no shops in the offline snapshot and suggests a nearby town or district, rather than implying the user chose the wrong area.
 - [Phase 03]: The disclosure describes the ruled-on build-time cap honestly while DATA-03 targeted expansion stays a deferred v2 option; PREMISES_PER_DISTRICT = 2 and the generated snapshot are untouched.
+- [Phase 03]: Removed the top-2-per-district cap at the writer; the chooser already renders every returned premise
+- [Phase 03]: Stored each distinct item once in a numeric-code catalog and each premise price as integer sen pairs to fit the unchanged 2 MiB gate
+- [Phase 03]: Decoded compact JSON back to the existing PriceData contract at module load; catalog.ts, basket.ts, storage.ts and markup untouched
+- [Phase 03]: Migrated the committed snapshot offline with a one-off node conversion; no CSVs read, no premise invented (full refresh stays plan 14)
 
 ### Pending Todos
 
@@ -160,6 +165,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-30T07:42:43.298Z
-Stopped at: Completed 03-11-PLAN.md
+Last session: 2026-11-30T09:43:08.798Z
+Stopped at: Completed 03-12-PLAN.md
 Resume file: None
