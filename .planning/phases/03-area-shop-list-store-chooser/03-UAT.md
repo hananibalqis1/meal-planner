@@ -1,5 +1,5 @@
 ---
-status: complete
+status: testing
 phase: 03-area-shop-list-store-chooser
 source: [03-VERIFICATION.md]
 started: 2026-11-27T08:32:31Z
@@ -8,7 +8,11 @@ updated: 2026-11-30T05:06:30.346Z
 
 ## Current Test
 
-[testing complete]
+number: 8
+name: Area-field copy hierarchy (postcode OR town)
+expected: |
+  In a real browser before typing, "Search by postcode or town" reads as the primary instruction above the Grocery area input, the placeholder shows an example, and the leading-zero tip is visibly secondary.
+awaiting: user response
 
 ## Tests
 
@@ -51,12 +55,37 @@ severity: major
 expected: Fresh app → type a Grocery area query and press Enter → the form stays intact with query/chooser/submit (no navigation) → see shops → tick shops → live count → select all → clear → change area → reset.
 result: pass
 
+
+### 8. Area-field copy hierarchy (postcode OR town)
+expected: In a real browser before typing, "Search by postcode or town" reads as the primary instruction above the Grocery area input, the placeholder shows an example, and the leading-zero tip is visibly secondary.
+result: [pending]
+
+### 9. Single bulk-toggle pressed state
+expected: Select all shops → the single button shows "Clear all selection" and a visible pressed style; clear → it shows "Select all shops"; focus ring remains visible.
+result: [pending]
+
+### 10. Weekly table sticky Day header and narrow width
+expected: Below 44rem the table scrolls horizontally in its container, the Day header stays pinned above the sticky day cells, all four meal slots stay column-aligned, and print output is unchanged.
+result: [pending]
+
+### 11. Cheat-bucket selected state and concise kcal
+expected: Clicking a quick-log bucket highlights exactly that bucket; a custom kcal value leaves all buckets unpressed; daily kcal cell is concise with no verbose "of target" text.
+result: [pending]
+
+### 12. Coverage/selection copy honesty
+expected: At zero selected, the chooser clearly says rows are unselected options to tick and discloses the 2-shop offline snapshot limit, without blaming the area choice.
+result: [pending]
+
+### 13. Final MVP walk-through
+expected: Fresh app → type a Grocery area query and press Enter → form stays intact → choose a row → shops section appears → tick shops → live count → toggle all/clear → change area → reset → reload → no selection restored.
+result: [pending]
+
 ## Summary
 
-total: 7
+total: 13
 passed: 4
 issues: 5
-pending: 0
+pending: 6
 skipped: 0
 blocked: 0
 
@@ -73,7 +102,9 @@ blocked: 0
 
 - gap_id: G-03-10 (merged with G-03-8 for diagnosis — one UX confusion: 2-shop cap + unclear selection state)
   truth: "The area picker/shop list covers the full available premise dataset (or clearly explains the coverage limit), so users are not shown only 2 shops per area with no explanation."
-  status: failed
+  status: resolved
+  resolved_by: round-2 gap plans 03-07..03-11
+  resolved_at: 2026-11-30
   reason: "User noticed only 2 shops per area and 0-area results despite many premises in the source data; root cause is the Phase 1 PREMISES_PER_DISTRICT=2 cap plus the ~16MB→2MB size trade-off, not a broken three-table join."
   severity: major
   test: 7
@@ -82,7 +113,9 @@ blocked: 0
 
 - gap_id: G-03-9
   truth: "Weekly plan table: sticky day-column header; meal-slot headers include suggested meal times; cheat-day CTA buttons show clear selected state; concise daily kcal display; weekly roll-up card and status tags are self-explanatory."
-  status: failed
+  status: resolved
+  resolved_by: round-2 gap plans 03-07..03-11
+  resolved_at: 2026-11-30
   reason: "User reported five clarity issues on the weekly table (sticky header, meal times in headers, cheat CTA selected state, concise kcal, roll-up/Under tag explanation)."
   severity: major
   test: 6
@@ -91,7 +124,9 @@ blocked: 0
 
 - gap_id: G-03-8
   truth: "The shop chooser makes clear that visible shops are selectable options (not pre-selected suggestions) when zero shops are selected, and the app shows/explains the full set of shops available for an area rather than an unexplained two-shop cap."
-  status: failed
+  status: resolved
+  resolved_by: round-2 gap plans 03-07..03-11
+  resolved_at: 2026-11-30
   reason: "User reported: with 0 selected, the visible shop list looks like suggestions rather than unselected options; only 2 shops display and the reason is not communicated."
   severity: major
   test: 4
@@ -100,7 +135,9 @@ blocked: 0
 
 - gap_id: G-03-7
   truth: "After a grocery area is entered, the 'Shops in your area' section is visible; bulk selection uses ONE toggle button labelled 'Select all shops' / 'Clear all selection' based on selection state."
-  status: failed
+  status: resolved
+  resolved_by: round-2 gap plans 03-07..03-11
+  resolved_at: 2026-11-30
   reason: "User reported during re-check: button functions fine but UX needs enhancement — show shops section after area entry; merge the two bulk buttons into one label-changing toggle."
   severity: major
   test: 4
@@ -110,7 +147,9 @@ blocked: 0
 
 - gap_id: G-03-6
   truth: "Displayed address/label text uses correct punctuation spacing (a space after commas), in addition to normal title case."
-  status: failed
+  status: resolved
+  resolved_by: round-2 gap plans 03-07..03-11
+  resolved_at: 2026-11-30
   reason: "User reported during re-check: clean up the text writing to a correct format, e.g. a space after ','"
   severity: minor
   test: 2
@@ -119,7 +158,9 @@ blocked: 0
 
 - gap_id: G-03-5
   truth: "Grocery area form copy and visual hierarchy clearly communicate that users can search by postcode OR town name, with information arranged in a readable order."
-  status: failed
+  status: resolved
+  resolved_by: round-2 gap plans 03-07..03-11
+  resolved_at: 2026-11-30
   reason: "User reported during re-check: form copywriting makes user think they can only enter postcode; visual hierarchy of information and text is mixed up."
   severity: major
   test: 1
@@ -128,7 +169,9 @@ blocked: 0
 
 - gap_id: G-03-4
   truth: "MVP user-flow walk-through: choosing an area and pressing Enter must keep the user in the form with their context intact; data labels must not be ALL CAPS; the weekly plan is scannable as a table."
-  status: failed
+  status: resolved
+  resolved_by: round-2 gap plans 03-07..03-11
+  resolved_at: 2026-11-30
   recheck_note: "Overflow passes but new copywriting/hierarchy issue reported during re-check of test 1; needs a fresh gap."
   resolved_by: [03-04-PLAN.md, 03-05-PLAN.md, 03-06-PLAN.md]
   resolved_at: 2026-11-30
