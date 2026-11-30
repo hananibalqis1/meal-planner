@@ -58,7 +58,9 @@ result: pass
 
 ### 8. Area-field copy hierarchy (postcode OR town)
 expected: In a real browser before typing, "Search by postcode or town" reads as the primary instruction above the Grocery area input, the placeholder shows an example, and the leading-zero tip is visibly secondary.
-result: [pending]
+result: issue
+reported: "1. Title maybe can change to 'Search your grocery area' only, 'Search by postcode or town' can be in placeholder with the example. 2. Remove 'Postcode include a leading zero' text, because people will know it. 3. No areas found should only appear when user already input a text and there's no area found. For default state, hide. 4. Hierarchy should be town first, then postcode."
+severity: major
 
 ### 9. Single bulk-toggle pressed state
 expected: Select all shops → the single button shows "Clear all selection" and a visible pressed style; clear → it shows "Select all shops"; focus ring remains visible.
@@ -84,8 +86,8 @@ result: [pending]
 
 total: 13
 passed: 4
-issues: 5
-pending: 6
+issues: 6
+pending: 5
 skipped: 0
 blocked: 0
 
@@ -99,6 +101,15 @@ blocked: 0
 - D-COVERAGE: merged G-03-8/G-03-10 — (a) `StoreChooser.tsx` has no visible copy that rows are unselected options and no coverage disclosure; (b) `PREMISES_PER_DISTRICT=2` in `scripts/refresh-data.mjs:57,246-251` intentionally keeps 325 premises (165 districts, ~1.67 MiB vs 2 MiB gate) — join intact, cap is a ruled-on build-time policy. Fix now: honest copy + tests, do NOT change cap; v2 options are targeted expansion / larger bundle. (`.planning/debug/shop-coverage-clarity.md`)
 
 ## Gaps
+
+- gap_id: G-03-11
+  truth: "Grocery area field title is 'Search your grocery area'; 'Search by postcode or town' with an example lives in the placeholder only; no leading-zero tip; 'No areas found' only after a text query with no matches; result ranking puts town matches before postcode matches."
+  status: failed
+  reason: "User reported four refinements to the just-shipped 03-07 copy/hierarchy fix."
+  severity: major
+  test: 8
+  artifacts: []
+  missing: []
 
 - gap_id: G-03-10 (merged with G-03-8 for diagnosis — one UX confusion: 2-shop cap + unclear selection state)
   truth: "The area picker/shop list covers the full available premise dataset (or clearly explains the coverage limit), so users are not shown only 2 shops per area with no explanation."
