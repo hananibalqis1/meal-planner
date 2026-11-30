@@ -49,8 +49,8 @@ function numericPostcode(value: string): string | null {
 }
 
 /**
- * Search the bundled area index: exact postcode → postcode prefix → town
- * startsWith → town includes → district name (AREA-01 / AREA-03).
+ * Search the bundled area index: town startsWith → town includes → exact
+ * 5-character postcode → postcode prefix → district name (AREA-01 / AREA-03).
  *
  * Every branch is a literal string comparison — no RegExp or numeric coercion
  * of user input and no runtime data source. Rows are deduplicated by area key
@@ -108,21 +108,23 @@ export function searchAreas(query: string): AreaSearchResult[] {
     });
   };
 
-  const code = numericPostcode(trimmed);
-  if (code !== null) {
-    const exact = index.postcodes[code];
-    if (exact) addPostcode(code, exact);
-    for (const [key, area] of Object.entries(index.postcodes)) {
-      if (key.startsWith(code)) addPostcode(key, area);
-    }
-  }
-
   for (const [key, town] of Object.entries(index.towns)) {
     if (town.normalized.startsWith(normalized)) addTown(key, town);
   }
   for (const [key, town] of Object.entries(index.towns)) {
     if (!town.normalized.startsWith(normalized) && town.normalized.includes(normalized)) {
       addTown(key, town);
+    }
+  }
+
+  // Added in the requested town-first order: no town name in the current data
+  // contains digits, so a numeric query can only produce postcode rows.
+  const code = numericPostcode(trimmed);
+  if (code !== null) {
+    const exact = index.postcodes[code];
+    if (exact) addPostcode(code, exact);
+    for (const [key, area] of Object.entries(index.postcodes)) {
+      if (key.startsWith(code)) addPostcode(key, area);
     }
   }
 
