@@ -8,10 +8,10 @@ updated: 2026-11-30T05:06:30.346Z
 
 ## Current Test
 
-number: 8
-name: Area-field copy hierarchy (postcode OR town)
+number: 10
+name: Weekly table sticky Day header and narrow width
 expected: |
-  In a real browser before typing, "Search by postcode or town" reads as the primary instruction above the Grocery area input, the placeholder shows an example, and the leading-zero tip is visibly secondary.
+  Below 44rem the table scrolls horizontally in its container, the Day header stays pinned above the sticky day cells, all four meal slots stay column-aligned, and print output is unchanged.
 awaiting: user response
 
 ## Tests
@@ -64,7 +64,9 @@ severity: major
 
 ### 9. Single bulk-toggle pressed state
 expected: Select all shops → the single button shows "Clear all selection" and a visible pressed style; clear → it shows "Select all shops"; focus ring remains visible.
-result: [pending]
+result: issue
+reported: "Button function is okay, but the 'Clear all selection' button fails WCAG text contrast — white text on a light background is unreadable."
+severity: major
 
 ### 10. Weekly table sticky Day header and narrow width
 expected: Below 44rem the table scrolls horizontally in its container, the Day header stays pinned above the sticky day cells, all four meal slots stay column-aligned, and print output is unchanged.
@@ -86,8 +88,8 @@ result: [pending]
 
 total: 13
 passed: 4
-issues: 6
-pending: 5
+issues: 7
+pending: 4
 skipped: 0
 blocked: 0
 
@@ -101,6 +103,15 @@ blocked: 0
 - D-COVERAGE: merged G-03-8/G-03-10 — (a) `StoreChooser.tsx` has no visible copy that rows are unselected options and no coverage disclosure; (b) `PREMISES_PER_DISTRICT=2` in `scripts/refresh-data.mjs:57,246-251` intentionally keeps 325 premises (165 districts, ~1.67 MiB vs 2 MiB gate) — join intact, cap is a ruled-on build-time policy. Fix now: honest copy + tests, do NOT change cap; v2 options are targeted expansion / larger bundle. (`.planning/debug/shop-coverage-clarity.md`)
 
 ## Gaps
+
+- gap_id: G-03-12
+  truth: "The bulk toggle button meets WCAG text contrast in both states, including 'Clear all selection' (no white text on a light background)."
+  status: failed
+  reason: "User reported white text on light background for the 'Clear all selection' state; WCAG contrast failure."
+  severity: major
+  test: 9
+  artifacts: []
+  missing: []
 
 - gap_id: G-03-11
   truth: "Grocery area field title is 'Search your grocery area'; 'Search by postcode or town' with an example lives in the placeholder only; no leading-zero tip; 'No areas found' only after a text query with no matches; result ranking puts town matches before postcode matches."
