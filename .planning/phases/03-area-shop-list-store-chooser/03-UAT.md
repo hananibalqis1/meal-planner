@@ -8,10 +8,10 @@ updated: 2026-11-30T03:40:00Z
 
 ## Current Test
 
-number: 3
-name: Affordances — selected row and focus ring (re-check)
+number: 4
+name: MVP user-flow walk-through (re-check)
 expected: |
-  Visually confirm the selected-row border/tint and the keyboard focus ring on a checkbox and both bulk buttons.
+  Fresh app → type a Grocery area query and press Enter → form stays intact → see shops → tick shops → count → select all → clear → change area → reset.
 awaiting: user response
 
 ## Tests
@@ -30,10 +30,13 @@ note: "Wrapping is clean. User also asked to clean up text formatting, e.g. add 
 ### 3. Affordances — selected row and focus ring
 expected: Visually confirm the selected-row border/tint and the keyboard focus ring on a checkbox and both bulk buttons: selected row shows #1b5e20 border + #f1f8e9 tint; focus-visible shows a 3px #ff8f00 ring at 2px offset.
 result: pass
+note: "Re-checked and still passing."
 
 ### 4. MVP user-flow walk-through
 expected: In a real browser: fresh app → choose an area → see its shops → tick shops → observe live count → select all → clear → change area → confirm reset. Each step matches the UI-SPEC copy and the selected set resets on area change; no shop is selected on first load or after reload.
 result: issue
+reported: "Button functions are fine, but UX needs enhancement: after entering a grocery area, the 'shops in your area' section should become visible (previously hidden). Also replace the two buttons (Select all / Clear selection) with a single toggle button whose label changes: 'Select all shops' until all are selected, then 'Clear all selection'."
+severity: major
 reported: "User reported during UI check: (1) after typing a grocery area query and pressing Enter, the app navigates away to the dashboard/meal-plan summary, losing the user's context and with no way to go back to the form they were filling; (2) store names, addresses and item names are shown in ALL CAPS, which is distracting; (3) the weekly plan should be a table for easier scanning rather than a list of points."
 severity: major
 
@@ -60,6 +63,15 @@ skipped: 0
 blocked: 0
 
 ## Gaps
+
+- gap_id: G-03-7
+  truth: "After a grocery area is entered, the 'Shops in your area' section is visible; bulk selection uses ONE toggle button labelled 'Select all shops' / 'Clear all selection' based on selection state."
+  status: failed
+  reason: "User reported during re-check: button functions fine but UX needs enhancement — show shops section after area entry; merge the two bulk buttons into one label-changing toggle."
+  severity: major
+  test: 4
+  artifacts: []
+  missing: []
 
 - gap_id: G-03-6
   truth: "Displayed address/label text uses correct punctuation spacing (a space after commas), in addition to normal title case."
