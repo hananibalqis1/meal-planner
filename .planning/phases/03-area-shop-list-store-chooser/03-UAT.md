@@ -67,7 +67,7 @@ blocked: 0
 - D-PUNCT: `display.ts:16-20` `titleCaseLabel` preserves separators byte-for-byte; source addresses have `,NO` with no space in 325/325. Fix: normalize `,\s*` → `', '` outside uppercase early-return, update `tests/display.test.ts`. (`.planning/debug/punctuation-spacing.md`)
 - D-TOGGLE: `StoreChooser.tsx:15-16,56-61` has two static bulk buttons; hosts render section unconditionally with pre-seeded area. Fix: gate section on explicit user-area entry; one derived toggle button with aria-pressed; update tests/UI-SPEC. (`.planning/debug/shops-visibility-toggle.md`)
 - D-TABLE2: `WeekPlan.tsx/styles.css` five issues — sticky thead Day cell, meal-time copy in headers, cheat CTA aria-pressed/selected style, concise kcal, roll-up explanation + status legend. (`.planning/debug/weekly-table-clarity.md`)
-- D-COVERAGE: merged G-03-8/G-03-10 — UI clarity of unselected options + `PREMISES_PER_DISTRICT=2` cap (3,932 → ~2,137 priced → 325 kept). Pending diagnosis. (`.planning/debug/shop-coverage-clarity.md`)
+- D-COVERAGE: merged G-03-8/G-03-10 — (a) `StoreChooser.tsx` has no visible copy that rows are unselected options and no coverage disclosure; (b) `PREMISES_PER_DISTRICT=2` in `scripts/refresh-data.mjs:57,246-251` intentionally keeps 325 premises (165 districts, ~1.67 MiB vs 2 MiB gate) — join intact, cap is a ruled-on build-time policy. Fix now: honest copy + tests, do NOT change cap; v2 options are targeted expansion / larger bundle. (`.planning/debug/shop-coverage-clarity.md`)
 
 ## Gaps
 
