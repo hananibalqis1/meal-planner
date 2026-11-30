@@ -24,7 +24,7 @@
 ### Data & Offline
 
 - [x] **DATA-01**: The area index is derived at build time from shop addresses, bundled as a compact artifact, and precached for offline use
-- [ ] **DATA-02**: Automated invariant tests prove every bundled shop and every district remains reachable and that no runtime network request is introduced
+- [x] **DATA-02**: Automated invariant tests prove every bundled shop and every district remains reachable and that no runtime network request is introduced
 
 ## v2 Requirements
 
@@ -71,7 +71,7 @@
 | BASKET-01 | Phase 4 | Pending |
 | BASKET-02 | Phase 4 | Pending |
 | DATA-01 | Phase 1 | Complete |
-| DATA-02 | Phase 5 | Pending |
+| DATA-02 | Phase 5 | Complete |
 
 **Coverage:**
 - v1 requirements: 9 total

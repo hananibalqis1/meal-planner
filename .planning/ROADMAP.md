@@ -12,7 +12,7 @@ This increment turns an already-built, offline-first meal planner into one that 
 
 - [x] **Phase 1: Build-Time Area Index Pipeline** - Derive validated postcode/town/district area records from shop addresses into a compact, offline-ready bundled artifact. (completed 2026-11-27)
 - [x] **Phase 2: Area Search & Picker UI** - Users find their grocery area by postcode or town name, offline, with a labeled district fallback for everything else. (completed 2026-11-27)
-- [ ] **Phase 3: Area Shop List & Store Chooser** - Users see the real shops in their chosen area and multi-select the ones to price from.
+- [x] **Phase 3: Area Shop List & Store Chooser** - Users see the real shops in their chosen area and multi-select the ones to price from. (completed 2026-11-30)
 - [ ] **Phase 4: Selected-Store Basket Pricing & Empty States** - The basket is priced only from selected stores with per-store subtotals, provenance, and non-crashing empty states.
 - [ ] **Phase 5: Coverage, Size, Attribution & Offline Hardening** - A cross-cutting verification gate proving reachability, offline operation, budget and attribution before the increment ships.
 
@@ -76,7 +76,7 @@ Plans:
   2. User can multi-select stores from that list and sees a live count of how many are selected.
   3. User can select all shops or clear the selection in one action.
   4. The shop list is scoped to the chosen area with state/district context, not a nationwide catalog.
-**Plans**: 15/17 plans executed
+**Plans**: 17/17 plans complete
 **UI hint**: yes
 
 Plans:
@@ -84,8 +84,8 @@ Plans:
 - [x] 03-13-PLAN.md
 - [x] 03-14-PLAN.md
 - [x] 03-15-PLAN.md
-- [ ] 03-16-PLAN.md
-- [ ] 03-17-PLAN.md
+- [x] 03-16-PLAN.md
+- [x] 03-17-PLAN.md
 - [x] 03-07-PLAN.md
 - [x] 03-08-PLAN.md
 - [x] 03-09-PLAN.md
@@ -140,6 +140,6 @@ Plans:
 |-------|----------------|--------|-----------|
 | 1. Build-Time Area Index Pipeline | 3/3 | Complete    | 2026-11-27 |
 | 2. Area Search & Picker UI | 3/3 | Complete    | 2026-11-27 |
-| 3. Area Shop List & Store Chooser | 16/17 | In Progress | - |
+| 3. Area Shop List & Store Chooser | 17/17 | Complete    | 2026-11-30 |
 | 4. Selected-Store Basket Pricing & Empty States | 0/TBD | Not started | - |
 | 5. Coverage, Size, Attribution & Offline Hardening | 0/TBD | Not started | - |
