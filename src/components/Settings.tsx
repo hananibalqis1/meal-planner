@@ -55,6 +55,7 @@ export function Settings({
   profile, catalog, onChange, selectedCodes, onSelectionChange,
 }: SettingsProps) {
   const [draft, setDraft] = useState<Profile>(profile);
+  const [areaEntered, setAreaEntered] = useState(false);
   const [pending, setPending] = useState<Profile | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -81,6 +82,7 @@ export function Settings({
   /** Selection updates the draft only; submit and confirm own the save path. */
   const selectArea = (next: SelectedArea): void => {
     update({ area: next, state: next.state, district: next.district });
+    setAreaEntered(true);
     // Those shops belong to the previous area, so a new choice starts clean (D-08).
     onSelectionChange([]);
   };
@@ -144,11 +146,13 @@ export function Settings({
           </select>
         </div>
         <AreaPicker value={draft.area} onSelect={selectArea} />
-        <StoreChooser
-          area={draft.area}
-          selectedCodes={selectedCodes}
-          onChange={onSelectionChange}
-        />
+        {areaEntered && (
+          <StoreChooser
+            area={draft.area}
+            selectedCodes={selectedCodes}
+            onChange={onSelectionChange}
+          />
+        )}
         <div className="field">
           <label htmlFor="settings-cheat-day">Cheat day</label>
           <select id="settings-cheat-day" value={draft.cheatDay}

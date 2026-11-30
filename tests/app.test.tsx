@@ -178,11 +178,19 @@ describe('App shop-selection ephemerality', () => {
     return `Select ${titleCaseLabel(shop.premise)} — ${titleCaseLabel(shop.address)}`;
   }
 
+  /** Reveal the chooser by explicitly entering the deterministic district row. */
+  async function enterDefaultArea(user: ReturnType<typeof userEvent.setup>): Promise<void> {
+    await user.type(screen.getByLabelText(/search area by postcode or town/i), 'Batu Pahat');
+    await user.click(screen.getByRole('option', { name: /Batu Pahat.*Johor.*District area/ }));
+    expect(screen.getByRole('heading', { name: 'Shops in your area' })).toBeInTheDocument();
+  }
+
   it('writes nothing to storage when a shop is selected before submit', async () => {
     const user = userEvent.setup();
     const setItem = vi.spyOn(Storage.prototype, 'setItem');
     try {
       render(<App />);
+      await enterDefaultArea(user);
       const name = firstShopCheckboxName();
       await user.click(screen.getByRole('checkbox', { name }));
       expect(screen.getByText('1 selected')).toBeInTheDocument();
@@ -201,6 +209,7 @@ describe('App shop-selection ephemerality', () => {
   it('persists the exact version-2 shape with no selection field at any level', async () => {
     const user = userEvent.setup();
     render(<App />);
+    await enterDefaultArea(user);
     const name = firstShopCheckboxName();
     await user.click(screen.getByRole('checkbox', { name }));
     await user.click(screen.getByRole('button', { name: /start my plan/i }));
@@ -232,6 +241,7 @@ describe('App shop-selection ephemerality', () => {
   it('restores no checked shop after a simulated reload without submit', async () => {
     const user = userEvent.setup();
     const { unmount } = render(<App />);
+    await enterDefaultArea(user);
     const name = firstShopCheckboxName();
     await user.click(screen.getByRole('checkbox', { name }));
     expect(screen.getByRole('checkbox', { name })).toBeChecked();
@@ -240,6 +250,7 @@ describe('App shop-selection ephemerality', () => {
     expect(localStorage.getItem(STORAGE_KEY)).toBeNull();
     unmount();
     render(<App />);
+    await enterDefaultArea(user);
 
     expect(screen.getByRole('checkbox', { name }), 'selection was React-state only')
       .not.toBeChecked();

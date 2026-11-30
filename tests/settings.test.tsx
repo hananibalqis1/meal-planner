@@ -200,13 +200,17 @@ describe('Settings body-stat save through App', () => {
 });
 
 describe('Settings shop chooser', () => {
-  it('renders the chooser inline after the picker with an initial 0 selected count', () => {
+  it('renders the chooser inline after the picker with an initial 0 selected count', async () => {
+    const user = userEvent.setup();
     render(
       <Settings
         profile={profile} catalog={catalog} onChange={vi.fn()}
         selectedCodes={[]} onSelectionChange={vi.fn()}
       />,
     );
+    expect(screen.queryByRole('heading', { name: 'Shops in your area' }), 'hidden before entry')
+      .not.toBeInTheDocument();
+    await choosePostcode(user, '47500');
     const heading = screen.getByRole('heading', { name: 'Shops in your area' });
     const picker = screen.getByLabelText(/search area by postcode or town/i);
     expect(picker.compareDocumentPosition(heading) & Node.DOCUMENT_POSITION_FOLLOWING)
@@ -224,6 +228,7 @@ describe('Settings shop chooser', () => {
         selectedCodes={[]} onSelectionChange={onSelectionChange}
       />,
     );
+    await choosePostcode(user, '47500');
     const shop = shopsForArea(profile.area)[0];
     // Accessible names are whitespace-trimmed, so a trailing comma's added space is absent.
     await user.click(screen.getByRole('checkbox', {
@@ -241,7 +246,10 @@ describe('Settings shop chooser', () => {
     expect(screen.getByText('1 selected')).toHaveAttribute('role', 'status');
 
     await user.click(screen.getByRole('button', { name: /save settings/i }));
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    // Entering an area changes its key, so this save goes through the existing
+    // regeneration confirmation; the Profile shape asserted below is unchanged.
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /regenerate plan/i }));
     expect(onChange).toHaveBeenCalledTimes(1);
     const saved = onChange.mock.calls[0][0] as Profile;
     expect(Object.keys(saved).sort()).toEqual(Object.keys(profile).sort());

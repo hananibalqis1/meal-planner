@@ -105,13 +105,21 @@ describe('Onboarding', () => {
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
-  it('resolves shops, clears selection on area change and never persists it', () => {
+  it('resolves shops, clears selection on area change and never persists it', async () => {
+    const user = userEvent.setup();
     const setItem = vi.spyOn(Storage.prototype, 'setItem');
     const onSelectionChange = vi.fn();
     const { rerender } = render(
       <Onboarding onComplete={vi.fn()} selectedCodes={[]} onSelectionChange={onSelectionChange} />,
     );
 
+    expect(screen.queryByText('Shops in your area'), 'hidden before explicit area entry')
+      .not.toBeInTheDocument();
+    expect(screen.queryByText('0 selected')).not.toBeInTheDocument();
+
+    // Enter the deterministic Johor|Batu Pahat district row through the picker.
+    await user.type(screen.getByLabelText(/search area by postcode or town/i), 'Batu Pahat');
+    await user.click(screen.getByRole('option', { name: /Batu Pahat.*Johor.*District area/ }));
     expect(screen.getByText('Shops in your area')).toBeInTheDocument();
     expect(screen.getByText('0 selected')).toHaveAttribute('role', 'status');
 
@@ -148,11 +156,12 @@ describe('Onboarding', () => {
     await user.click(field);
     await user.keyboard('{Enter}');
 
-    // Context is intact: still on the form with the query, chooser and submit button.
+    // Context is intact: the query and submit button stay, but Enter in the
+    // search is not an area selection, so the chooser stays hidden.
     expect(fn).not.toHaveBeenCalled();
     expect(field).toHaveValue('01000');
-    expect(screen.getByText('Shops in your area')).toBeInTheDocument();
-    expect(screen.getByText('0 selected')).toBeInTheDocument();
+    expect(screen.queryByText('Shops in your area')).not.toBeInTheDocument();
+    expect(screen.queryByText('0 selected')).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: /start my plan/i })).toBeInTheDocument();
 
     // The legitimate submit path is still live.

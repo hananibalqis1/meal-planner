@@ -54,6 +54,7 @@ export function Onboarding({ onComplete, selectedCodes, onSelectionChange }: Onb
   const [state, setState] = useState(DEFAULT_STATE);
   const [district, setDistrict] = useState(DEFAULT_DISTRICT);
   const [area, setArea] = useState<SelectedArea>(DEFAULT_AREA);
+  const [areaEntered, setAreaEntered] = useState(false);
   const [cheatDay, setCheatDay] = useState<Weekday>('sunday');
   const [error, setError] = useState<string | null>(null);
 
@@ -82,6 +83,7 @@ export function Onboarding({ onComplete, selectedCodes, onSelectionChange }: Onb
   /** Selection updates the draft location only; the submit is the save trigger. */
   const selectArea = (next: SelectedArea): void => {
     edited();
+    setAreaEntered(true);
     setArea(next);
     setState(next.state);
     setDistrict(next.district);
@@ -138,7 +140,7 @@ export function Onboarding({ onComplete, selectedCodes, onSelectionChange }: Onb
         </select>
       </div>
       <AreaPicker value={area} onSelect={selectArea} />
-      <StoreChooser area={area} selectedCodes={selectedCodes} onChange={onSelectionChange} />
+      {areaEntered && <StoreChooser area={area} selectedCodes={selectedCodes} onChange={onSelectionChange} />}
       <div className="field">
         <label htmlFor="cheat-day">Cheat day</label>
         <select id="cheat-day" value={cheatDay}
