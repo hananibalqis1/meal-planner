@@ -3,16 +3,16 @@ gsd_state_version: "1.0"
 current_phase: 3
 current_phase_name: Area Shop List & Store Chooser
 status: executing
-stopped_at: Completed 03-13-PLAN.md
-last_updated: "2026-11-30T09:47:15.262Z"
+stopped_at: Completed 03-14-PLAN.md
+last_updated: "2026-11-30T09:58:43.000Z"
 last_activity: 2026-11-30
-last_activity_desc: Phase 3 execution resumed (wave continue)
-state_head: 8b61b5cf90a12c66173c91386da8cc245d164efb
+last_activity_desc: Phase 3 plan 14 — full CSV refresh and two-shop cap removal
+state_head: ca5ca1445c72193f767bf7624d58087e1ab7d066
 progress:
   total_phases: 5
   completed_phases: 2
   total_plans: 23
-  completed_plans: 19
+  completed_plans: 20
   percent: 40
 ---
 
@@ -28,9 +28,9 @@ See: .planning/PROJECT.md (updated 2026-11-27)
 ## Current Position
 
 Phase: 3 (Area Shop List & Store Chooser) — EXECUTING
-Plan: 14 of 17
+Plan: 15 of 17
 Status: Ready to execute
-Last activity: 2026-11-30 — Phase 3 execution resumed (wave continue)
+Last activity: 2026-11-30 — Phase 3 plan 14 full CSV refresh and two-shop cap removal
 
 Progress: [████░░░░░░] 40%
 
@@ -76,6 +76,7 @@ Progress: [████░░░░░░] 40%
 | Phase 03 P11 | 5 min | 2 tasks | 4 files |
 | Phase 03 P12 | 10min | 3 tasks | 22 files |
 | Phase 03 P13 | 1min | 3 tasks | 11 files |
+| Phase 03 P14 | 8min | 3 tasks | 13 files |
 
 ## Accumulated Context
 
@@ -168,6 +169,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-30T09:47:14.930Z
-Stopped at: Completed 03-13-PLAN.md
+Last session: 2026-11-30T09:58:43.000Z
+Stopped at: Completed 03-14-PLAN.md
 Resume file: None
