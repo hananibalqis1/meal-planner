@@ -60,6 +60,15 @@ pending: 0
 skipped: 0
 blocked: 0
 
+
+## Diagnoses (UAT re-check round 2)
+
+- D-COPY: `AreaPicker.tsx:16,85` shows only a postcode-specific hint visibly; "postcode or town" exists only as aria-label/failure copy; no placeholder; hierarchy inverted. Fix: visible dual-mode capability line above input, demote leading-zero tip, regression test. (`.planning/debug/area-form-copy-hierarchy.md`)
+- D-PUNCT: `display.ts:16-20` `titleCaseLabel` preserves separators byte-for-byte; source addresses have `,NO` with no space in 325/325. Fix: normalize `,\s*` → `', '` outside uppercase early-return, update `tests/display.test.ts`. (`.planning/debug/punctuation-spacing.md`)
+- D-TOGGLE: `StoreChooser.tsx:15-16,56-61` has two static bulk buttons; hosts render section unconditionally with pre-seeded area. Fix: gate section on explicit user-area entry; one derived toggle button with aria-pressed; update tests/UI-SPEC. (`.planning/debug/shops-visibility-toggle.md`)
+- D-TABLE2: `WeekPlan.tsx/styles.css` five issues — sticky thead Day cell, meal-time copy in headers, cheat CTA aria-pressed/selected style, concise kcal, roll-up explanation + status legend. (`.planning/debug/weekly-table-clarity.md`)
+- D-COVERAGE: merged G-03-8/G-03-10 — UI clarity of unselected options + `PREMISES_PER_DISTRICT=2` cap (3,932 → ~2,137 priced → 325 kept). Pending diagnosis. (`.planning/debug/shop-coverage-clarity.md`)
+
 ## Gaps
 
 - gap_id: G-03-10 (merged with G-03-8 for diagnosis — one UX confusion: 2-shop cap + unclear selection state)
