@@ -14,6 +14,8 @@ const EMPTY_BODY = 'Try a 5-digit postcode such as 01000, or type a town or dist
 const ERROR_COPY =
   "We couldn't read that search. Try a 5-digit postcode (for example 01000) or a shorter town name.";
 const LEADING_ZERO_HINT = 'Postcodes include a leading zero, e.g. 01000.';
+const CAPABILITY_COPY = 'Search by postcode or town';
+const PLACEHOLDER_COPY = 'e.g. 01000 or Batu Pahat';
 const DISTRICT_FALLBACK_LABEL = 'District area — includes shops without a reliable postcode';
 
 function badge(kind: AreaSearchResult['kind']): string {
@@ -73,6 +75,7 @@ export function AreaPicker({ value, onSelect }: AreaPickerProps) {
     <div className="area-picker card">
       <div className="field">
         <label htmlFor="area-search">Grocery area</label>
+        <p className="area-picker__capability">{CAPABILITY_COPY}</p>
         <input
           id="area-search"
           className="area-picker__input"
@@ -80,9 +83,10 @@ export function AreaPicker({ value, onSelect }: AreaPickerProps) {
           value={query}
           onChange={event => setQuery(event.target.value)}
           onKeyDown={onSearchKeyDown}
+          placeholder={PLACEHOLDER_COPY}
         />
       </div>
-      <p className="area-picker__hint">{LEADING_ZERO_HINT}</p>
+      <p className="area-picker__tip">{LEADING_ZERO_HINT}</p>
 
       {error ? (
         <p className="area-picker__empty" role="alert">{ERROR_COPY}</p>
