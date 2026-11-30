@@ -3,16 +3,16 @@ gsd_state_version: "1.0"
 current_phase: 3
 current_phase_name: Area Shop List & Store Chooser
 status: executing
-stopped_at: Completed 03-05-PLAN.md
-last_updated: "2026-11-30T06:35:19.128Z"
+stopped_at: Completed 03-07-PLAN.md
+last_updated: "2026-11-30T07:05:30.627Z"
 last_activity: 2026-11-30
-last_activity_desc: Phase 3 execution started
-state_head: 5d441ace294879f903f8574537ccda27831cd4f6
+last_activity_desc: Phase 3 execution resumed (wave continue)
+state_head: 05330557951f63096cf8e768e83191a00a80f4d6
 progress:
   total_phases: 5
   completed_phases: 2
   total_plans: 17
-  completed_plans: 12
+  completed_plans: 13
   percent: 40
 ---
 
@@ -28,9 +28,9 @@ See: .planning/PROJECT.md (updated 2026-11-27)
 ## Current Position
 
 Phase: 3 (Area Shop List & Store Chooser) — EXECUTING
-Plan: 7 of 11
-Status: Executing Phase 3
-Last activity: 2026-11-30 — Phase 3 execution started
+Plan: 8 of 11
+Status: Ready to execute
+Last activity: 2026-11-30 — Phase 3 execution resumed (wave continue)
 
 Progress: [████░░░░░░] 40%
 
@@ -69,6 +69,7 @@ Progress: [████░░░░░░] 40%
 | Phase 03 P04 | 5 min | 2 tasks | 3 files |
 | Phase 03 P05 | 7 min | 3 tasks | 11 files |
 | Phase 03 P06 | 6 min | 2 tasks | 6 files |
+| Phase 03-area-shop-list-store-chooser P07 | 1 min | 2 tasks | 4 files |
 
 ## Accumulated Context
 
@@ -117,6 +118,8 @@ Recent decisions affecting current work:
 - [Phase 03]: Formatter early-returns on uppercase-free values and capitalises the first character of each alphanumeric run, preserving separators and staying idempotent
 - [Phase 03]: Accessible names and clipboard text are formatted with visual text so the copied list matches the screen; no CSS uppercase rule or new dependency
 - [Phase 03]: Downstream App/Settings checkbox-name assertions follow the formatted aria-label contract; version-2 storage shape and STATE_VERSION are untouched
+- [Phase 03-area-shop-list-store-chooser]: Visible dual-mode capability copy sits between the field label and input; leading-zero tip demoted to .area-picker__tip after the field — DOM order label → capability → input → tip → states.
+- [Phase 03-area-shop-list-store-chooser]: aria-label, Enter guard, search/selection callbacks, storage and generated data remain byte-for-byte unchanged; only copy, markup order and approved design tokens changed for gap G-03-5.
 
 ### Pending Todos
 
@@ -138,6 +141,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-30T03:27:29Z
-Stopped at: Completed 03-05-PLAN.md
+Last session: 2026-11-30T07:05:23.540Z
+Stopped at: Completed 03-07-PLAN.md
 Resume file: None
