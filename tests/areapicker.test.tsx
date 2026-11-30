@@ -48,6 +48,23 @@ describe('AreaPicker', () => {
     expect(screen.getByRole('option', { name: /01000.*Perlis.*Kangar/i })).toBeInTheDocument();
   });
 
+  it('states both search modes visibly above the input before any search', () => {
+    render(<AreaPicker value={null} onSelect={vi.fn()} />);
+    const capability = screen.getByText('Search by postcode or town');
+    expect(capability).toBeInTheDocument();
+    // The capability paragraph precedes the input in DOM order.
+    expect(capability.compareDocumentPosition(input()) & Node.DOCUMENT_POSITION_FOLLOWING)
+      .toBeTruthy();
+    const placeholder = input().getAttribute('placeholder') ?? '';
+    expect(placeholder.length).toBeGreaterThan(0);
+    expect(placeholder, 'placeholder offers a postcode example').toMatch(/\d{5}/);
+    expect(placeholder, 'placeholder offers a town example').toMatch(/[A-Za-z]/);
+    expect(screen.getByText('Postcodes include a leading zero, e.g. 01000.'))
+      .toBeInTheDocument();
+    // The aria-label query used across the suite must still resolve the input.
+    expect(screen.getByLabelText('Search area by postcode or town')).toBe(input());
+  });
+
   it('shows a capped header and a labelled listbox for many matches', async () => {
     const user = userEvent.setup();
     render(<AreaPicker value={null} onSelect={vi.fn()} />);

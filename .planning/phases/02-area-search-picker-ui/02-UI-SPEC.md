@@ -86,8 +86,12 @@ Accent reserved for: primary form submit button (`Start my plan` / `Save setting
 | Error state | "We couldn't read that search. Try a 5-digit postcode (for example 01000) or a shorter town name." — shown only for unusable input; never a raw exception message |
 | District fallback row label | "District area — includes shops without a reliable postcode" (default) |
 | Result count header | "1 area found" / "N areas found" (default) |
-| Leading-zero hint | "Postcodes include a leading zero, e.g. 01000." (default) |
+| Visible search capability | "Search by postcode or town" — primary, above the input, visible before any search |
+| Search input placeholder | "e.g. 01000 or Batu Pahat" — a postcode and a town example |
+| Leading-zero hint | "Postcodes include a leading zero, e.g. 01000." (default) — secondary, placed after the field |
 | Destructive confirmation | None — no destructive actions in this phase. Clearing the query is a non-destructive reset needing no confirmation. |
+
+Display hierarchy in the Grocery area field: label → capability → input → secondary tip → count/empty/error.
 
 All copy above marked "(default)" was left to planner discretion by CONTEXT.md `the agent's Discretion`; it is pre-populated here as a prescriptive default, not re-asked.
 
