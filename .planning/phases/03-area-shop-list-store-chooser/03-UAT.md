@@ -99,7 +99,7 @@ blocked: 0
 - D-CAP: `scripts/refresh-data.mjs:57,246-251` top-2 cap + full-object serialization; columnar encoding measured ~1.6MB for all ~2,137 priced premises + ~0.37MB area index = ~1.94MB under 2MiB gate. Fix: emit all priced premises, columnar prices, pure decode module, derive areas from all; keep static imports/offline. (`.planning/debug/full-shop-index.md`)
 - D-COPY2: four sites — `AreaPicker.tsx:77` label, `:17/78` capability paragraph, `:16/89` leading-zero tip, `:93` ungated empty-state (`searchAreas('')` → [] at `areas.ts:62-63`), `areas.ts:112-128` postcode-first ranking. Fix: title "Search your grocery area", capability in placeholder, remove tip, gate empty state on non-empty query, town-first ranking. (`.planning/debug/area-copy-refinements.md`)
 - D-WCAG: `styles.css:253-256,338-341` pressed rules override background but not color → white on #f1f8e9 = 1.09:1; fix add `color:#1b5e20` (7.25:1). No genuine disabled attribute exists — the "disabled" bucket is the pressed one. (`.planning/debug/wcag-button-contrast.md`)
-- D-SUPPER: supper data heavy; pending. (`.planning/debug/supper-light-data.md`)
+- D-SUPPER: data-model defect — `recipes.ts:121-214` supper pool built from rice/noodle/fish/ch main-meal ingredients; `SUPPER_CAP=0.2` is only a relative-share filter so 200-350 kcal suppers pass. Fix: data-only replace 7 heavy templates with fruit/yogurt/milk snacks at 100-150 kcal base (verified 62-194 kcal in plan, daily targets still met); keep plan.ts untouched. (`.planning/debug/supper-light-data.md`)
 
 ## Diagnoses (UAT re-check round 2)
 
