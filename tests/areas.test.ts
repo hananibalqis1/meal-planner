@@ -29,7 +29,8 @@ const referencedCodes = new Set<number>([
 describe('committed areas.json data-wide invariants', () => {
   it('references exactly the snapshot shops and covers each district fallback exactly', () => {
     expect(referencedCodes).toEqual(shopCodes);
-    expect(shopCodes.size).toBe(325);
+    // G-03-14: the 2-per-district cap is gone, so all priced premises are indexed.
+    expect(shopCodes.size).toBeGreaterThan(325);
     for (const [state, byDistrict] of Object.entries(priceData.states)) {
       for (const [district, shops] of Object.entries(byDistrict)) {
         const key = `${state}|${district}`;
