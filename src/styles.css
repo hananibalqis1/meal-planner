@@ -316,8 +316,7 @@ a {
   border-radius: 6px;
 }
 
-.cheat-badge,
-.day-kcal {
+.cheat-badge {
   font-weight: 600;
   margin: 0.25rem 0;
 }
@@ -333,6 +332,12 @@ a {
 .cheat-buckets button {
   font-size: 0.9rem;
   padding: 0.4rem 0.6rem;
+  border: 2px solid transparent;
+}
+
+.cheat-buckets button[aria-pressed='true'] {
+  border: 2px solid #1b5e20;
+  background: #f1f8e9;
 }
 
 .unpriced ul,

@@ -117,6 +117,7 @@ export function WeekPlanView({ plan, profile, budget, catalog, onChange }: WeekP
     { label: 'At limit', kcal: budget.cheatLimit },
     { label: 'Generous', kcal: budget.cheatLimit + 500 },
   ];
+  const activeBucket = buckets.find(bucket => bucket.kcal === loggedKcal);
 
   return (
     <section className="week-plan" aria-label="Week plan">
@@ -178,6 +179,8 @@ export function WeekPlanView({ plan, profile, budget, catalog, onChange }: WeekP
                               key={bucket.label}
                               type="button"
                               aria-label={`Log ${bucket.kcal} kcal (${bucket.label})`}
+                              aria-pressed={bucket.label === activeBucket?.label}
+                              className={bucket.label === activeBucket?.label ? 'cheat-bucket--selected' : undefined}
                               onClick={() => logCheat(String(bucket.kcal))}
                             >
                               {bucket.label} · {bucket.kcal} kcal
@@ -208,9 +211,7 @@ export function WeekPlanView({ plan, profile, budget, catalog, onChange }: WeekP
                           </td>
                         );
                       })}
-                      <td>
-                        {planned.totalKcal} kcal of {planned.targetKcal} kcal target
-                      </td>
+                      <td>{planned.totalKcal}</td>
                     </>
                   )}
                 </tr>

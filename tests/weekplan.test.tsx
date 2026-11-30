@@ -64,6 +64,30 @@ describe('WeekPlanView', () => {
     const meal = day.meals[0];
     expect(within(row).getAllByRole('cell')[slots.indexOf(meal.slot)])
       .toHaveTextContent(meal.name);
+    const cells = within(row).getAllByRole('cell');
+    expect(cells[4].textContent).toBe(String(day.totalKcal));
+  });
+
+  it('marks only the clicked cheat bucket selected and clears it for a custom value', async () => {
+    const user = userEvent.setup();
+    render(<WeekPlanView plan={plan} profile={profile} budget={budget} catalog={catalog} onChange={vi.fn()} />);
+    const light = screen.getByRole('button', { name: `Log ${Math.round(budget.cheatLimit / 2)} kcal (Light)` });
+    const atLimit = screen.getByRole('button', { name: `Log ${budget.cheatLimit} kcal (At limit)` });
+    const generous = screen.getByRole('button', { name: `Log ${budget.cheatLimit + 500} kcal (Generous)` });
+    const buckets = [light, atLimit, generous];
+    expect(buckets.map(button => button.getAttribute('aria-pressed')))
+      .toEqual(['false', 'false', 'false']);
+    await user.click(atLimit);
+    expect(atLimit).toHaveAttribute('aria-pressed', 'true');
+    expect(atLimit).toHaveClass('cheat-bucket--selected');
+    expect(light).toHaveAttribute('aria-pressed', 'false');
+    expect(light).not.toHaveClass('cheat-bucket--selected');
+    expect(generous).toHaveAttribute('aria-pressed', 'false');
+    expect(generous).not.toHaveClass('cheat-bucket--selected');
+    await user.clear(screen.getByLabelText(/cheat kcal/i));
+    await user.type(screen.getByLabelText(/cheat kcal/i), '999');
+    expect(buckets.map(button => button.getAttribute('aria-pressed')))
+      .toEqual(['false', 'false', 'false']);
   });
 
   it('moves the cheat day after confirmation and resets the log', async () => {
