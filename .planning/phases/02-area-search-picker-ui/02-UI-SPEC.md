@@ -81,17 +81,16 @@ Accent reserved for: primary form submit button (`Start my plan` / `Save setting
 |---------|------|
 | Primary CTA | "Use this area" (result selection — default, planner discretion on exact row label) |
 | Form submit CTA (unchanged) | "Start my plan" (Onboarding) · "Save settings" (Settings) |
-| Empty state heading | "No areas found" (default) |
+| Empty state heading | "No areas found" (default) — shown only after a non-empty query with zero matches; hidden in the default state |
 | Empty state body | "Try a 5-digit postcode such as 01000, or type a town or district name." |
 | Error state | "We couldn't read that search. Try a 5-digit postcode (for example 01000) or a shorter town name." — shown only for unusable input; never a raw exception message |
 | District fallback row label | "District area — includes shops without a reliable postcode" (default) |
 | Result count header | "1 area found" / "N areas found" (default) |
-| Visible search capability | "Search by postcode or town" — primary, above the input, visible before any search |
-| Search input placeholder | "e.g. 01000 or Batu Pahat" — a postcode and a town example |
-| Leading-zero hint | "Postcodes include a leading zero, e.g. 01000." (default) — secondary, placed after the field |
+| Field title | "Search your grocery area" — the single visible title above the input |
+| Search input placeholder | "Search by postcode or town, e.g. 01000 or Batu Pahat" — capability plus a postcode and a town example |
 | Destructive confirmation | None — no destructive actions in this phase. Clearing the query is a non-destructive reset needing no confirmation. |
 
-Display hierarchy in the Grocery area field: label → capability → input → secondary tip → count/empty/error.
+Display hierarchy in the Grocery area field: title → input (placeholder carries capability and example) → count/empty/error.
 
 All copy above marked "(default)" was left to planner discretion by CONTEXT.md `the agent's Discretion`; it is pre-populated here as a prescriptive default, not re-asked.
 
@@ -122,7 +121,7 @@ Applicable state considerations resolved: 5 covered, 2 backstop, 1 dismissed, 0 
 
 - Matching: normalize query (case-fold, trim, collapse whitespace, NFKD) then literal `startsWith` (ranked first) / `includes`; **never** build a `RegExp` from user input. Preserve raw address-derived labels verbatim for display (Phase 1 D-08).
 - Numeric queries: normalize 1–5 digit input with `padStart(5, '0')` before postcode lookup so `1000` and `01000` reach the same area (Phase 1 D-04).
-- Ranking (planner default): exact 5-char postcode → postcode prefix → town `startsWith` → town `includes` → district name. State/district context on every row disambiguates same-named towns (success criterion 1).
+- Ranking (planner default): town startsWith → town includes → exact 5-char postcode → postcode prefix → district name. State/district context on every row disambiguates same-named towns (success criterion 1).
 - Result limit (planner default): cap at 8 rows while still allowing labeled district-fallback rows so no shop becomes unreachable (success criterion 3).
 - Selection: click a row (or Enter on a focused row) sets the profile location from the selected area record — `state`/`district` come directly from town/district records, and are resolved from `premiseCodes` in `prices.json` for postcode records. Selection alone does **not** regenerate (D-03).
 - Save flow: the existing Onboarding submit / Settings confirmation dialog persists the choice and regenerates plan/basket (D-03).
