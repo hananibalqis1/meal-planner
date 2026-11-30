@@ -3,16 +3,16 @@ gsd_state_version: "1.0"
 current_phase: 3
 current_phase_name: Area Shop List & Store Chooser
 status: executing
-stopped_at: Completed 03-08-PLAN.md
-last_updated: "2026-11-30T07:13:37.876Z"
+stopped_at: Completed 03-09-PLAN.md
+last_updated: "2026-11-30T07:24:52.039Z"
 last_activity: 2026-11-30
 last_activity_desc: Phase 3 execution resumed (wave continue)
-state_head: 142afb517fce2a41a81b05eb11dac319d79f2c8f
+state_head: c2968c0ecc8708d6613b37d18166dda95f3a1bfa
 progress:
   total_phases: 5
   completed_phases: 2
   total_plans: 17
-  completed_plans: 14
+  completed_plans: 15
   percent: 40
 ---
 
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-11-27)
 ## Current Position
 
 Phase: 3 (Area Shop List & Store Chooser) — EXECUTING
-Plan: 9 of 11
+Plan: 10 of 11
 Status: Ready to execute
 Last activity: 2026-11-30 — Phase 3 execution resumed (wave continue)
 
@@ -71,6 +71,7 @@ Progress: [████░░░░░░] 40%
 | Phase 03 P06 | 6 min | 2 tasks | 6 files |
 | Phase 03-area-shop-list-store-chooser P07 | 1 min | 2 tasks | 4 files |
 | Phase 03 P08 | 5min | 2 tasks | 5 files |
+| Phase 03 P09 | 7 min | 3 tasks | 9 files |
 
 ## Accumulated Context
 
@@ -124,6 +125,10 @@ Recent decisions affecting current work:
 - [Phase 03]: Comma normalization runs before the uppercase guard so lowercase-only labels are covered, while generated JSON, searchAreas results, stored labels and search capitalization stay verbatim.
 - [Phase 03]: Kept the specified /,\s*/ -> ', ' rule literally; a final comma therefore gains one trailing space, which DOM accessible-name computation trims.
 - [Phase 03]: No component source edits: StoreChooser, ShoppingList and AreaPicker all inherit the fix through the single titleCaseLabel call.
+- [Phase 03]: Visibility gating lives in both hosts as a transient areaEntered flag set by selectArea; StoreChooserProps and the v2 storage shape stay unchanged.
+- [Phase 03]: One allSelected boolean derived from listed shops and selectedCodes drives the label, aria-pressed and either all premise codes or [].
+- [Phase 03]: Pressed-state styling reuses the approved #1b5e20 / #f1f8e9 selected-row tokens with a #c8e6c9 base border to avoid layout shift.
+- [Phase 03]: Enter in the area search remains a visibility no-op; only selecting a result row reveals the chooser.
 
 ### Pending Todos
 
@@ -145,6 +150,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-30T07:13:37.548Z
-Stopped at: Completed 03-08-PLAN.md
+Last session: 2026-11-30T07:24:51.679Z
+Stopped at: Completed 03-09-PLAN.md
 Resume file: None
