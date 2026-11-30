@@ -1,5 +1,5 @@
 ---
-status: complete
+status: testing
 phase: 03-area-shop-list-store-chooser
 source: [03-VERIFICATION.md]
 started: 2026-11-27T08:32:31Z
@@ -8,7 +8,11 @@ updated: 2026-11-30T09:04:05.911Z
 
 ## Current Test
 
-[testing complete]
+number: 14
+name: Refined grocery-area field
+expected: |
+  Title "Search your grocery area"; placeholder with example; no leading-zero tip; no default "No areas found"; town results rank above postcode.
+awaiting: user response
 
 ## Tests
 
@@ -84,12 +88,33 @@ severity: major
 expected: Fresh app → type a Grocery area query and press Enter → form stays intact → choose a row → shops section appears → tick shops → live count → toggle all/clear → change area → reset → reload → no selection restored.
 result: pass
 
+
+### 14. Refined grocery-area field
+expected: Title "Search your grocery area"; placeholder "Search by postcode or town, e.g. ..."; no leading-zero tip; no "No areas found" by default; town results rank above postcode.
+result: [pending]
+
+### 15. Bulk toggle + WCAG legibility
+expected: Single toggle with readable "Clear all selection" text (dark green on light), pressed state visible; no white-on-light.
+result: [pending]
+
+### 16. Full-area shop chooser
+expected: All priced shops in the searched area appear (no 2-shop cap), with honest unselected-options copy; list scrolls in 18rem container.
+result: [pending]
+
+### 17. Light suppers
+expected: Supper slots show fruit/dairy snacks only (~100-150 kcal), clearly lighter than main meals.
+result: [pending]
+
+### 18. Weekly table + final flow
+expected: Sticky Day header, meal times in column headers, selected cheat bucket visible, concise kcal, roll-up/status explained; full flow works end-to-end.
+result: [pending]
+
 ## Summary
 
-total: 13
+total: 18
 passed: 6
 issues: 9
-pending: 0
+pending: 5
 skipped: 0
 blocked: 0
 
@@ -113,7 +138,9 @@ blocked: 0
 
 - gap_id: G-03-14
   truth: "User can choose from ALL priced shops available within the searched area; the 2-per-district cap is removed. This overrides the prior v1 ruling and requires a build-time pipeline + offline-bundle-size decision."
-  status: failed
+  status: resolved
+  resolved_by: final gap plans 03-12..03-17
+  resolved_at: 2026-11-30
   reason: "User explicitly requested removing the 2-shop limit and showing all shops in the search area."
   severity: major
   test: 12
@@ -122,7 +149,9 @@ blocked: 0
 
 - gap_id: G-03-13
   truth: "Disabled/quick-log cheat buttons meet WCAG contrast, and supper meals are light (fruit/simple snacks with low kcal relative to main meals)."
-  status: failed
+  status: resolved
+  resolved_by: final gap plans 03-12..03-17
+  resolved_at: 2026-11-30
   reason: "User reported disabled-button WCAG contrast failure and that supper suggestions look like heavy meals; wants fruit/simple low-kcal snacks."
   severity: major
   test: 11
@@ -131,7 +160,9 @@ blocked: 0
 
 - gap_id: G-03-12
   truth: "The bulk toggle button meets WCAG text contrast in both states, including 'Clear all selection' (no white text on a light background)."
-  status: failed
+  status: resolved
+  resolved_by: final gap plans 03-12..03-17
+  resolved_at: 2026-11-30
   reason: "User reported white text on light background for the 'Clear all selection' state; WCAG contrast failure."
   severity: major
   test: 9
@@ -140,7 +171,9 @@ blocked: 0
 
 - gap_id: G-03-11
   truth: "Grocery area field title is 'Search your grocery area'; 'Search by postcode or town' with an example lives in the placeholder only; no leading-zero tip; 'No areas found' only after a text query with no matches; result ranking puts town matches before postcode matches."
-  status: failed
+  status: resolved
+  resolved_by: final gap plans 03-12..03-17
+  resolved_at: 2026-11-30
   reason: "User reported four refinements to the just-shipped 03-07 copy/hierarchy fix."
   severity: major
   test: 8
