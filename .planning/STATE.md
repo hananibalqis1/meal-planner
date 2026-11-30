@@ -2,16 +2,16 @@
 gsd_state_version: "1.0"
 current_phase: 3
 current_phase_name: Area Shop List & Store Chooser
-status: verifying
-stopped_at: Completed 03-03-PLAN.md
-last_updated: "2026-11-27T08:22:54.030Z"
-last_activity: 2026-11-27
+status: executing
+stopped_at: Completed 03-04-PLAN.md
+last_updated: "2026-11-30T03:02:03.515Z"
+last_activity: 2026-11-30
 last_activity_desc: Phase 3 execution started
-state_head: 31050ef964bd1deb844196ce800d35af2825ec74
+state_head: b0ce21b7124c32b04d46fddb3eead19f174e69a4
 progress:
   total_phases: 5
   completed_phases: 2
-  total_plans: 9
+  total_plans: 12
   completed_plans: 9
   percent: 40
 ---
@@ -28,9 +28,9 @@ See: .planning/PROJECT.md (updated 2026-11-27)
 ## Current Position
 
 Phase: 3 (Area Shop List & Store Chooser) — EXECUTING
-Plan: 3 of 3
-Status: Phase complete — ready for verification
-Last activity: 2026-11-27 — Phase 3 execution started
+Plan: 5 of 6
+Status: Ready to execute
+Last activity: 2026-11-30 — Phase 3 execution started
 
 Progress: [████░░░░░░] 40%
 
@@ -66,6 +66,7 @@ Progress: [████░░░░░░] 40%
 | Phase 03 P01 | 5 min | 2 tasks | 6 files |
 | Phase 03 P02 | 4min | 2 tasks | 2 files |
 | Phase 3 P03 | 5 min | 2 tasks | 4 files |
+| Phase 03 P04 | 5 min | 2 tasks | 3 files |
 
 ## Accumulated Context
 
@@ -104,6 +105,9 @@ Recent decisions affecting current work:
 - [Phase 3]: Derived Settings and App shop fixtures from committed district records via shopsForArea instead of hardcoding premise names
 - [Phase 3]: Reset the draft selection with onSelectionChange([]) inside selectArea (D-08) while keeping the set out of draft Profile entirely (D-04)
 - [Phase 3]: Added only assertions in Task 2 — storage.ts, STATE_VERSION and both version-2 persist payloads are byte-for-byte unchanged
+- [Phase 03]: Fix the implicit-submit navigation loss at the shared AreaPicker input with an onKeyDown Enter guard, so Onboarding and Settings both inherit it without touching their submit handlers or App state.
+- [Phase 03]: Enter in the search input calls preventDefault only: it never selects, calls onSelect or persists; result-row Enter/click and the explicit Start my plan / Save settings buttons stay the sole selection and submit paths.
+- [Phase 03]: No reverse-navigation affordance added: the reported 'no way back' was a consequence of the unwanted implicit submit, so keeping the user on the form removes it without a state-machine, storage or generated-data change.
 
 ### Pending Todos
 
@@ -125,6 +129,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-27T08:22:53.841Z
-Stopped at: Completed 03-03-PLAN.md
+Last session: 2026-11-30T03:02:03.263Z
+Stopped at: Completed 03-04-PLAN.md
 Resume file: None
