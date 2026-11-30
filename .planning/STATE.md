@@ -3,16 +3,16 @@ gsd_state_version: "1.0"
 current_phase: 3
 current_phase_name: Area Shop List & Store Chooser
 status: executing
-stopped_at: Completed 03-07-PLAN.md
-last_updated: "2026-11-30T07:05:30.627Z"
+stopped_at: Completed 03-08-PLAN.md
+last_updated: "2026-11-30T07:13:37.876Z"
 last_activity: 2026-11-30
 last_activity_desc: Phase 3 execution resumed (wave continue)
-state_head: 05330557951f63096cf8e768e83191a00a80f4d6
+state_head: 142afb517fce2a41a81b05eb11dac319d79f2c8f
 progress:
   total_phases: 5
   completed_phases: 2
   total_plans: 17
-  completed_plans: 13
+  completed_plans: 14
   percent: 40
 ---
 
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-11-27)
 ## Current Position
 
 Phase: 3 (Area Shop List & Store Chooser) — EXECUTING
-Plan: 8 of 11
+Plan: 9 of 11
 Status: Ready to execute
 Last activity: 2026-11-30 — Phase 3 execution resumed (wave continue)
 
@@ -70,6 +70,7 @@ Progress: [████░░░░░░] 40%
 | Phase 03 P05 | 7 min | 3 tasks | 11 files |
 | Phase 03 P06 | 6 min | 2 tasks | 6 files |
 | Phase 03-area-shop-list-store-chooser P07 | 1 min | 2 tasks | 4 files |
+| Phase 03 P08 | 5min | 2 tasks | 5 files |
 
 ## Accumulated Context
 
@@ -120,6 +121,9 @@ Recent decisions affecting current work:
 - [Phase 03]: Downstream App/Settings checkbox-name assertions follow the formatted aria-label contract; version-2 storage shape and STATE_VERSION are untouched
 - [Phase 03-area-shop-list-store-chooser]: Visible dual-mode capability copy sits between the field label and input; leading-zero tip demoted to .area-picker__tip after the field — DOM order label → capability → input → tip → states.
 - [Phase 03-area-shop-list-store-chooser]: aria-label, Enter guard, search/selection callbacks, storage and generated data remain byte-for-byte unchanged; only copy, markup order and approved design tokens changed for gap G-03-5.
+- [Phase 03]: Comma normalization runs before the uppercase guard so lowercase-only labels are covered, while generated JSON, searchAreas results, stored labels and search capitalization stay verbatim.
+- [Phase 03]: Kept the specified /,\s*/ -> ', ' rule literally; a final comma therefore gains one trailing space, which DOM accessible-name computation trims.
+- [Phase 03]: No component source edits: StoreChooser, ShoppingList and AreaPicker all inherit the fix through the single titleCaseLabel call.
 
 ### Pending Todos
 
@@ -141,6 +145,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-30T07:05:23.540Z
-Stopped at: Completed 03-07-PLAN.md
+Last session: 2026-11-30T07:13:37.548Z
+Stopped at: Completed 03-08-PLAN.md
 Resume file: None
