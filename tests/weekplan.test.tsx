@@ -79,11 +79,10 @@ describe('WeekPlanView', () => {
       .toEqual(['false', 'false', 'false']);
     await user.click(atLimit);
     expect(atLimit).toHaveAttribute('aria-pressed', 'true');
-    expect(atLimit).toHaveClass('cheat-bucket--selected');
+    expect(atLimit.getAttribute('class') ?? '', 'no dead pressed class on the bucket')
+      .not.toContain('cheat-bucket--selected');
     expect(light).toHaveAttribute('aria-pressed', 'false');
-    expect(light).not.toHaveClass('cheat-bucket--selected');
     expect(generous).toHaveAttribute('aria-pressed', 'false');
-    expect(generous).not.toHaveClass('cheat-bucket--selected');
     await user.clear(screen.getByLabelText(/cheat kcal/i));
     await user.type(screen.getByLabelText(/cheat kcal/i), '999');
     expect(buckets.map(button => button.getAttribute('aria-pressed')))

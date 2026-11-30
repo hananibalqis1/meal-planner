@@ -135,6 +135,17 @@ All listed elements carry explicit kinds (list-collection / interactive-control 
 
 ---
 
+## Accessibility Contract
+
+| Affordance | Pressed foreground / background | Ratio | Style hook |
+|-----------|---------------------------------|-------|------------|
+| Bulk toggle (Select all shops → Clear all selection) | #1b5e20 on #f1f8e9 | 7.25:1 (≥ WCAG AA 4.5:1) | `aria-pressed` only |
+| Quick-log cheat buckets (Light / At limit / Generous) | #1b5e20 on #f1f8e9 | 7.25:1 (≥ WCAG AA 4.5:1) | `aria-pressed` only |
+
+Both pairs are locked in `src/styles.css` and computed-ratio pinned by `tests/contrast.test.ts` (jsdom does not compute the stylesheet cascade). The pressed affordance has no extra class, no `:disabled` rule and no opacity dim: `aria-pressed` is the sole style hook. WCAG 2.x relative-luminance math and the eliminated alternatives are recorded in `.planning/debug/wcag-button-contrast.md`.
+
+---
+
 ## Registry Safety
 
 | Registry | Blocks Used | Safety Gate |

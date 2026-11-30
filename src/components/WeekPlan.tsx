@@ -180,7 +180,6 @@ export function WeekPlanView({ plan, profile, budget, catalog, onChange }: WeekP
                               type="button"
                               aria-label={`Log ${bucket.kcal} kcal (${bucket.label})`}
                               aria-pressed={bucket.label === activeBucket?.label}
-                              className={bucket.label === activeBucket?.label ? 'cheat-bucket--selected' : undefined}
                               onClick={() => logCheat(String(bucket.kcal))}
                             >
                               {bucket.label} · {bucket.kcal} kcal
