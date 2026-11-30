@@ -82,13 +82,12 @@ Accent reserved for: primary form submit button (`Start my plan` / `Save setting
 | Shop-list heading | "Shops in your area" (planner default) |
 | Live selected count | "0 selected" / "1 selected" / "N selected" (near heading, `role="status"`, locked D-06) |
 | Shop row checkbox accessible label | "Select {premise name} — {address}" (native checkbox state conveys checked/unchecked) |
-| Bulk select action | "Select all shops" (planner default; success criterion 3) |
-| Bulk clear action | "Clear selection" (planner default; success criterion 3) |
+| Bulk selection toggle | "Select all shops" until all listed shops are selected, then "Clear all selection"; exposes aria-pressed (success criterion 3) |
 | Empty state heading | "No shops found in this area" (planner default; locked D-03) |
 | Empty state body | "Try choosing a different grocery area, then pick the shops you actually visit." (planner default) |
 | Error state | "We couldn't load shops for this area. Choose another area and try again." — defensive only; never a raw exception message (planner default) |
 | Form submit CTA (unchanged) | "Start my plan" (Onboarding) · "Save settings" (Settings) |
-| Destructive confirmation | None — no destructive actions in this phase. "Clear selection" resets ephemeral state only and needs no confirmation. |
+| Destructive confirmation | None — no destructive actions in this phase. Resetting the ephemeral selection needs no confirmation. |
 
 All copy marked "(planner default)" was left to planner discretion by CONTEXT.md `<the agent's Discretion>`; it is pre-populated here as a prescriptive default, not re-asked (AUTO mode).
 
@@ -125,8 +124,9 @@ All listed elements carry explicit kinds (list-collection / interactive-control 
 - Default state: no shops selected when an area is first chosen — the user opts in explicitly (D-07).
 - Area change: clears the current selection because those shops belong to the previous area (D-08). In Settings this follows the existing draft/confirm flow — changing the area in the draft clears the draft selection, and persistence happens only on submit/confirm.
 - Multi-select: native checkbox per row with an accessible label; clicking the row label toggles it; a live "N selected" count with `role="status"` sits by the shop-list heading (D-06, STORE-02).
-- Bulk actions: "Select all shops" / "Clear selection" operate on the currently listed valid shops only; no confirmation dialog, because selection is ephemeral (success criterion 3, D-04).
+- Bulk selection toggle: one derived button selects all currently listed valid shops or clears the set; its label is "Select all shops" until every listed shop is selected, then "Clear all selection", and `aria-pressed` reflects that derived state. No confirmation dialog, because selection is ephemeral (success criterion 3, D-04).
 - Placement: the shop list and multi-select render inline directly after the `AreaPicker` in both Onboarding and Settings (D-05); both hosts keep their existing submit/save flow.
+- Visibility gate: the "Shops in your area" section is hidden until the user explicitly selects a grocery area in Onboarding or Settings; it does not appear from the deterministic default area alone.
 - Ephemeral state: the selected set lives in React state (`App.tsx` / host component state) and is **never** written to `localStorage` in v1 (D-04; persistence is STORE-03 v2). Do not change the v2 storage schema or `STATE_VERSION` in this phase.
 - Offline: all data comes from committed JSON imports — no `fetch`, no geocoder, no map/GPS, no new runtime dependency (locked constraints).
 - Accessibility: use native checkbox + `<label>` association (or explicit `aria-label`), grouped under the "Shops in your area" heading; focus indicator per Color table; count uses `role="status"`, empty state uses a heading, error copy uses `role="alert"`.
