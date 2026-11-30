@@ -47,8 +47,11 @@ describe('WeekPlanView', () => {
     render(<WeekPlanView plan={plan} profile={profile} budget={budget} catalog={catalog} onChange={vi.fn()} />);
     const table = screen.getByRole('table', { name: 'Weekly meal plan' });
     const headerRow = within(table).getAllByRole('row')[0];
-    expect(within(headerRow).getAllByRole('columnheader').map(cell => cell.textContent))
-      .toEqual(['Day', 'Breakfast', 'Lunch', 'Dinner', 'Supper', 'Daily kcal']);
+    const headers = within(headerRow).getAllByRole('columnheader');
+    expect(headers.map(cell => cell.textContent))
+      .toEqual(['Day', 'Breakfast (8-10am)', 'Lunch (12-2pm)', 'Dinner (7-9pm)', 'Supper (light)', 'Daily kcal']);
+    expect(headers[0]).toHaveTextContent('Day');
+    expect(headers[0]).toHaveAttribute('scope', 'col');
     const rows = within(table).getAllByRole('row')
       .filter(row => row.querySelector('th[scope="row"]'));
     for (const row of rows.filter(item => item.getAttribute('data-cheat') !== 'true')) {

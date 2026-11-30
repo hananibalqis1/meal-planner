@@ -417,6 +417,14 @@ a {
   white-space: nowrap;
 }
 
+/* Pin the Day column header above the sticky day row cells during horizontal scroll. */
+.week-table thead th[scope='col']:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  background: #f1f8e9;
+}
+
 .basket-table td:nth-child(n + 3) {
   white-space: nowrap;
 }

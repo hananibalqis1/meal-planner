@@ -10,6 +10,12 @@ const WEEKDAYS: Weekday[] = [
   'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday',
 ];
 const SLOTS: MealSlot[] = ['breakfast', 'lunch', 'dinner', 'supper'];
+const SLOT_TIME: Record<MealSlot, string> = {
+  breakfast: 'Breakfast (8-10am)',
+  lunch: 'Lunch (12-2pm)',
+  dinner: 'Dinner (7-9pm)',
+  supper: 'Supper (light)',
+};
 const STATUS_LABEL: Record<WeekPlanStatus, string> = {
   met: 'Met',
   over: 'Over',
@@ -136,10 +142,7 @@ export function WeekPlanView({ plan, profile, budget, catalog, onChange }: WeekP
           <thead>
             <tr>
               <th scope="col">Day</th>
-              <th scope="col">Breakfast</th>
-              <th scope="col">Lunch</th>
-              <th scope="col">Dinner</th>
-              <th scope="col">Supper</th>
+              {SLOTS.map(slot => <th key={slot} scope="col">{SLOT_TIME[slot]}</th>)}
               <th scope="col">Daily kcal</th>
             </tr>
           </thead>
