@@ -82,7 +82,7 @@ covered_files:
   - "tests/shops.test.ts"
   - "tests/storechooser.test.tsx"
   - "tests/weekplan.test.tsx"
-covered_digest: "v4:sha256:bbaadc48e92f4ba5a39e9cb8b185403069393d69cf8546f63cfb4678c980d713"
+covered_digest: "v4:sha256:ae0283322744e135c165a8956e42021f25c661e1e28dfebb5d454340aa1dcea3"
 behavior_unverified: 0
 overrides_applied: 0
 re_verification:
