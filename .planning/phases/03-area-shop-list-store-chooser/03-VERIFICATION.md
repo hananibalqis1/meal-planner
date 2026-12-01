@@ -1,7 +1,7 @@
 ---
 phase: 03-area-shop-list-store-chooser
 verified: 2026-11-30T10:28:47Z
-status: human_needed
+status: passed
 score: 35/35 must-haves verified
 covered_files:
   - ".planning/PROJECT.md"
