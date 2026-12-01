@@ -115,8 +115,11 @@ Plans:
   3. Every priced line still shows pack size, `as of` date and CC BY 4.0 source provenance.
   4. On the shopping-list screen, user sees a clear, non-crashing message when no shops are found, no stores are selected, or an ingredient has no coverage — and the basket never silently adds unselected stores.
   5. Regenerating the basket after a selection change keeps the user's meal plan and cheat day intact while recomputing totals.
-**Plans**: TBD
+**Plans**: 1 plan
 **UI hint**: yes
+
+Plans:
+- [ ] 04-01-PLAN.md — Selected-store basket pricing end-to-end + empty states (tracer + contract/invariant tests)
 
 ### Phase 5: Coverage, Size, Attribution & Offline Hardening
 **Goal**: The increment ships with a trustworthy offline experience — every shop reachable, attribution visible, snapshot within budget — proven by invariant tests before release.
@@ -141,5 +144,5 @@ Plans:
 | 1. Build-Time Area Index Pipeline | 3/3 | Complete    | 2026-11-27 |
 | 2. Area Search & Picker UI | 3/3 | Complete    | 2026-11-27 |
 | 3. Area Shop List & Store Chooser | 17/17 | Complete    | 2026-11-30 |
-| 4. Selected-Store Basket Pricing & Empty States | 0/TBD | Not started | - |
+| 4. Selected-Store Basket Pricing & Empty States | 0/1 | Not started | - |
 | 5. Coverage, Size, Attribution & Offline Hardening | 0/TBD | Not started | - |
