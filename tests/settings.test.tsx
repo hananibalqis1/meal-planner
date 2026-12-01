@@ -9,6 +9,7 @@ import { priceData } from '../src/lib/price-data';
 import { buildBasket } from '../src/lib/basket';
 import { districtCatalog } from '../src/lib/catalog';
 import { generateWeekPlan } from '../src/lib/plan';
+import { shopsForArea } from '../src/lib/shops';
 import { calculateBudget } from '../src/lib/profile';
 import { STORAGE_KEY } from '../src/lib/storage';
 import type { AppState } from '../src/lib/storage';
@@ -173,7 +174,9 @@ describe('Settings body-stat save through App', () => {
     const logged = { ...plan, cheatLogKcal: 900, weeklyActualKcal: plan.weeklyActualKcal + 900 };
     const state: AppState = {
       version: 2, profile, budget, plan: logged,
-      basket: buildBasket(logged, catalog),
+      // Persisted basket is schema-compat only and never rendered; mirror
+      // handleSettingsChange, which never reads selectedCodes in the submit.
+      basket: buildBasket(logged, catalog, [], shopsForArea(profile.area)),
       cheatLog: {
         monday: 0, tuesday: 0, wednesday: 0, thursday: 0,
         friday: 0, saturday: 0, sunday: 900,

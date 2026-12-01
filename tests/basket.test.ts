@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { buildBasket } from '../src/lib/basket';
 import { ITEM_ALIASES } from '../src/data/item-aliases';
 import type {
-  Budget, IngredientAmount, PriceRecord, DistrictCatalog, PremisePrice, WeekPlan,
+  Basket, Budget, IngredientAmount, PriceRecord, DistrictCatalog, PremisePrice, WeekPlan,
 } from '../src/lib/types';
 
 const budget: Budget = {
@@ -80,6 +80,24 @@ function catalogOf(
   };
 }
 
+/**
+ * Original fixtures tick every premise in the fixture catalog; the 4-arg
+ * contract is applied here so no legacy 2-arg call site survives (D-01).
+ */
+function basketFor(plan: WeekPlan, catalog: DistrictCatalog): Basket {
+  return buildBasket(plan, catalog, catalog.premises.map(p => p.premiseCode), catalog.premises);
+}
+
+/** Explicit 4-arg call for selected-subset and estimate-ladder scenarios. */
+function pricedBy(
+  plan: WeekPlan,
+  catalog: DistrictCatalog,
+  selectedCodes: number[],
+  areaShops: PremisePrice[],
+): Basket {
+  return buildBasket(plan, catalog, selectedCodes, areaShops);
+}
+
 const RICE_SMALL = 'BERAS SUPER CAP RAMBUTAN 5% (IMPORT)';
 const RICE_BIG = 'BERAS SUPER CAP JATI TWR 5% (IMPORT)';
 const OATS = 'QUAKER OATS INSTANT OATMEALS';
@@ -94,7 +112,7 @@ describe('buildBasket', () => {
       item(1583, RICE_BIG, '1kg', 13.9),
       item(2068, 'BERAS CAP JASMINE SUPER 5 SPECIAL (IMPORT)', '10 kg', 34.99),
     ])]);
-    const b = buildBasket(plan, catalogWithPacks);
+    const b = basketFor(plan, catalogWithPacks);
     const line = b.stores[0].lines.find(l => l.ingredient === 'rice')!;
     expect(line.qty).toBe(1);
     expect(line.unit).toBe('1kg');
@@ -114,37 +132,34 @@ describe('buildBasket', () => {
         item(1, CHICKEN, '1kg', 10),
       ]),
     ]);
-    const b = buildBasket(plan, catalogWhereCheapStoreMissesAnItem);
+    const b = basketFor(plan, catalogWhereCheapStoreMissesAnItem);
     expect(b.unpriced).toEqual([]);
     expect(b.stores.every(s => s.lines.length > 0)).toBe(true);
     // The ingredient only stocked by the expensive store is still on the list.
     expect(b.stores.flatMap(s => s.lines).some(l => l.ingredient === 'chicken breast')).toBe(true);
   });
 
-  it('uses a second store only when it is at least 5% cheaper', () => {
+  it('assigns over all ticked shops with no second-store auto-add or 5% discount', () => {
     const plan = planWith([[ing('rice', 2500), ing('oats', 1000)]]);
-    const fullPriceStore = premise(3178, 'AEON BIG SUBANG JAYA', [
+    const storeA = premise(3178, 'AEON BIG SUBANG JAYA', [
       item(1583, RICE_BIG, '1kg', 50),
       item(1964, OATS, '1kg', 50),
     ]);
-    // Both stores total 100 alone; splitting costs 96 (4%) or 92 (8%).
-    const catalogWith4PercentSaving = catalogOf([
-      fullPriceStore,
-      premise(5274, 'MYDIN USJ', [
-        item(904, RICE_SMALL, '1kg', 46),
-        item(1964, OATS, '1kg', 54),
-      ]),
+    const storeB = premise(5274, 'MYDIN USJ', [
+      item(904, RICE_SMALL, '1kg', 42),
+      item(1964, OATS, '1kg', 58),
     ]);
-    const catalogWith8PercentSaving = catalogOf([
-      fullPriceStore,
-      premise(5274, 'MYDIN USJ', [
-        item(904, RICE_SMALL, '1kg', 42),
-        item(1964, OATS, '1kg', 58),
-      ]),
-    ]);
-    expect(buildBasket(plan, catalogWith4PercentSaving).stores).toHaveLength(1);
-    expect(buildBasket(plan, catalogWith8PercentSaving).stores).toHaveLength(2);
-    expect(buildBasket(plan, catalogWith8PercentSaving).grandTotal).toBeCloseTo(92, 2);
+    const catalog = catalogOf([storeA, storeB]);
+    // Both ticked: every ticked store renders; cheapest ticked wins per item.
+    const both = pricedBy(plan, catalog, [5274, 3178], [storeA, storeB]);
+    expect(both.stores.map(s => s.premiseCode)).toEqual([5274, 3178]);
+    expect(both.grandTotal).toBeCloseTo(92, 2);
+    expect(both.confirmedTotal).toBeCloseTo(92, 2);
+    expect(both.estimatedTotal).toBeCloseTo(0, 2);
+    // One ticked: no app-added second store and no legacy 5% pair rule.
+    const one = pricedBy(plan, catalog, [5274], [storeA, storeB]);
+    expect(one.stores.map(s => s.premiseCode)).toEqual([5274]);
+    expect(one.grandTotal).toBeCloseTo(100, 2);
   });
 
   it('skips piece units with no gram override and reports them', () => {
@@ -153,7 +168,7 @@ describe('buildBasket', () => {
       item(1109, 'EGG GRED A', '1 pack', 5), // no gramsForUnit override for '1 pack'
       item(1964, OATS, '1kg', 10),
     ])]);
-    const b = buildBasket(plan, catalogWithUnknownUnit);
+    const b = basketFor(plan, catalogWithUnknownUnit);
     expect(b.unpriced).toContain('egg');
     expect(b.stores.flatMap(s => s.lines).some(l => /egg/i.test(l.item))).toBe(false);
   });
@@ -165,7 +180,7 @@ describe('buildBasket', () => {
       item(1583, RICE_BIG, '1kg', 13.9),
       item(2068, 'BERAS CAP JASMINE SUPER 5 SPECIAL (IMPORT)', '10 kg', 34.99),
     ])]);
-    const b = buildBasket(plan, catalogWithPacks);
+    const b = basketFor(plan, catalogWithPacks);
     expect(b.grandTotal).toBeCloseTo(b.stores.reduce((s, x) => s + x.subtotal, 0), 2);
     expect(b.grandTotal).toBeCloseTo(13.9, 2);
   });
@@ -173,7 +188,7 @@ describe('buildBasket', () => {
   it('converts cooked rice grams to raw purchase grams before choosing a pack', () => {
     // 500 g cooked is 200 g raw: the 250 g pack covers it, the 1 kg pack is not needed.
     const plan = planWith([[ing('rice', 500)]]);
-    const b = buildBasket(plan, catalogOf([premise(1, 'NEARBY', [
+    const b = basketFor(plan, catalogOf([premise(1, 'NEARBY', [
       item(904, RICE_SMALL, '250 g', 3),
       item(1583, RICE_BIG, '1kg', 8),
     ])]));
@@ -184,7 +199,7 @@ describe('buildBasket', () => {
   it('sums ingredient grams across days before aggregating packs', () => {
     // Two days of 250 g cooked rice (100 g raw each) need 200 g of raw grain.
     const plan = planWith([[ing('rice', 250)], [ing('rice', 250)]]);
-    const b = buildBasket(plan, catalogOf([premise(1, 'NEARBY', [
+    const b = basketFor(plan, catalogOf([premise(1, 'NEARBY', [
       item(904, RICE_SMALL, '250 g', 3),
       item(1583, RICE_BIG, '1kg', 8),
     ])]));
@@ -194,7 +209,7 @@ describe('buildBasket', () => {
   it('combines packs with minimum surplus, preferring fewer packs', () => {
     // 1750 g cooked rice = 700 g raw; 500 g + 200 g covers exactly.
     const plan = planWith([[ing('rice', 1750)]]);
-    const b = buildBasket(plan, catalogOf([premise(1, 'NEARBY', [
+    const b = basketFor(plan, catalogOf([premise(1, 'NEARBY', [
       item(904, 'RICE 500G', '500 g', 5),
       item(992, 'RICE 200G', '200 g', 2.5),
     ])]));
@@ -202,13 +217,13 @@ describe('buildBasket', () => {
     expect(b.grandTotal).toBeCloseTo(7.5, 2);
 
     // Only 500 g packs: two are needed, leaving 300 g surplus.
-    const onlyOneSize = buildBasket(plan, catalogOf([premise(1, 'NEARBY', [
+    const onlyOneSize = basketFor(plan, catalogOf([premise(1, 'NEARBY', [
       item(904, 'RICE 500G', '500 g', 5),
     ])]));
     expect(onlyOneSize.stores[0].lines[0].qty).toBe(2);
 
     // 900 g raw: 500+400 and 300+300+300 both cover exactly; fewer packs wins.
-    const preferFewer = buildBasket(planWith([[ing('rice', 2250)]]), catalogOf([
+    const preferFewer = basketFor(planWith([[ing('rice', 2250)]]), catalogOf([
       premise(1, 'NEARBY', [
         item(904, 'RICE 500G', '500 g', 5),
         item(992, 'RICE 400G', '400 g', 4),
@@ -221,7 +236,7 @@ describe('buildBasket', () => {
   });
 
   it('uses gramsForUnit overrides for piece and counted packs', () => {
-    const one = buildBasket(planWith([[ing('egg', 60)]]), catalogOf([
+    const one = basketFor(planWith([[ing('egg', 60)]]), catalogOf([
       premise(1, 'NEARBY', [
         item(1109, 'TELUR AYAM GRED A', '1 biji', 0.6), // 65 g
         item(1110, 'TELUR AYAM GRED B', '30 biji', 13), // 1950 g
@@ -229,7 +244,7 @@ describe('buildBasket', () => {
     ]));
     expect(one.stores[0].lines[0]).toMatchObject({ unit: '1 biji', qty: 1 });
 
-    const tray = buildBasket(planWith([[ing('egg', 1000)]]), catalogOf([
+    const tray = basketFor(planWith([[ing('egg', 1000)]]), catalogOf([
       premise(1, 'NEARBY', [item(1109, 'TELUR AYAM GRED A', '30 biji', 13)]),
     ]));
     expect(tray.stores[0].lines[0]).toMatchObject({ unit: '30 biji', qty: 1 });
@@ -237,7 +252,7 @@ describe('buildBasket', () => {
 
   it('prices volume-pack coconut milk using its gram overrides', () => {
     const plan = planWith([[ing('coconut milk', 300)]]);
-    const b = buildBasket(plan, catalogOf([premise(3178, 'AEON BIG SUBANG JAYA', [
+    const b = basketFor(plan, catalogOf([premise(3178, 'AEON BIG SUBANG JAYA', [
       item(103, 'SANTAN KELAPA', '500 ml', 6.5),
       item(1151, 'SANTAN KELAPA', '200 ml', 3),
     ])]));
@@ -251,7 +266,7 @@ describe('buildBasket', () => {
   it('records exact line fields, store metadata and provenance', () => {
     const plan = planWith([[ing('rice', 2000)]]);
     const note = 'No price data for Klang; using Petaling (Selangor) instead.';
-    const b = buildBasket(plan, catalogOf([premise(3178, 'AEON BIG SUBANG JAYA', [
+    const b = basketFor(plan, catalogOf([premise(3178, 'AEON BIG SUBANG JAYA', [
       item(1583, RICE_BIG, '1kg', 13.9),
     ])], note));
     expect(b.stores[0]).toMatchObject({
@@ -269,6 +284,8 @@ describe('buildBasket', () => {
       unitPrice: 13.9,
       lineTotal: 13.9,
       ingredient: 'rice',
+      estimated: false,
+      estimateSource: null,
     });
     expect(b.stores[0].subtotal).toBeCloseTo(13.9, 2);
     expect(b.sourceNote).toBe(note);
@@ -277,10 +294,142 @@ describe('buildBasket', () => {
 
   it('reports ingredients with no priced alias and never invents a line for them', () => {
     const plan = planWith([[ing('tofu', 100), ing('oats', 100)]]);
-    const b = buildBasket(plan, catalogOf([premise(1, 'NEARBY', [
+    const b = basketFor(plan, catalogOf([premise(1, 'NEARBY', [
       item(1964, OATS, '1kg', 10),
     ])]));
     expect(b.unpriced).toEqual(['tofu']);
     expect(b.stores.flatMap(s => s.lines).map(l => l.ingredient)).toEqual(['oats']);
+  });
+
+  // --- Phase 4: selected-subset pool, no widening, estimate ladder, invariants ---
+
+  it('selected: prices only the ticked subset and never widens (D-01)', () => {
+    const plan = planWith([[ing('rice', 500)]]);
+    const cheap = premise(1, 'CHEAP', [item(904, RICE_SMALL, '1kg', 5)]);
+    const expensive = premise(2, 'EXPENSIVE', [item(1583, RICE_BIG, '1kg', 50)]);
+    const catalog = catalogOf([cheap, expensive]);
+    const b = pricedBy(plan, catalog, [1], [cheap, expensive]);
+    expect(b.stores.map(s => s.premiseCode)).toEqual([1]);
+    expect(b.stores.every(s => [1].includes(s.premiseCode))).toBe(true);
+    expect(b.grandTotal).toBeCloseTo(5, 2);
+    // Unknown and duplicate codes are skipped/collapsed in selection order.
+    expect(pricedBy(plan, catalog, [999, 1, 1], [cheap, expensive])
+      .stores.map(s => s.premiseCode)).toEqual([1]);
+    // Empty selection is NOT default-all (D-01/D-05).
+    expect(pricedBy(plan, catalog, [], [cheap, expensive])).toEqual({
+      stores: [], grandTotal: 0, unpriced: [], confirmedTotal: 0,
+      estimatedTotal: 0, sourceNote: catalog.note,
+    });
+  });
+
+  it('widen: a districtCatalog-widened premises list never feeds the pool (D-01)', () => {
+    const plan = planWith([[ing('rice', 500)]]);
+    const chosen = premise(1, 'CHOSEN', [item(904, RICE_SMALL, '1kg', 7)]);
+    const widened = premise(2, 'WIDENED BY CATALOG', [item(1583, RICE_BIG, '1kg', 1)]);
+    const catalog = catalogOf([chosen, widened]); // catalog.premises contains the cheap outsider
+    const b = pricedBy(plan, catalog, [1], [chosen]); // areaShops has only the ticked shop
+    expect(b.stores.map(s => s.premiseCode)).toEqual([1]);
+    expect(b.grandTotal).toBeCloseTo(7, 2); // not the widened RM 1 price
+  });
+
+  it('estimate: an unticked area shop yields a labelled area average, counted once', () => {
+    const plan = planWith([[ing('rice', 500), ing('oats', 500)]]);
+    const ticked = premise(3178, 'TICKED', [item(904, RICE_SMALL, '500 g', 7)]);
+    const areaA = premise(5274, 'AREA A', [item(1964, OATS, '500 g', 10)]);
+    const areaB = premise(6001, 'AREA B', [item(1964, OATS, '500 g', 12)]);
+    const catalog = catalogOf([ticked, areaA, areaB]);
+    const b = pricedBy(plan, catalog, [3178], [ticked, areaA, areaB]);
+    const oats = b.stores.flatMap(s => s.lines).filter(l => l.ingredient === 'oats');
+    expect(oats).toHaveLength(1); // X counted once, not per lacking shop
+    expect(oats[0]).toMatchObject({
+      estimated: true, estimateSource: 'area', unit: '500 g', item: OATS,
+      itemCode: 1964, unitPrice: 11, lineTotal: 11,
+    });
+    expect(b.stores).toHaveLength(1); // estimate hosted on one ticked store, no new section
+    expect(b.stores[0].premiseCode).toBe(3178);
+    expect(b.stores[0].asOf).toBe('2026-11-25'); // real host date, never fabricated
+    expect(b.unpriced).toEqual([]); // stocked by an unticked area shop => estimated, not unpriced
+    expect(b.confirmedTotal).toBeCloseTo(7, 2);
+    expect(b.estimatedTotal).toBeCloseTo(11, 2);
+    expect(b.grandTotal).toBeCloseTo(18, 2);
+  });
+
+  it('estimated: a ticked shop that stocks the ingredient is confirmed, not estimated', () => {
+    const plan = planWith([[ing('rice', 500)]]);
+    const lacking = premise(1, 'LACKS RICE', [item(1964, OATS, '1kg', 9)]);
+    const stocking = premise(2, 'STOCKS RICE', [item(904, RICE_SMALL, '500 g', 6)]);
+    const catalog = catalogOf([lacking, stocking]);
+    const b = pricedBy(plan, catalog, [1, 2], [lacking, stocking]);
+    const rice = b.stores.flatMap(s => s.lines).filter(l => l.ingredient === 'rice');
+    expect(rice).toHaveLength(1);
+    expect(rice[0]).toMatchObject({ estimated: false, estimateSource: null, unitPrice: 6 });
+    expect(b.stores.find(s => s.premiseCode === 2)!.lines).toHaveLength(1);
+    expect(b.stores.find(s => s.premiseCode === 1)!.lines).toHaveLength(0);
+    expect(b.stores.find(s => s.premiseCode === 1)!.subtotal).toBe(0);
+    expect(b.estimatedTotal).toBeCloseTo(0, 2);
+  });
+
+  it('sums: subtotals, grand total, confirmed and estimated all round exactly', () => {
+    const plan = planWith([[ing('rice', 500), ing('oats', 500), ing('tofu', 100)]]);
+    const ticked = premise(3178, 'TICKED', [item(904, RICE_SMALL, '500 g', 7.33)]);
+    const area = premise(5274, 'AREA', [item(1964, OATS, '500 g', 11.11)]);
+    const catalog = catalogOf([ticked, area]);
+    const b = pricedBy(plan, catalog, [3178], [ticked, area]);
+    const round = (v: number) => Math.round((v + Number.EPSILON) * 100) / 100;
+    expect(b.grandTotal).toBe(round(b.stores.reduce((s, x) => s + x.subtotal, 0)));
+    for (const store of b.stores) {
+      expect(store.subtotal).toBe(round(store.lines.reduce((s, l) => s + l.lineTotal, 0)));
+      for (const line of store.lines) {
+        expect(Number.isFinite(line.lineTotal)).toBe(true);
+        expect(line.lineTotal).toBeGreaterThanOrEqual(0);
+        expect(line.lineTotal).toBe(round(line.lineTotal));
+      }
+    }
+    expect(b.confirmedTotal).toBe(round(b.stores.flatMap(s => s.lines)
+      .filter(l => !l.estimated).reduce((s, l) => s + l.lineTotal, 0)));
+    expect(b.estimatedTotal).toBe(round(b.stores.flatMap(s => s.lines)
+      .filter(l => l.estimated).reduce((s, l) => s + l.lineTotal, 0)));
+    expect(b.grandTotal).toBe(round(b.confirmedTotal! + b.estimatedTotal!));
+    expect(b.unpriced).toEqual(['tofu']); // no usable pack anywhere => excluded from total
+  });
+
+  it('renders every ticked store, including one with no assigned lines (RM 0.00)', () => {
+    const plan = planWith([[ing('rice', 500)]]);
+    const seller = premise(1, 'SELLER', [item(904, RICE_SMALL, '1kg', 10)]);
+    const empty = premise(2, 'EMPTY SHOP', [item(1964, OATS, '1kg', 9)]);
+    const catalog = catalogOf([seller, empty]);
+    const b = pricedBy(plan, catalog, [1, 2], [seller, empty]);
+    expect(b.stores.map(s => s.premiseCode)).toEqual([1, 2]);
+    expect(b.stores[1].lines).toEqual([]);
+    expect(b.stores[1].subtotal).toBe(0);
+  });
+
+  it('returns an empty basket for an empty meal plan with no total', () => {
+    const catalog = catalogOf([premise(1, 'NEARBY', [item(1964, OATS, '1kg', 10)])]);
+    expect(basketFor(planWith([]), catalog)).toEqual({
+      stores: [], grandTotal: 0, unpriced: [], confirmedTotal: 0,
+      estimatedTotal: 0, sourceNote: catalog.note,
+    });
+  });
+
+  it('propagates a purchaseGrams failure for the App to catch', () => {
+    const plan = planWith([[ing('not-in-the-nutrition-table', 100)]]);
+    expect(() => basketFor(plan, catalogOf([])))
+      .toThrow(/No nutrition entry for ingredient/);
+  });
+
+  it('is pure and idempotent across repeated and parallel-looking invocations', () => {
+    const plan = planWith([[ing('rice', 500), ing('oats', 500)]]);
+    const ticked = premise(1, 'TICKED', [item(904, RICE_SMALL, '500 g', 7)]);
+    const area = premise(2, 'AREA', [item(1964, OATS, '500 g', 9)]);
+    const catalog = catalogOf([ticked, area]);
+    const before = JSON.stringify({ plan, premises: catalog.premises });
+    const a = pricedBy(plan, catalog, [1], [ticked, area]);
+    const b = pricedBy(plan, catalog, [1], [ticked, area]);
+    expect(a).toEqual(b);
+    expect(JSON.stringify({ plan, premises: catalog.premises })).toBe(before);
+    for (let i = 0; i < 5; i++) {
+      expect(pricedBy(plan, catalog, [1], [ticked, area])).toEqual(a);
+    }
   });
 });

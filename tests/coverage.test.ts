@@ -8,7 +8,8 @@ import { buildBasket } from '../src/lib/basket';
 import { districtCatalog, recipeSlotCoverage } from '../src/lib/catalog';
 import { generateWeekPlan } from '../src/lib/plan';
 import { calculateBudget } from '../src/lib/profile';
-import type { Profile } from '../src/lib/types';
+import { shopsForArea } from '../src/lib/shops';
+import type { Profile, SelectedArea } from '../src/lib/types';
 
 const data = priceData;
 const profile: Profile = {
@@ -49,9 +50,27 @@ describe('all districts', () => {
             `${state}/${district}/${day.day}`).toBe(true);
           expect(day.totalKcal, `${state}/${district}/${day.day}`).toBeGreaterThan(0);
         }
-        const basket = buildBasket(plan, catalog);
+        const area: SelectedArea = {
+          kind: 'district', key: `${state}|${district}`, label: district, state, district,
+        };
+        const areaShops = shopsForArea(area);
+        // Tick every shop in this district: a non-empty selected pool is what
+        // keeps thin districts from silently falling through to an RM 0 basket.
+        const selectedCodes = areaShops.map(shop => shop.premiseCode);
+        const basket = buildBasket(plan, catalog, selectedCodes, areaShops);
         expect(basket.grandTotal, `${state}/${district}`).toBeGreaterThan(0);
         expect(basket.sourceNote, `${state}/${district}`).toBe(catalog.note);
+        // Arithmetic + selected-only invariants hold across all 165 districts.
+        const round = (v: number) => Math.round((v + Number.EPSILON) * 100) / 100;
+        expect(basket.grandTotal, `${state}/${district} sum of subtotals`)
+          .toBe(round(basket.stores.reduce((sum, store) => sum + store.subtotal, 0)));
+        expect(basket.grandTotal, `${state}/${district} confirmed + estimated`)
+          .toBe(round(basket.confirmedTotal! + basket.estimatedTotal!));
+        expect(Number.isFinite(basket.grandTotal)).toBe(true);
+        expect(basket.grandTotal).toBeGreaterThanOrEqual(0);
+        expect(basket.stores.map(store => store.premiseCode), `${state}/${district} selected only`)
+          .toEqual(selectedCodes);
+        expect(basket.unpriced).toEqual([...new Set(basket.unpriced)].sort());
       }
     }
   });

@@ -258,3 +258,139 @@ describe('App shop-selection ephemerality', () => {
     expect(localStorage.getItem(STORAGE_KEY)).toBeNull();
   });
 });
+
+describe('App basket recomputation (D-07 / BASKET-01 / BASKET-02)', () => {
+  /** Start with a persisted plan and an already-revealed inline chooser. */
+  async function startWithChooser(
+    user: ReturnType<typeof userEvent.setup>,
+  ): Promise<ReturnType<typeof within>> {
+    render(<App />);
+    await user.click(screen.getByRole('button', { name: /start my plan/i }));
+    // Selecting an area reveals the chooser without submitting a location change.
+    await user.type(screen.getByLabelText(/search area by postcode or town/i), 'Batu Pahat');
+    await user.click(screen.getByRole('option', { name: /Batu Pahat.*Johor.*District area/ }));
+    expect(screen.getByRole('heading', { name: 'Shops in your area' })).toBeInTheDocument();
+    return within(screen.getByRole('region', { name: 'Settings' }));
+  }
+
+  function shoppingRegion(): ReturnType<typeof within> {
+    return within(screen.getByRole('region', { name: 'Shopping list' }));
+  }
+
+  it('selection recomputes only the basket: no setItem, no dialog, no plan/cheat change', async () => {
+    const user = userEvent.setup();
+    const settings = await startWithChooser(user);
+    const before = savedState();
+    const setItem = vi.spyOn(Storage.prototype, 'setItem');
+    try {
+      await user.click(settings.getAllByRole('checkbox')[0]);
+      expect(setItem, 'shop-only change writes nothing').not.toHaveBeenCalled();
+      expect(screen.getByText('1 selected')).toBeInTheDocument();
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+      const after = savedState();
+      expect(after.plan).toEqual(before.plan);
+      expect(after.profile).toEqual(before.profile);
+      expect(after.budget).toEqual(before.budget);
+      expect(after.cheatLog).toEqual(before.cheatLog);
+      expect(after.version).toBe(2);
+      // The derived basket changed even though storage did not.
+      expect(shoppingRegion().queryByRole('heading', { name: 'No shops selected' }))
+        .not.toBeInTheDocument();
+      expect(shoppingRegion().getByRole('article')).toBeInTheDocument();
+    } finally {
+      setItem.mockRestore();
+    }
+  });
+
+  it('renders the derived basket, never the persisted schema-compat basket', async () => {
+    const user = userEvent.setup();
+    const settings = await startWithChooser(user);
+    expect(shoppingRegion().getByRole('heading', { name: 'No shops selected' }))
+      .toBeInTheDocument();
+    expect(shoppingRegion().queryByText(/^Grand total:/)).not.toBeInTheDocument();
+    expect(savedState().basket, 'persisted basket still exists for schema compat')
+      .toHaveProperty('stores');
+
+    const shop = shopsForArea(DEFAULT_AREA)[0];
+    await user.click(settings.getAllByRole('checkbox')[0]);
+    expect(shoppingRegion().queryByRole('heading', { name: 'No shops selected' }))
+      .not.toBeInTheDocument();
+    expect(shoppingRegion().getByText(/^Grand total:/)).toBeInTheDocument();
+    expect(shoppingRegion().getByRole('article', {
+      name: `${titleCaseLabel(shop.premise)} basket`,
+    })).toBeInTheDocument();
+    const unselected = shopsForArea(DEFAULT_AREA)[1];
+    if (unselected) {
+      expect(shoppingRegion().queryByRole('article', {
+        name: `${titleCaseLabel(unselected.premise)} basket`,
+      })).not.toBeInTheDocument();
+    }
+  });
+
+  it('shows no total when the selection is cleared again (no silent add)', async () => {
+    const user = userEvent.setup();
+    const settings = await startWithChooser(user);
+    const box = settings.getAllByRole('checkbox')[0];
+    await user.click(box);
+    expect(shoppingRegion().getByText(/^Grand total:/)).toBeInTheDocument();
+    await user.click(box);
+    expect(shoppingRegion().getByRole('heading', { name: 'No shops selected' }))
+      .toBeInTheDocument();
+    expect(shoppingRegion().queryByText(/^Grand total:/)).not.toBeInTheDocument();
+  });
+
+  it('regeneration keeps meal plan, cheat day and logged kcal while totals recompute', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(screen.getByRole('button', { name: /start my plan/i }));
+    let week = weekRegion();
+    await user.selectOptions(week.getByLabelText(/cheat day/i), 'wednesday');
+    await user.click(week.getByRole('button', { name: /move and reset log/i }));
+    week = weekRegion();
+    await user.type(week.getByLabelText(/cheat kcal/i), '2500');
+    const before = savedState();
+
+    await user.type(screen.getByLabelText(/search area by postcode or town/i), 'Batu Pahat');
+    await user.click(screen.getByRole('option', { name: /Batu Pahat.*Johor.*District area/ }));
+    const settings = within(screen.getByRole('region', { name: 'Settings' }));
+    await user.click(settings.getAllByRole('checkbox')[0]);
+
+    const after = savedState();
+    expect(after.plan).toEqual(before.plan);
+    expect(after.profile.cheatDay).toBe('wednesday');
+    expect(after.cheatLog).toEqual(before.cheatLog);
+    expect(after.cheatLog.wednesday).toBe(2500);
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(weekRegion().getByLabelText(/cheat kcal/i)).toHaveValue(2500);
+  });
+
+  it('an area change clears the stale shop selection (D-08)', async () => {
+    const user = userEvent.setup();
+    const settings = await startWithChooser(user);
+    await user.click(settings.getAllByRole('checkbox')[0]);
+    expect(screen.getByText('1 selected')).toBeInTheDocument();
+    await user.clear(settings.getByLabelText(/search area by postcode or town/i));
+    await user.type(settings.getByLabelText(/search area by postcode or town/i), '47500');
+    await user.click(screen.getByRole('option', { name: /47500.*Selangor.*Petaling/ }));
+    expect(screen.getByText('0 selected')).toBeInTheDocument();
+    expect(shoppingRegion().getByRole('heading', { name: 'No shops selected' }))
+      .toBeInTheDocument();
+  });
+
+  it('rapid selection toggles never persist (probed concurrency)', async () => {
+    const user = userEvent.setup();
+    const settings = await startWithChooser(user);
+    const setItem = vi.spyOn(Storage.prototype, 'setItem');
+    try {
+      const box = settings.getAllByRole('checkbox')[0];
+      await user.click(box);
+      await user.click(box);
+      await user.click(box);
+      expect(setItem).not.toHaveBeenCalled();
+      expect(screen.getByText('1 selected')).toBeInTheDocument();
+      expect(shoppingRegion().getByText(/^Grand total:/)).toBeInTheDocument();
+    } finally {
+      setItem.mockRestore();
+    }
+  });
+});
