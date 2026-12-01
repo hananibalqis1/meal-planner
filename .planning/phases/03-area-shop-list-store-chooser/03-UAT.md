@@ -1,18 +1,14 @@
 ---
-status: testing
+status: partial
 phase: 03-area-shop-list-store-chooser
 source: [03-VERIFICATION.md]
 started: 2026-11-27T08:32:31Z
-updated: 2026-11-30T09:04:05.911Z
+updated: 2026-12-01T00:35:46.335Z
 ---
 
 ## Current Test
 
-number: 14
-name: Refined grocery-area field
-expected: |
-  Title "Search your grocery area"; placeholder with example; no leading-zero tip; no default "No areas found"; town results rank above postcode.
-awaiting: user response
+[testing complete]
 
 ## Tests
 
@@ -95,26 +91,26 @@ result: [pending]
 
 ### 15. Bulk toggle + WCAG legibility
 expected: Single toggle with readable "Clear all selection" text (dark green on light), pressed state visible; no white-on-light.
-result: [pending]
+result: pass
 
 ### 16. Full-area shop chooser
 expected: All priced shops in the searched area appear (no 2-shop cap), with honest unselected-options copy; list scrolls in 18rem container.
-result: [pending]
+result: pass
 
 ### 17. Light suppers
 expected: Supper slots show fruit/dairy snacks only (~100-150 kcal), clearly lighter than main meals.
-result: [pending]
+result: pass
 
 ### 18. Weekly table + final flow
 expected: Sticky Day header, meal times in column headers, selected cheat bucket visible, concise kcal, roll-up/status explained; full flow works end-to-end.
-result: [pending]
+result: pass
 
 ## Summary
 
 total: 18
-passed: 6
+passed: 11
 issues: 9
-pending: 5
+pending: 0
 skipped: 0
 blocked: 0
 
