@@ -18,8 +18,8 @@
 
 ### Basket & Provenance
 
-- [ ] **BASKET-01**: User sees the weekly basket priced only from the selected stores, with per-store subtotals and a grand total
-- [ ] **BASKET-02**: User sees explicit, non-crashing states for no shops found, no stores selected, and no coverage for an ingredient
+- [x] **BASKET-01**: User sees the weekly basket priced only from the selected stores, with per-store subtotals and a grand total
+- [x] **BASKET-02**: User sees explicit, non-crashing states for no shops found, no stores selected, and no coverage for an ingredient
 
 ### Data & Offline
 
@@ -68,8 +68,8 @@
 | AREA-03 | Phase 2 | Complete |
 | STORE-01 | Phase 3 | Complete |
 | STORE-02 | Phase 3 | Complete |
-| BASKET-01 | Phase 4 | Pending |
-| BASKET-02 | Phase 4 | Pending |
+| BASKET-01 | Phase 4 | Complete |
+| BASKET-02 | Phase 4 | Complete |
 | DATA-01 | Phase 1 | Complete |
 | DATA-02 | Phase 5 | Complete |
 

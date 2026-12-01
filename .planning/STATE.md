@@ -1,18 +1,18 @@
 ---
 gsd_state_version: "1.0"
-current_phase: 4
+current_phase: 04
 current_phase_name: Selected-Store Basket Pricing & Empty States
-status: executing
-stopped_at: Phase 4 UI-SPEC approved
-last_updated: "2026-12-01T08:20:47.256Z"
+status: verifying
+stopped_at: Completed 04-01-PLAN.md
+last_updated: "2026-12-01T08:53:46.139Z"
 last_activity: 2026-12-01
-last_activity_desc: Phase 3 complete, transitioned to Phase 4
-state_head: 2b75f7b65c213130e78ade7ff34f5ffc825cce1b
+last_activity_desc: Phase 04 execution started
+state_head: b60e09842096e610037b8f30bf95e665023f3918
 progress:
   total_phases: 5
   completed_phases: 3
   total_plans: 24
-  completed_plans: 23
+  completed_plans: 24
   percent: 60
 ---
 
@@ -23,14 +23,14 @@ progress:
 See: .planning/PROJECT.md (updated 2026-11-27)
 
 **Core value:** A user can trust that the groceries on their list are available at real shops near them, at prices that match their chosen area.
-**Current focus:** Phase 3 — Area Shop List & Store Chooser
+**Current focus:** Phase 04 — Selected-Store Basket Pricing & Empty States
 
 ## Current Position
 
-Phase: 4 (Selected-Store Basket Pricing & Empty States) — READY TO EXECUTE
-Plan: Not started
-Status: Ready to execute
-Last activity: 2026-12-01 — Phase 3 complete, transitioned to Phase 4
+Phase: 04 (Selected-Store Basket Pricing & Empty States) — EXECUTING
+Plan: 1 of 1
+Status: Phase complete — ready for verification
+Last activity: 2026-12-01 — Phase 04 execution started
 
 Progress: [██████░░░░] 60%
 
@@ -81,6 +81,7 @@ Progress: [██████░░░░] 60%
 | Phase 03 P15 | 3min | 3 tasks | 5 files |
 | Phase 03 P16 | 4 min | 2 tasks | 5 files |
 | Phase 03 P17 | 7 min | 2 tasks | 3 files |
+| Phase 04 P01 | 10min | 2 tasks | 10 files |
 
 ## Accumulated Context
 
@@ -155,6 +156,9 @@ Recent decisions affecting current work:
 - [Phase 03/15]: Supersedes the earlier capability-paragraph/leading-zero-tip decision recorded above: the area field now has one 'Search your grocery area' title, the capability and examples live only in the placeholder, the tip is removed, and 'No areas found' is gated on a non-empty zero-match query. `searchAreas` adds town rows before postcode rows, verified by a structural line-order gate because no town name in the current data contains digits. The aria-label, Enter guard, selection callbacks, storage shape and generated data remain byte-for-byte unchanged; the Phase 2 UI-SPEC was updated to match.
 - [Phase 03/16]: Both pressed affordances now use the existing #1b5e20 foreground on the #f1f8e9 selected tint (7.25:1) — no new palette value, `:disabled` rule or opacity dim — with `aria-pressed` as the sole style hook; `tests/contrast.test.ts` computes both ratios from the stylesheet source with a 4.5:1 floor because jsdom does not compute the cascade. The dead `cheat-bucket--selected` class is removed and the locked pair is recorded in the Phase 3 UI-SPEC. The test reads the stylesheet with `readFileSync` guarded by a single `@ts-expect-error` because `@types/node` is deliberately not installed (no new package, package.json unchanged).
 - [Phase 03/17]: All seven supper templates are now priceable fruit/dairy snacks at 114–143 kcal (lowest main meal 288), with `recipeKcal` as the only kcal source and `SUPPER_CAP`/`plan.ts` byte-for-byte unchanged. `tests/recipes.test.ts` pins seven suppers, the 100–160 kcal band, the fruit/yogurt/milk/oats allowlist and relative lightness. One template (bihun-sup-udang) uses low-fat yogurt + milk instead of papaya + milk so Perlis — whose premises stock only yogurt and milk — keeps a fully priceable supper slot across all 165 districts.
+- [Phase 04]: Basket pool is areaShops ∩ selectedCodes in selection order; never catalog.premises and empty selection is never default-all (D-01).
+- [Phase 04]: Estimates average identical real packs per D-02->D-03 order, round2, host on one ticked store, enter subtotals/grand and are split into estimatedTotal (D-03/D-04).
+- [Phase 04]: App derives basket with useMemo so shop-only changes persist nothing and leave plan, cheat day, cheat log and planVersion intact; safeBasket keeps persisted schema-compat with STATE_VERSION 2 (D-07).
 
 ### Pending Todos
 
@@ -176,6 +180,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-12-01T01:17:11.984Z
-Stopped at: Phase 4 UI-SPEC approved
-Resume file: .planning/phases/04-selected-store-basket-pricing-empty-states/04-UI-SPEC.md
+Last session: 2026-12-01T08:53:45.721Z
+Stopped at: Completed 04-01-PLAN.md
+Resume file: None
