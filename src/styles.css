@@ -376,7 +376,12 @@ a {
 .grand-total {
   font-size: 1.3rem;
   font-weight: 700;
-  margin: 0.5rem 0;
+  /* Single visual anchor: separated from the confirmed/estimated figures. */
+  margin: 1.5rem 0 0.5rem;
+}
+
+.summary-figures p {
+  margin: 0.35rem 0;
 }
 
 .as-of,
@@ -384,6 +389,23 @@ a {
 .attribution {
   font-size: 0.9rem;
   margin: 0.5rem 0;
+}
+
+/* Estimate meaning is text-first; the tint is a secondary cue only. */
+.estimate-note {
+  font-size: 0.9rem;
+  font-weight: 400;
+  color: #436b47;
+  margin: 0.5rem 0;
+}
+
+.empty-state,
+.basket-error {
+  padding: 0.75rem 1rem;
+}
+
+.basket-error {
+  color: #b71c1c;
 }
 
 .store-card h2 {
@@ -427,6 +449,18 @@ a {
 
 .basket-table td:nth-child(n + 3) {
   white-space: nowrap;
+}
+
+.basket-table tr.estimated {
+  background: #f1f8e9;
+}
+
+.estimate-label {
+  display: block;
+  font-size: 0.9rem;
+  font-weight: 400;
+  font-style: italic;
+  color: #436b47;
 }
 
 /* Week plan: horizontal scroll under 44rem with the day column pinned in view. */

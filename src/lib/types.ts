@@ -196,6 +196,9 @@ export interface DistrictCatalog {
   note: string;
 }
 
+/** Where a labelled estimate's average price came from (D-02 selected, D-03 area). */
+export type EstimateSource = 'selected' | 'area';
+
 export interface BasketLine {
   itemCode: number;
   item: string;
@@ -204,6 +207,10 @@ export interface BasketLine {
   unitPrice: number;
   lineTotal: number;
   ingredient: string;
+  /** Additive optional: true only for a labelled estimate (D-04). */
+  estimated?: boolean;
+  /** Additive optional: source of an estimated average, null for confirmed lines. */
+  estimateSource?: EstimateSource | null;
 }
 
 export interface StoreBasket {
@@ -221,4 +228,8 @@ export interface Basket {
   grandTotal: number;
   unpriced: string[];
   sourceNote: string;
+  /** Additive optional: round2 sum of confirmed lines (D-04). */
+  confirmedTotal?: number;
+  /** Additive optional: round2 sum of estimated lines (D-04). */
+  estimatedTotal?: number;
 }
