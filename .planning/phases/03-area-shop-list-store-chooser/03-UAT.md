@@ -1,9 +1,9 @@
 ---
-status: partial
+status: complete
 phase: 03-area-shop-list-store-chooser
 source: [03-VERIFICATION.md]
 started: 2026-11-27T08:32:31Z
-updated: 2026-12-01T00:35:46.335Z
+updated: 2026-12-01T00:36:52.888Z
 ---
 
 ## Current Test
@@ -87,7 +87,7 @@ result: pass
 
 ### 14. Refined grocery-area field
 expected: Title "Search your grocery area"; placeholder "Search by postcode or town, e.g. ..."; no leading-zero tip; no "No areas found" by default; town results rank above postcode.
-result: [pending]
+result: pass
 
 ### 15. Bulk toggle + WCAG legibility
 expected: Single toggle with readable "Clear all selection" text (dark green on light), pressed state visible; no white-on-light.
@@ -135,7 +135,7 @@ blocked: 0
 - gap_id: G-03-14
   truth: "User can choose from ALL priced shops available within the searched area; the 2-per-district cap is removed. This overrides the prior v1 ruling and requires a build-time pipeline + offline-bundle-size decision."
   status: resolved
-  resolved_by: final gap plans 03-12..03-17
+  resolved_by: 03-12-PLAN.md
   resolved_at: 2026-11-30
   reason: "User explicitly requested removing the 2-shop limit and showing all shops in the search area."
   severity: major
@@ -146,7 +146,7 @@ blocked: 0
 - gap_id: G-03-13
   truth: "Disabled/quick-log cheat buttons meet WCAG contrast, and supper meals are light (fruit/simple snacks with low kcal relative to main meals)."
   status: resolved
-  resolved_by: final gap plans 03-12..03-17
+  resolved_by: 03-16-PLAN.md
   resolved_at: 2026-11-30
   reason: "User reported disabled-button WCAG contrast failure and that supper suggestions look like heavy meals; wants fruit/simple low-kcal snacks."
   severity: major
@@ -157,7 +157,7 @@ blocked: 0
 - gap_id: G-03-12
   truth: "The bulk toggle button meets WCAG text contrast in both states, including 'Clear all selection' (no white text on a light background)."
   status: resolved
-  resolved_by: final gap plans 03-12..03-17
+  resolved_by: 03-16-PLAN.md
   resolved_at: 2026-11-30
   reason: "User reported white text on light background for the 'Clear all selection' state; WCAG contrast failure."
   severity: major
@@ -168,7 +168,7 @@ blocked: 0
 - gap_id: G-03-11
   truth: "Grocery area field title is 'Search your grocery area'; 'Search by postcode or town' with an example lives in the placeholder only; no leading-zero tip; 'No areas found' only after a text query with no matches; result ranking puts town matches before postcode matches."
   status: resolved
-  resolved_by: final gap plans 03-12..03-17
+  resolved_by: 03-15-PLAN.md
   resolved_at: 2026-11-30
   reason: "User reported four refinements to the just-shipped 03-07 copy/hierarchy fix."
   severity: major
@@ -179,7 +179,7 @@ blocked: 0
 - gap_id: G-03-10 (merged with G-03-8 for diagnosis — one UX confusion: 2-shop cap + unclear selection state)
   truth: "The area picker/shop list covers the full available premise dataset (or clearly explains the coverage limit), so users are not shown only 2 shops per area with no explanation."
   status: resolved
-  resolved_by: round-2 gap plans 03-07..03-11
+  resolved_by: 03-11-PLAN.md
   resolved_at: 2026-11-30
   reason: "User noticed only 2 shops per area and 0-area results despite many premises in the source data; root cause is the Phase 1 PREMISES_PER_DISTRICT=2 cap plus the ~16MB→2MB size trade-off, not a broken three-table join."
   severity: major
@@ -190,7 +190,7 @@ blocked: 0
 - gap_id: G-03-9
   truth: "Weekly plan table: sticky day-column header; meal-slot headers include suggested meal times; cheat-day CTA buttons show clear selected state; concise daily kcal display; weekly roll-up card and status tags are self-explanatory."
   status: resolved
-  resolved_by: round-2 gap plans 03-07..03-11
+  resolved_by: 03-10-PLAN.md
   resolved_at: 2026-11-30
   reason: "User reported five clarity issues on the weekly table (sticky header, meal times in headers, cheat CTA selected state, concise kcal, roll-up/Under tag explanation)."
   severity: major
@@ -201,7 +201,7 @@ blocked: 0
 - gap_id: G-03-8
   truth: "The shop chooser makes clear that visible shops are selectable options (not pre-selected suggestions) when zero shops are selected, and the app shows/explains the full set of shops available for an area rather than an unexplained two-shop cap."
   status: resolved
-  resolved_by: round-2 gap plans 03-07..03-11
+  resolved_by: 03-11-PLAN.md
   resolved_at: 2026-11-30
   reason: "User reported: with 0 selected, the visible shop list looks like suggestions rather than unselected options; only 2 shops display and the reason is not communicated."
   severity: major
@@ -212,7 +212,7 @@ blocked: 0
 - gap_id: G-03-7
   truth: "After a grocery area is entered, the 'Shops in your area' section is visible; bulk selection uses ONE toggle button labelled 'Select all shops' / 'Clear all selection' based on selection state."
   status: resolved
-  resolved_by: round-2 gap plans 03-07..03-11
+  resolved_by: 03-09-PLAN.md
   resolved_at: 2026-11-30
   reason: "User reported during re-check: button functions fine but UX needs enhancement — show shops section after area entry; merge the two bulk buttons into one label-changing toggle."
   severity: major
@@ -224,7 +224,7 @@ blocked: 0
 - gap_id: G-03-6
   truth: "Displayed address/label text uses correct punctuation spacing (a space after commas), in addition to normal title case."
   status: resolved
-  resolved_by: round-2 gap plans 03-07..03-11
+  resolved_by: 03-08-PLAN.md
   resolved_at: 2026-11-30
   reason: "User reported during re-check: clean up the text writing to a correct format, e.g. a space after ','"
   severity: minor
@@ -235,7 +235,7 @@ blocked: 0
 - gap_id: G-03-5
   truth: "Grocery area form copy and visual hierarchy clearly communicate that users can search by postcode OR town name, with information arranged in a readable order."
   status: resolved
-  resolved_by: round-2 gap plans 03-07..03-11
+  resolved_by: 03-07-PLAN.md
   resolved_at: 2026-11-30
   reason: "User reported during re-check: form copywriting makes user think they can only enter postcode; visual hierarchy of information and text is mixed up."
   severity: major
@@ -246,10 +246,10 @@ blocked: 0
 - gap_id: G-03-4
   truth: "MVP user-flow walk-through: choosing an area and pressing Enter must keep the user in the form with their context intact; data labels must not be ALL CAPS; the weekly plan is scannable as a table."
   status: resolved
-  resolved_by: round-2 gap plans 03-07..03-11
+  resolved_by: 03-04-PLAN.md
   resolved_at: 2026-11-30
   recheck_note: "Overflow passes but new copywriting/hierarchy issue reported during re-check of test 1; needs a fresh gap."
-  resolved_by: [03-04-PLAN.md, 03-05-PLAN.md, 03-06-PLAN.md]
+  resolved_by: 03-04-PLAN.md
   resolved_at: 2026-11-30
   reason: "User reported: User reported during UI check: (1) after typing a grocery area query and pressing Enter, the app navigates away to the dashboard/meal-plan summary, losing the user's context and with no way to go back to the form they were filling; (2) store names, addresses and item names are shown in ALL CAPS, which is distracting; (3) the weekly plan should be a table for easier scanning rather than a list of points."
   severity: major
