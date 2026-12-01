@@ -3,11 +3,11 @@ gsd_state_version: "1.0"
 current_phase: 4
 current_phase_name: Selected-Store Basket Pricing & Empty States
 status: planning
-stopped_at: Phase 4 context gathered
-last_updated: "2026-12-01T01:11:08.635Z"
+stopped_at: Phase 4 UI-SPEC approved
+last_updated: "2026-12-01T01:17:12.297Z"
 last_activity: 2026-12-01
 last_activity_desc: Phase 3 complete, transitioned to Phase 4
-state_head: ad7728274e3bb1e769dc521d76925dadefeef6a9
+state_head: b2d82b11e1f4b58a2911f5cfbfee679fff40a6ea
 progress:
   total_phases: 5
   completed_phases: 3
@@ -176,6 +176,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-12-01T01:11:07.896Z
-Stopped at: Phase 4 context gathered
-Resume file: .planning/phases/04-selected-store-basket-pricing-empty-states/04-CONTEXT.md
+Last session: 2026-12-01T01:17:11.984Z
+Stopped at: Phase 4 UI-SPEC approved
+Resume file: .planning/phases/04-selected-store-basket-pricing-empty-states/04-UI-SPEC.md
