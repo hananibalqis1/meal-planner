@@ -277,6 +277,40 @@ describe('App basket recomputation (D-07 / BASKET-01 / BASKET-02)', () => {
     return within(screen.getByRole('region', { name: 'Shopping list' }));
   }
 
+  /** Read the numeric part of a rendered money line such as "Subtotal: RM 12.30". */
+  function moneyOf(text: string): number {
+    return Number(text.replace(/[^\d.]/g, ''));
+  }
+
+  it('one ticked shop prices the basket end to end', async () => {
+    const user = userEvent.setup();
+    const settings = await startWithChooser(user);
+    const shops = shopsForArea(DEFAULT_AREA);
+    const ticked = shops[0];
+
+    // Tick exactly one shop through the existing controlled checkbox workflow.
+    await user.click(settings.getAllByRole('checkbox')[0]);
+    expect(screen.getByText('1 selected')).toBeInTheDocument();
+
+    const list = shoppingRegion();
+    const articles = list.getAllByRole('article');
+    expect(articles).toHaveLength(1);
+    expect(articles[0]).toHaveAccessibleName(`${titleCaseLabel(ticked.premise)} basket`);
+
+    // The one store section carries the subtotal and the single summary equals it.
+    const subtotal = moneyOf(within(articles[0]).getByText(/^Subtotal:/).textContent ?? '');
+    const grandTotal = moneyOf(list.getByText(/^Grand total:/).textContent ?? '');
+    expect(grandTotal).toBeGreaterThan(0);
+    expect(grandTotal).toBeCloseTo(subtotal, 2);
+
+    // No unticked premise is rendered (D-01: no silent widening).
+    for (const unticked of shops.slice(1)) {
+      expect(list.queryByRole('article', {
+        name: `${titleCaseLabel(unticked.premise)} basket`,
+      })).not.toBeInTheDocument();
+    }
+  });
+
   it('selection recomputes only the basket: no setItem, no dialog, no plan/cheat change', async () => {
     const user = userEvent.setup();
     const settings = await startWithChooser(user);
