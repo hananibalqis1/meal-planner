@@ -2,17 +2,17 @@
 gsd_state_version: "1.0"
 current_phase: 04
 current_phase_name: Selected-Store Basket Pricing & Empty States
-status: executing
-stopped_at: Completed 04-03-PLAN.md
-last_updated: "2026-12-02T05:20:46.870Z"
+status: verifying
+stopped_at: Completed 04-04-PLAN.md
+last_updated: "2026-12-02T06:33:01.855Z"
 last_activity: 2026-12-02
 last_activity_desc: Phase 04 execution started
-state_head: 3dbebef51ba623a7a1e0aead20039c4b1929e150
+state_head: b8ae0681bb289934d4b300a25df46b9a8b1dc08e
 progress:
   total_phases: 5
   completed_phases: 3
   total_plans: 27
-  completed_plans: 26
+  completed_plans: 27
   percent: 60
 ---
 
@@ -29,7 +29,7 @@ See: .planning/PROJECT.md (updated 2026-11-27)
 
 Phase: 04 (Selected-Store Basket Pricing & Empty States) — EXECUTING
 Plan: 4 of 4
-Status: Ready to execute
+Status: Phase complete — ready for verification
 Last activity: 2026-12-02 — Phase 04 execution started
 
 Progress: [██████░░░░] 60%
@@ -85,6 +85,7 @@ Progress: [██████░░░░] 60%
 | Phase 04 P01 | 5min | 2 tasks | 2 files |
 | Phase 04 P02 | 3min | 2 tasks | 4 files |
 | Phase 04 P03 | 3min | 2 tasks | 2 files |
+| Phase 04 P04 | 3 min | 2 tasks | 3 files |
 
 ## Accumulated Context
 
@@ -172,6 +173,10 @@ Recent decisions affecting current work:
 - [Phase 04-selected-store-basket-pricing-empty-states]: STATE_VERSION is the sole persisted version source; both App writers import it instead of duplicating version: 2 (IN-02).
 - [Phase 04-selected-store-basket-pricing-empty-states]: Shop-only toggles recompute only the derived basket; setItem, dialog, plan/cheat mutation and planVersion bumps are all forbidden and now named-test enforced.
 - [Phase 04-selected-store-basket-pricing-empty-states]: Regeneration preserves meals/cheat day/logged kcal for shop-only changes; a real cheat-day move remounts WeekPlanView and resets only the log; area change clears stale selection (D-08).
+- [Phase 04]: Kept the already-committed ordered empty/error branches intact; strengthened the six named tests to assert the approved copy verbatim rather than rewriting working production code.
+- [Phase 04]: Split Confirmed/Estimated summary figures into .label and .value spans while leaving asText() unchanged, so clipboard text still mirrors the screen line-for-line.
+- [Phase 04]: Fixed 04-VERIFICATION.md Gap 1 with a standalone .store-address rule plus overflow-wrap:anywhere inside the existing .store-card h2 and .ingredient blocks; no new palette value, component, dependency or runtime fetch.
+- [Phase 04]: Reused existing tokens only: #1b5e20 headings, #436b47 muted labels, #f1f8e9 tint, #ff8f00 focus ring and the inherited 1.3rem/700 grand total.
 
 ### Pending Todos
 
@@ -193,6 +198,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-12-02T05:20:46.615Z
-Stopped at: Completed 04-03-PLAN.md
+Last session: 2026-12-02T06:33:01.266Z
+Stopped at: Completed 04-04-PLAN.md
 Resume file: None
