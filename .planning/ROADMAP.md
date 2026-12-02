@@ -115,7 +115,7 @@ Plans:
   3. Every priced line still shows pack size, `as of` date and CC BY 4.0 source provenance.
   4. On the shopping-list screen, user sees a clear, non-crashing message when no shops are found, no stores are selected, or an ingredient has no coverage — and the basket never silently adds unselected stores.
   5. Regenerating the basket after a selection change keeps the user's meal plan and cheat day intact while recomputing totals.
-**Plans**: 2/4 plans executed in 3 waves (0/4 executed after replan)
+**Plans**: 3/4 plans executed in 3 waves (0/4 executed after replan)
 **UI hint**: yes
 
 Plans:
@@ -125,7 +125,7 @@ Wave 1
 
 Wave 2 *(blocked on Wave 1 completion)*
 - [x] 04-02-PLAN.md — Reachable selected-source estimate, area fallback, exact estimate labels in DOM and clipboard
-- [ ] 04-03-PLAN.md — D-07 isolation: shop-only changes persist nothing; regeneration preserves meals, cheat day and logged kcal
+- [x] 04-03-PLAN.md — D-07 isolation: shop-only changes persist nothing; regeneration preserves meals, cheat day and logged kcal
 
 Wave 3 *(blocked on Wave 2 completion)*
 - [ ] 04-04-PLAN.md — Ordered empty/unpriced/error states, provenance, typography and long-text wrapping backstop
@@ -153,5 +153,5 @@ Wave 3 *(blocked on Wave 2 completion)*
 | 1. Build-Time Area Index Pipeline | 3/3 | Complete    | 2026-11-27 |
 | 2. Area Search & Picker UI | 3/3 | Complete    | 2026-11-27 |
 | 3. Area Shop List & Store Chooser | 17/17 | Complete    | 2026-11-30 |
-| 4. Selected-Store Basket Pricing & Empty States | 2/4 | In Progress | - |
+| 4. Selected-Store Basket Pricing & Empty States | 3/4 | In Progress | - |
 | 5. Coverage, Size, Attribution & Offline Hardening | 0/TBD | Not started | - |

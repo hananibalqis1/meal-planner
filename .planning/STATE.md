@@ -3,16 +3,16 @@ gsd_state_version: "1.0"
 current_phase: 04
 current_phase_name: Selected-Store Basket Pricing & Empty States
 status: executing
-stopped_at: Completed 04-02-PLAN.md
-last_updated: "2026-12-02T05:14:52.390Z"
+stopped_at: Completed 04-03-PLAN.md
+last_updated: "2026-12-02T05:20:46.870Z"
 last_activity: 2026-12-02
 last_activity_desc: Phase 04 execution started
-state_head: b42fd93fbcb9ba038ce176469b2a211ae54a636d
+state_head: 3dbebef51ba623a7a1e0aead20039c4b1929e150
 progress:
   total_phases: 5
   completed_phases: 3
   total_plans: 27
-  completed_plans: 25
+  completed_plans: 26
   percent: 60
 ---
 
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-11-27)
 ## Current Position
 
 Phase: 04 (Selected-Store Basket Pricing & Empty States) — EXECUTING
-Plan: 3 of 4
+Plan: 4 of 4
 Status: Ready to execute
 Last activity: 2026-12-02 — Phase 04 execution started
 
@@ -84,6 +84,7 @@ Progress: [██████░░░░] 60%
 | Phase 04 P01 | 10min | 2 tasks | 10 files |
 | Phase 04 P01 | 5min | 2 tasks | 2 files |
 | Phase 04 P02 | 3min | 2 tasks | 4 files |
+| Phase 04 P03 | 3min | 2 tasks | 2 files |
 
 ## Accumulated Context
 
@@ -168,6 +169,9 @@ Recent decisions affecting current work:
 - [Phase 04]: The D-02 estimate is counted once on one ticked host (stores[0]) with no new store section, preserving sum(subtotals) = grandTotal and confirmed + estimated = grandTotal.
 - [Phase 04]: IN-01: an unknown or missing estimateSource renders the neutral 'estimated — average price' label instead of falsely claiming an area average.
 - [Phase 04]: Rewrote the obsolete full-coverage host test to the D-02 contract because 'every store has a line' contradicted the locked stores[0] host.
+- [Phase 04-selected-store-basket-pricing-empty-states]: STATE_VERSION is the sole persisted version source; both App writers import it instead of duplicating version: 2 (IN-02).
+- [Phase 04-selected-store-basket-pricing-empty-states]: Shop-only toggles recompute only the derived basket; setItem, dialog, plan/cheat mutation and planVersion bumps are all forbidden and now named-test enforced.
+- [Phase 04-selected-store-basket-pricing-empty-states]: Regeneration preserves meals/cheat day/logged kcal for shop-only changes; a real cheat-day move remounts WeekPlanView and resets only the log; area change clears stale selection (D-08).
 
 ### Pending Todos
 
@@ -189,6 +193,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-12-02T05:14:52.142Z
-Stopped at: Completed 04-02-PLAN.md
+Last session: 2026-12-02T05:20:46.615Z
+Stopped at: Completed 04-03-PLAN.md
 Resume file: None
