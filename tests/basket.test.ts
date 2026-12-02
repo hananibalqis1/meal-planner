@@ -432,4 +432,23 @@ describe('buildBasket', () => {
       expect(pricedBy(plan, catalog, [1], [ticked, area])).toEqual(a);
     }
   });
+
+  it('leaves plan, catalog, selectedCodes and areaShops byte-for-byte unchanged', () => {
+    const plan = planWith([[ing('rice', 500), ing('oats', 500)]]);
+    const ticked = premise(1, 'TICKED', [item(904, RICE_SMALL, '500 g', 7)]);
+    const area = premise(2, 'AREA', [item(1964, OATS, '500 g', 9)]);
+    const catalog = catalogOf([ticked, area]);
+    const selectedCodes = [1, 1, 999];
+    const areaShops = [ticked, area];
+    const before = JSON.stringify({ plan, catalog, selectedCodes, areaShops });
+    // Frozen inputs prove the builder only reads; it must copy, never sort in place.
+    Object.freeze(selectedCodes);
+    Object.freeze(areaShops);
+    Object.freeze(catalog.premises);
+    const first = buildBasket(plan, catalog, selectedCodes, areaShops);
+    const second = buildBasket(plan, catalog, selectedCodes, areaShops);
+    expect(first).toEqual(second);
+    expect(first.stores.map(store => store.premiseCode)).toEqual([1]);
+    expect(JSON.stringify({ plan, catalog, selectedCodes, areaShops })).toBe(before);
+  });
 });
