@@ -384,6 +384,18 @@ a {
   margin: 0.35rem 0;
 }
 
+/* Summary figures: 14px/600 label, 16px/600 value. The grand total below is
+   the only 700 weight in the basket and stays the single visual anchor. */
+.summary-figures .label {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.summary-figures .value {
+  font-size: 1rem;
+  font-weight: 600;
+}
+
 .as-of,
 .copy-status,
 .attribution {
@@ -408,8 +420,25 @@ a {
   color: #b71c1c;
 }
 
+/* Store headings and long-text backstops: wrap anywhere so a long premise,
+   address or ingredient name never forces horizontal page scroll. */
 .store-card h2 {
   margin-top: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.store-meta,
+.price-date {
+  font-size: 0.9rem;
+  font-weight: 400;
+}
+
+.store-address {
+  font-size: 0.9rem;
+  font-weight: 400;
+  overflow-wrap: anywhere;
 }
 
 .table-scroll {
@@ -504,6 +533,7 @@ a {
   display: block;
   font-size: 0.8rem;
   color: #436b47;
+  overflow-wrap: anywhere;
 }
 
 .subtotal {

@@ -208,8 +208,12 @@ export function ShoppingList({
 
       <div className="list-summary">
         <div className="summary-figures">
-          <p>Confirmed: {money(confirmed)}</p>
-          <p>Estimated: {money(estimated)}</p>
+          <p>
+            <span className="label">Confirmed:</span> <span className="value">{money(confirmed)}</span>
+          </p>
+          <p>
+            <span className="label">Estimated:</span> <span className="value">{money(estimated)}</span>
+          </p>
           <p className="estimate-note">Estimated prices are included in the grand total.</p>
           <p className="grand-total">Grand total: {money(basket.grandTotal)}</p>
         </div>

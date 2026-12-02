@@ -108,6 +108,17 @@ function labelPattern(value: string): RegExp {
   return new RegExp(escaped.replace(/\s+/g, '\\s+'));
 }
 
+/** Summary figures are a text-first .label span followed by a .value span. */
+function expectFigure(container: HTMLElement, label: string, value: string): void {
+  const figures = container.querySelector<HTMLElement>('.summary-figures')!;
+  const labelNode = within(figures).getByText(label);
+  const valueNode = within(figures).getByText(value);
+  expect(labelNode.className).toContain('label');
+  expect(valueNode.className).toContain('value');
+  expect(labelNode.compareDocumentPosition(valueNode) & Node.DOCUMENT_POSITION_FOLLOWING)
+    .toBeTruthy();
+}
+
 describe('ShoppingList', () => {
   it('shows store subtotals, the grand total and price provenance', () => {
     render(<ShoppingList basket={basket} />);
@@ -237,7 +248,7 @@ describe('ShoppingList', () => {
       configurable: true,
       value: { writeText },
     });
-    render(<ShoppingList basket={estimatedBasket} />);
+    const { container } = render(<ShoppingList basket={estimatedBasket} />);
 
     const label = 'estimated — average from shops in this area';
     expect(screen.getByText(label)).toBeInTheDocument();
@@ -248,8 +259,8 @@ describe('ShoppingList', () => {
     expect(row).toHaveTextContent('RM 8.50');
     expect(screen.getByText('Includes estimated prices — see the labels on each line.'))
       .toBeInTheDocument();
-    expect(screen.getByText('Confirmed: RM 34.90')).toBeInTheDocument();
-    expect(screen.getByText('Estimated: RM 8.50')).toBeInTheDocument();
+    expectFigure(container, 'Confirmed:', 'RM 34.90');
+    expectFigure(container, 'Estimated:', 'RM 8.50');
     expect(screen.getByText('Grand total: RM 43.40')).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: /copy list/i }));
@@ -323,8 +334,8 @@ describe('ShoppingList', () => {
     const summary = container.querySelector<HTMLElement>('.list-summary')!;
     expect(stores.compareDocumentPosition(summary) & Node.DOCUMENT_POSITION_FOLLOWING)
       .toBeTruthy();
-    expect(screen.getByText('Confirmed: RM 34.90')).toBeInTheDocument();
-    expect(screen.getByText('Estimated: RM 0.00')).toBeInTheDocument();
+    expectFigure(container, 'Confirmed:', 'RM 34.90');
+    expectFigure(container, 'Estimated:', 'RM 0.00');
     const grand = screen.getByText(/Grand total: RM 34.90/);
     expect(grand.className).toContain('grand-total');
     expect(within(summary).getByText(/Estimated prices are included in the grand total./))
