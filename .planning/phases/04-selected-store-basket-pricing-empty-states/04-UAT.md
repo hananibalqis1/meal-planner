@@ -1,19 +1,14 @@
 ---
-status: testing
+status: complete
 phase: 04-selected-store-basket-pricing-empty-states
 source: [04-01-SUMMARY.md]
 started: 2026-12-02T00:49:45Z
-updated: 2026-12-02T01:04:40Z
+updated: 2026-12-02T01:16:11.579Z
 ---
 
 ## Current Test
-<!-- OVERWRITE each test - shows where we are -->
 
-number: 8
-name: Basket tables and long labels do not clip or cause horizontal scroll at narrow widths
-expected: |
-  At a narrow viewport, basket tables stay inside their scroll container with no clipping, and long premise names, addresses and ingredient names wrap without causing horizontal page scroll. Estimate labels remain visible as text, not colour alone.
-awaiting: user response
+[testing complete]
 
 ## Tests
 
@@ -63,15 +58,17 @@ rationale: validation_failed — SUMMARY coverage entry D6 has an invalid verifi
 
 ### 8. Basket tables and long labels do not clip or cause horizontal scroll at narrow widths
 expected: At a narrow viewport, basket tables stay inside their scroll container with no clipping, and long premise names, addresses and ingredient names wrap without causing horizontal page scroll. Estimate labels remain visible as text, not colour alone.
-result: [pending]
+result: issue
+reported: "Allow table to be similar type with meal plan table where the first column is fixed, and the other column can be scrollable. Do not compact the column to be too narrow or too wide."
+severity: cosmetic
 rationale: Visual backstop from the approved 04-UI-SPEC; jsdom cannot measure overflow or layout.
 
 ## Summary
 
 total: 8
 passed: 5
-issues: 2
-pending: 1
+issues: 3
+pending: 0
 skipped: 0
 blocked: 0
 
@@ -92,5 +89,13 @@ blocked: 0
   reason: "User reported: Estimated price if RM0.00 dont need to show the info because no value to it, plus it requires a lot more things for user to read. Only show certain information when the value of that feature is needed."
   severity: minor
   test: 7
+  artifacts: []
+  missing: []
+- gap_id: G-04-8
+  truth: "At a narrow viewport, basket tables stay inside their scroll container with no clipping, and long premise names, addresses and ingredient names wrap without causing horizontal page scroll."
+  status: failed
+  reason: "User reported: Allow table to be similar type with meal plan table where the first column is fixed, and the other column can be scrollable. Do not compact the column to be too narrow or too wide."
+  severity: cosmetic
+  test: 8
   artifacts: []
   missing: []
