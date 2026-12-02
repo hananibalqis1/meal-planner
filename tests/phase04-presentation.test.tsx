@@ -1,0 +1,85 @@
+// Nyquist audit gap for 04-04-02: that plan task's <automated> command embeds
+// `# [HEAD=0 EXPECT>=1 @UNPINNED]` markers inline, so bash comments out every
+// gate after the first. This test makes the whole contract fail-detectable.
+// @ts-expect-error - @types/node is intentionally absent; fs is available at runtime.
+import { readFileSync } from 'node:fs';
+import { afterEach, describe, expect, it } from 'vitest';
+import { cleanup, render, screen } from '@testing-library/react';
+import ShoppingList from '../src/components/ShoppingList';
+import type { Basket } from '../src/lib/types';
+
+const css = readFileSync('src/styles.css', 'utf8');
+
+afterEach(() => {
+  cleanup();
+});
+
+function ruleBody(selector: string): string {
+  const start = css.indexOf(`${selector} {`);
+  if (start < 0) throw new Error(`Missing CSS rule: ${selector}`);
+  return css.slice(start, css.indexOf('}', start));
+}
+
+const basket: Basket = {
+  stores: [{
+    premiseCode: 1,
+    premise: 'TEST PREMISE WITH A VERY LONG NAME',
+    address: 'A VERY LONG ADDRESS THAT MUST WRAP AT NARROW WIDTHS',
+    premiseType: 'Supermarket',
+    asOf: '2026-11-01',
+    lines: [
+      {
+        itemCode: 100, item: 'TEST ITEM', unit: '1 kg', qty: 1,
+        unitPrice: 10, lineTotal: 10, ingredient: 'rice',
+        estimated: false, estimateSource: null,
+      },
+      {
+        itemCode: 101, item: 'TEST ESTIMATE', unit: '500 g', qty: 1,
+        unitPrice: 6, lineTotal: 6, ingredient: 'chicken',
+        estimated: true, estimateSource: 'selected',
+      },
+    ],
+    subtotal: 16,
+  }],
+  grandTotal: 16,
+  confirmedTotal: 10,
+  estimatedTotal: 6,
+  unpriced: [],
+  sourceNote: 'Test catalog note',
+};
+
+describe('04-04-02 presentation and long-text backstop', () => {
+  it('keeps the wrap and table-containment mechanisms in CSS', () => {
+    expect(ruleBody('.store-card h2')).toContain('overflow-wrap: anywhere');
+    expect(ruleBody('.store-address')).toContain('overflow-wrap: anywhere');
+    expect(ruleBody('.ingredient')).toContain('overflow-wrap: anywhere');
+    expect(ruleBody('.table-scroll')).toContain('overflow-x: auto');
+  });
+
+  it('keeps the approved summary typography with a sole bold grand total', () => {
+    expect(ruleBody('.store-card h2')).toMatch(/font-size:\s*1rem/);
+    expect(ruleBody('.store-card h2')).toMatch(/font-weight:\s*600/);
+    expect(ruleBody('.summary-figures .label')).toMatch(/font-size:\s*0?\.9rem/);
+    expect(ruleBody('.summary-figures .label')).toMatch(/font-weight:\s*600/);
+    expect(ruleBody('.summary-figures .value')).toMatch(/font-size:\s*1rem/);
+    expect(ruleBody('.summary-figures .value')).toMatch(/font-weight:\s*600/);
+    expect(ruleBody('.grand-total')).toMatch(/font-size:\s*1\.3rem/);
+    expect(ruleBody('.grand-total')).toMatch(/font-weight:\s*700/);
+  });
+
+  it('renders provenance, a text-first estimate label and a summary after the stores', () => {
+    const view = render(
+      <ShoppingList basket={basket} hasArea areaShopCount={1} selectedCount={1} />,
+    );
+    expect(screen.getByText('estimated — average from your selected shops')).toBeTruthy();
+    expect(screen.getByText('Price date: 2026-11-01')).toBeTruthy();
+    expect(screen.getByText('Test catalog note')).toBeTruthy();
+    expect(screen.getByText(/Grand total:/)).toBeTruthy();
+    expect(view.container.querySelector('.store-list ~ .list-summary')).not.toBeNull();
+    view.unmount();
+
+    render(<ShoppingList basket={basket} hasArea areaShopCount={1} selectedCount={0} />);
+    expect(screen.getByText('No shops selected')).toBeTruthy();
+    expect(screen.queryByText(/Grand total:/)).toBeNull();
+  });
+});
