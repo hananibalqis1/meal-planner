@@ -1,106 +1,78 @@
 ---
 phase: 04-selected-store-basket-pricing-empty-states
-reviewed: 2026-12-01T09:00:47Z
+reviewed: 2026-12-02T06:44:26Z
 depth: standard
-files_reviewed: 10
+files_reviewed: 8
 files_reviewed_list:
   - src/App.tsx
-  - src/components/ShoppingList.tsx
   - src/lib/basket.ts
-  - src/lib/types.ts
+  - src/components/ShoppingList.tsx
   - src/styles.css
   - tests/app.test.tsx
   - tests/basket.test.ts
-  - tests/coverage.test.ts
-  - tests/settings.test.tsx
+  - tests/phase04-presentation.test.tsx
   - tests/shoppinglist.test.tsx
 findings:
   critical: 0
-  warning: 1
-  info: 4
-  total: 5
+  warning: 2
+  info: 0
+  total: 2
   necessity: 1
 status: issues_found
 ---
 
 # Phase 4: Code Review Report
 
-**Reviewed:** 2026-12-01T09:00:47Z
+**Reviewed:** 2026-12-02T06:44:26Z
 **Depth:** standard
-**Files Reviewed:** 10
+**Files Reviewed:** 8
 **Status:** issues_found
 
 ## Summary
 
-Reviewed all 10 in-scope files against the locked decisions D-01…D-07 in `04-CONTEXT.md` and the approved `04-UI-SPEC.md`, cross-referencing the imported modules (`shops.ts`, `storage.ts`, `catalog.ts`, `nutrition.ts`, `packs.ts`, `display.ts`, `price-data.ts`) and the real 2,137-premise snapshot. `npx vitest run` is green (24 files, 235 tests) and `npx tsc -b` passes, but neither gates the two issues below: the D-02 selected-source estimate branch cannot be reached from any production code path, and the rendered-basket legacy fallbacks guard state that no caller can supply. No security issues, crashes, or data-loss risks were found — all state writes go through `saveState` under one key, all external labels are React-escaped text, there is no `eval`/network/`innerHTML`, and the empty/error states are ordered so no misleading total is shown. Necessity review was performed at standard depth.
+Reviewed the eight source/test files changed across plans 04-01…04-04 (`c1d41c9..aa8928f`), cross-referencing `src/lib/types.ts`, `src/lib/shops.ts`, `src/lib/storage.ts`, `src/lib/catalog.ts`, the approved `04-UI-SPEC.md`, `04-CONTEXT.md` and the four plan summaries. `npm test` is green (25 files / 243 tests) and `npm run build` (`tsc -b && vite build`) succeeds; neither gate covers the two findings below.
+
+The prior review's four substantive findings were verified and confirmed fixed in the current tree: WR-01 (dead D-02 branch) is resolved by the `.some()` → `.every()` confirmed-classification change at `basket.ts:306-307` plus the live `estimateSource: 'selected'` path at `:327-332`; IN-01 by the neutral `estimateLabel` third branch (`ShoppingList.tsx:32-37`); IN-02 by importing and using `STATE_VERSION` in both App writers (`App.tsx:14,77,116`); and IN-03 by the scoped summary/store typography rules. The D-02/D-03/D-04 arithmetic invariants (`confirmed + estimated = grand total`, `sum(subtotals) = grand total`, counted-once) are pinned by `tests/basket.test.ts:423-445` and hold. No security issues were found: no `eval`, `innerHTML`, network calls, hardcoded secrets or injection sinks; all user/price text is React-escaped; the clipboard path is fail-soft; state writes remain confined to `saveState` under one key; and the defensive error never renders raw exception text.
+
+Two issues remain. The approved typography contract is still violated by the pre-existing `.subtotal` 700 weight, which the phase's new CSS comment and "sole bold grand total" test incorrectly claim to have closed (WR-01). The `sumLines` legacy-basket fallback still guards a state no caller can produce (WR-02, necessity). Necessity review was performed at standard depth; no structural findings or external-reviewer evidence were supplied for this pass.
 
 ## Narrative Findings (AI reviewer)
 
 ## Warnings
 
-### WR-01: D-02 "average from your selected shops" estimate can never be emitted
+### WR-01: Per-store subtotal still renders at 700 — approved typography contract not met
 
-**File:** `src/lib/basket.ts:304-347` (supporting: `src/lib/basket.ts:137-138`, `src/components/ShoppingList.tsx:32-36`)
-**Issue:** Locked decision D-02 (`04-CONTEXT.md:18`) and the approved contract (`04-UI-SPEC.md:94,126,138`; `04-VALIDATION.md:56`) require that when a ticked shop lacks an ingredient, the app shows an estimate averaged across the *selected* shops that stock it, labelled `estimated — average from your selected shops` (`estimateSource: 'selected'`). `buildBasket` makes that branch unreachable:
-
-- `confirmedNames` (`:304-307`) classifies any ingredient with a usable pack at **any** ticked shop as confirmed, and `candidateFor` (`:307-316`) assigns it to the cheapest ticked stocker. `bestChoice` returns non-null whenever `offers.length > 0 && need > 0` (`:138`), so an ingredient stocked by even one selected shop is never estimated.
-- The estimate loop (`:318-331`) therefore only sees ingredients that **no** ticked shop stocks, so `selectedPool` (`:325-326`) is empty and `estimateSource` is unconditionally `'area'` (`:330`). The only other case, `need <= 0`, makes `bestChoice` return `null` at both `:138` and `:336`, so no `'selected'` line is produced there either. The comment at `:322-324` explicitly concedes this.
-- A runtime probe confirms all three reachable cases: both ticked → confirmed at the stocking shop; only the stocking shop ticked → confirmed; only the non-stocking shop ticked → `estimated: true, estimateSource: 'area'`.
-
-The D-02 label is exercised only by a hand-built component fixture (`tests/shoppinglist.test.tsx:252-267`); no `buildBasket` test asserts a `'selected'` source. Users therefore never see a state the phase's validation map lists as required. This is a deliberate reconciliation in `04-RESEARCH.md` A1 (preserving `Σ subtotals = grand total` and X-counted-once), so the arithmetic itself is sound — the gap is that the approved UI promise is not implemented and the dead branch is retained as if it were.
-
-**Fix:** Pick one and make code, spec, and tests agree:
-```ts
-// Option A — actually emit D-02 within the arithmetic-safe model:
-// when only a strict subset of ticked shops stocks the ingredient, keep it
-// counted once on the deterministic host store, but price it from the
-// selected stockers' average and set estimateSource = 'selected'.
-// Then add a buildBasket test with shops [stocks, lacks] both ticked that
-// asserts estimateSource === 'selected' (not just a ShoppingList fixture).
-
-// Option B — accept A1 and stop promising D-02:
-// delete the unreachable selectedPool/estimateSource='selected' branch
-// (basket.ts:325-326,330) and amend 04-CONTEXT.md D-02 / 04-UI-SPEC.md:94,138
-// and 04-VALIDATION.md:56 so the UI does not advertise a label the app
-// can never render.
-```
-
-## Info
-
-### IN-01: `estimateLabel` silently asserts "area" for an unknown estimate source
-
-**File:** `src/components/ShoppingList.tsx:32-36`
-**Issue:** `BasketLine.estimateSource` is optional (`src/lib/types.ts:213`), and `estimateLabel` returns the area-shops label for both `'area'` and `null`/`undefined`. Any estimated line lacking an explicit source is presented as a definite claim that the average came from area shops — potentially false. `buildBasket` always sets the field today (`src/lib/basket.ts:313,346`), so this is a latent hazard rather than a live defect.
-**Fix:** Add a neutral third branch, e.g. `return source === 'selected' ? ... : source === 'area' ? ... : 'estimated — average price';`, and consider a discriminated `BasketLine` type that makes `estimateSource` mandatory whenever `estimated` is true.
-
-### IN-02: `App.tsx` hardcodes the state version instead of using `STATE_VERSION`
-
-**File:** `src/App.tsx:77,116`
-**Issue:** Both writes use the literal `version: 2`, while `src/lib/storage.ts:4` exports `STATE_VERSION = 2` as the single source of truth used by `isAppState` (`:111`) and `migrateLegacy` (`:152`). A future version bump would leave App persisting a version the loader rejects, silently resetting user plans on reload.
-**Fix:** `import { loadState, saveState, STATE_VERSION } from './lib/storage';` and write `version: STATE_VERSION` in both `persist` calls (typing `AppState.version` as `typeof STATE_VERSION` keeps them in lockstep).
-
-### IN-03: Summary and store typography deviate from the approved UI-SPEC
-
-**File:** `src/styles.css:34-36,66-72,383-385`
-**Issue:** `04-UI-SPEC.md:60` prescribes store name 16px/600, address / `as of` / estimate notes 14px/400, and summary labels 14px/600 with figures 16px/600, with 700 reserved for the inherited `.grand-total`. Implementation: `h2` is `1.2rem` with the browser's default 700 weight (inherited by `.store-card h2`), `.store-meta`/`.store-address`/`.price-date` inherit 16px/400, and `.summary-figures p` has only a margin (so "Confirmed:" and "Estimated:" render at 16px/400). The visual contract is not met even though copy and structure are.
-**Fix:** Scope tokens rather than touching global `h2`, e.g.
+**File:** `src/styles.css:539-540` (supporting: `src/components/ShoppingList.tsx:201`, `src/styles.css:387-397,423-442`, `tests/phase04-presentation.test.tsx:52-59`, `.planning/phases/04-selected-store-basket-pricing-empty-states/04-UI-SPEC.md:60,80`, `04-04-SUMMARY.md:36`)
+**Issue:** The approved UI-SPEC prescribes "per-store subtotals stay at 16px/600 and must never be styled larger or bolder than the grand total" and states that weights are limited to 400/600 with `.grand-total` being "the only 700 in scope". Plan 04-04 explicitly claims "`.grand-total` remains the only 700 weight" and adds a CSS comment saying exactly that (`src/styles.css:387-388`). But `.subtotal { font-weight: 700; }` is unchanged at `src/styles.css:539-540`, and that class is applied to every per-store subtotal (`ShoppingList.tsx:201`). The new "sole bold grand total" gate in `tests/phase04-presentation.test.tsx:52-59` only asserts `.grand-total` is 700; it never asserts `.subtotal` is 600, so the contract violation passes every automated check. This is a documented contract deviation, not a style preference — the spec uses prescriptive "must" language and the phase asserts compliance it does not achieve.
+**Fix:**
 ```css
-.store-card h2 { font-size: 1rem; font-weight: 600; }
-.store-meta, .store-address, .price-date { font-size: .9rem; font-weight: 400; }
-.summary-figures .label { font-size: .9rem; font-weight: 600; }
-.summary-figures .value { font-size: 1rem; font-weight: 600; }
+/* src/styles.css:539 — make the grand total genuinely the sole 700 weight */
+.subtotal {
+  font-weight: 600;
+  text-align: right;
+  margin: 0.5rem 0 0;
+}
 ```
-and split the combined `<p>Confirmed: {money(confirmed)}</p>` text into labelled spans, keeping `.grand-total` as the only 700.
+And close the test gap so the claim is fail-detectable:
+```ts
+// tests/phase04-presentation.test.tsx, 'keeps the approved summary typography…'
+expect(ruleBody('.subtotal')).toMatch(/font-weight:\s*600/);
+```
 
-### IN-04: Necessity — `sumLines` legacy-total fallback guards a state no caller can produce
+### WR-02: Impossible-state guard — `sumLines` legacy-total fallback cannot fire
 
-**File:** `src/components/ShoppingList.tsx:38-44,135-136`
+**File:** `src/components/ShoppingList.tsx:40-45,71-72,136-137`
 **Category:** necessity
-**Issue:** The helper exists for "older baskets that predate the additive optional totals," but the only production caller (`src/App.tsx:48-55`) always passes the freshly derived result of `buildBasket`, which sets `confirmedTotal` and `estimatedTotal` unconditionally in both branches (`src/lib/basket.ts:44` for empty baskets, `:366-367` for priced ones). The persisted `state.basket` is deliberately never rendered (`src/App.tsx:74,104-107`), and no other source imports `ShoppingList` (grep confirms a single call site). Even the component tests supply both fields in every fixture. The premise the fallback defends against therefore cannot occur in this stack (phantom requirement / generality without instantiation).
-**Fix:** Remove `sumLines` and read the totals directly (`basket.confirmedTotal ?? 0`, `basket.estimatedTotal ?? 0`), or narrow the rendered-basket type so both fields are required while keeping them optional only in the persisted `Basket` schema. If legacy rendering is truly intended, add a test that feeds a totals-less basket through the real App path; otherwise document that all rendered baskets are freshly derived.
+**Issue:** `sumLines` exists to support "older baskets that predate the additive optional totals," but that state cannot occur in this stack. `buildBasket` sets both `confirmedTotal` and `estimatedTotal` on every return path — `emptyBasket` at `src/lib/basket.ts:38-47` and the priced return at `:363-370` — and `safeBasket` (`:374-385`) only delegates to it. `ShoppingList`'s sole production caller (`src/App.tsx:48-55,143-149`) always passes the freshly derived basket; the persisted `state.basket` is deliberately computed for schema compatibility only and never rendered (`App.tsx:74,107`). Both consumers of the fallback (DOM at `:136-137` and clipboard at `:71-72`) therefore always take the left side of `??`. This is a generality-without-instantiation / impossible-state guard: real code runs on every render but defends against nothing. (Carried over as open from the prior review's IN-04; still present after 04-04.)
+**Fix:** Remove `sumLines` and read the totals directly, or narrow the rendered-basket type so the totals are required while leaving them optional only in the persisted `Basket` schema:
+```ts
+const confirmed = basket.confirmedTotal ?? 0;
+const estimated = basket.estimatedTotal ?? 0;
+```
+If legacy rendering is genuinely intended, add a test that feeds a totals-less basket through the real `App` path; otherwise document that all rendered baskets are freshly derived.
 
 ---
 
-_Reviewed: 2026-12-01T09:00:47Z_
+_Reviewed: 2026-12-02T06:44:26Z_
 _Reviewer: the agent (gsd-code-reviewer)_
 _Depth: standard_
