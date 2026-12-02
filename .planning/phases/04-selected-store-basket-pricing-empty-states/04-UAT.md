@@ -3,16 +3,16 @@ status: testing
 phase: 04-selected-store-basket-pricing-empty-states
 source: [04-01-SUMMARY.md]
 started: 2026-12-02T00:49:45Z
-updated: 2026-12-02T00:56:39Z
+updated: 2026-12-02T01:04:40Z
 ---
 
 ## Current Test
 <!-- OVERWRITE each test - shows where we are -->
 
-number: 7
-name: Provenance, pack size, as-of dates, CC BY 4.0 and clipboard parity preserved with estimate labels
+number: 8
+name: Basket tables and long labels do not clip or cause horizontal scroll at narrow widths
 expected: |
-  Every priced line still shows pack size, "as of" date and CC BY 4.0 attribution. Copying the list includes the same estimate labels and Confirmed/Estimated/Grand-total breakdown shown on screen. Verbatim snapshot values are title-cased only at the display boundary.
+  At a narrow viewport, basket tables stay inside their scroll container with no clipping, and long premise names, addresses and ingredient names wrap without causing horizontal page scroll. Estimate labels remain visible as text, not colour alone.
 awaiting: user response
 
 ## Tests
@@ -56,7 +56,9 @@ rationale: validation_failed — SUMMARY coverage entry D5 has an invalid verifi
 
 ### 7. Provenance, pack size, as-of dates, CC BY 4.0 and clipboard parity preserved with estimate labels
 expected: Every priced line still shows pack size, "as of" date and CC BY 4.0 attribution. Copying the list includes the same estimate labels and Confirmed/Estimated/Grand-total breakdown shown on screen. Verbatim snapshot values are title-cased only at the display boundary.
-result: [pending]
+result: issue
+reported: "Estimated price if RM0.00 dont need to show the info because no value to it, plus it requires a lot more things for user to read. Only show certain information when the value of that feature is needed."
+severity: minor
 rationale: validation_failed — SUMMARY coverage entry D6 has an invalid verification kind ("component"); treated as a human checkpoint, never dropped.
 
 ### 8. Basket tables and long labels do not clip or cause horizontal scroll at narrow widths
@@ -68,8 +70,8 @@ rationale: Visual backstop from the approved 04-UI-SPEC; jsdom cannot measure ov
 
 total: 8
 passed: 5
-issues: 1
-pending: 2
+issues: 2
+pending: 1
 skipped: 0
 blocked: 0
 
@@ -82,5 +84,13 @@ blocked: 0
   reason: "User reported: I still can click [ Start my plan ] even though i dont choose any grocery area. And if i did choose the grocery area but not select any stores.. still also can click the button and preview the meal plan. There's no empty states happens for all these empty state scenarios. Only the shopping list shows \"No shops selected\"."
   severity: major
   test: 6
+  artifacts: []
+  missing: []
+- gap_id: G-04-7
+  truth: "Every priced line still shows pack size, \"as of\" date and CC BY 4.0 attribution; copying the list includes the same estimate labels and Confirmed/Estimated/Grand-total breakdown shown on screen."
+  status: failed
+  reason: "User reported: Estimated price if RM0.00 dont need to show the info because no value to it, plus it requires a lot more things for user to read. Only show certain information when the value of that feature is needed."
+  severity: minor
+  test: 7
   artifacts: []
   missing: []
