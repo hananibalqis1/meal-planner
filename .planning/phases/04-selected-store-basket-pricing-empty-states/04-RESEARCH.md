@@ -744,7 +744,7 @@ decisions (CONTEXT 04, UI-SPEC 04, CONTEXT 03, UI-SPEC 03, STATE, REQUIREMENTS, 
 
 ---
 
-## Open Questions
+## Open Questions (RESOLVED)
 
 1. **D-02 literal vs arithmetic (see A1).**
    - What we know: locked D-02 wording + locked arithmetic invariants + no-silent-stores + X-once.
@@ -753,21 +753,33 @@ decisions (CONTEXT 04, UI-SPEC 04, CONTEXT 03, UI-SPEC 03, STATE, REQUIREMENTS, 
    - Recommendation: adopt my reconciliation (defaults in **Assumptions Log A1**); if user/planner wants
      literal per-store lists, explicitly **relax** `Σ subtotals=grand`/`confirmed+estimated=grand`. Needs
      user confirmation before locking. **Marked [ASSUMED]-style; not presented as verified.**
+   - RESOLVED: adopted by 04-02-PLAN.md Task 1 via review WR-01 Option A — a ticked shop lacking an
+     ingredient that another ticked shop stocks emits a labelled estimateSource 'selected' with the D-02
+     average, satisfying D-02 while keeping the locked arithmetic invariants (Σ subtotals = grand,
+     confirmed + estimated = grand).
 
 2. **`sourceNote` under selected-only pricing (see A5).**
    - What we know: `catalog.note` currently verbatim; `catalog` may note meal-plan widening.
    - What's unclear: add a separate pricing-source line vs reuse.
    - Recommendation: keep verbatim for minimal change; optionally add honest "priced from N selected shops".
+   - RESOLVED: kept verbatim `catalog.note`; the A5 ambiguity is carried as a flagged assumption in
+     04-01-PLAN.md "Flagged assumptions" (Research A5) and is not minted as a must_haves predicate.
 
 3. **Estimated-line `asOf` (provenance).**
    - What we know: estimated price derives from real shops' snapshot `asOf`.
    - What's unclear: which `asOf` to show on an estimated line (hosting ticked shop has no own record for X).
    - Recommendation: show `as of` from source pool shop(s) / store section; never fabricate a date; keep CC BY 4.0.
+   - RESOLVED: 04-02-PLAN.md must_haves truth pins that every estimated line keeps a real pack size,
+     as-of date and verbatim item code/item/unit with a visible source-pool label; no date is fabricated and
+     CC BY 4.0 attribution is preserved.
 
 4. **Phase-3 stale-selection edge on area change.**
    - What we know: `selectArea` resets selection `[]` (Settings.tsx:86); `shopsForArea` verbatim key; unknown
      codes skipped (shops.ts D-03). App-level: filter selection to current `areaShops`.
    - Recommendation: filter `selectedShops` to `areaShops`; render no-old-area sections.
+   - RESOLVED: 04-03-PLAN.md Task 2 pins the D-08 behaviour with the named test
+     'an area change clears the stale shop selection (D-08)' — selectArea clears old-area ticked codes and
+     no old-area store article is rendered.
 
 ---
 
