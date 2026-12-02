@@ -93,6 +93,15 @@ const estimatedBasket: Basket = {
   unpriced: [],
 };
 
+/** Approved 04-UI-SPEC copy, asserted verbatim so wording cannot drift silently. */
+const COPY = {
+  noArea: 'Your shopping list needs a grocery area before prices can be found. Set one in Settings, then come back here.',
+  noShopsFound: 'No shops are included for this area in the offline snapshot. Try a nearby town or district in Settings, then tick the shops you visit.',
+  noShopsSelected: "Tick the shops you actually visit in Settings. We'll price your basket only from those shops, and no total is shown until at least one is selected.",
+  planEmpty: 'Generate a weekly meal plan first. There are no ingredients to price yet.',
+  basketError: "We couldn't price your basket. Check your grocery area and selected shops in Settings, then try again.",
+} as const;
+
 /** Formatted label as a regex so Testing Library's whitespace collapsing still matches. */
 function labelPattern(value: string): RegExp {
   const escaped = titleCaseLabel(value).trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -214,6 +223,7 @@ describe('ShoppingList', () => {
     render(<ShoppingList basket={{ ...basket, stores: [], grandTotal: 0 }} />);
     expect(screen.getByRole('heading', { name: 'No shops found in this area' }))
       .toBeInTheDocument();
+    expect(screen.getByText(COPY.noShopsFound)).toBeInTheDocument();
     expect(screen.queryByText(/Grand total/i)).not.toBeInTheDocument();
     expect(screen.queryAllByText(/subtotal/i)).toHaveLength(0);
   });
@@ -340,8 +350,7 @@ describe('ShoppingList', () => {
     render(<ShoppingList basket={basket} hasArea={false} />);
     expect(screen.getByRole('heading', { name: 'Choose a grocery area first' }))
       .toBeInTheDocument();
-    expect(screen.getByText(/Your shopping list needs a grocery area before prices can be found\./))
-      .toBeInTheDocument();
+    expect(screen.getByText(COPY.noArea)).toBeInTheDocument();
     expect(screen.getByRole('status')).toHaveTextContent(/Set one in Settings/);
     expect(screen.queryByText(/Grand total/i)).not.toBeInTheDocument();
   });
@@ -350,8 +359,7 @@ describe('ShoppingList', () => {
     render(<ShoppingList basket={{ ...basket, stores: [], grandTotal: 0 }}
       areaShopCount={2} selectedCount={0} />);
     expect(screen.getByRole('heading', { name: 'No shops selected' })).toBeInTheDocument();
-    expect(screen.getByText(/Tick the shops you actually visit in Settings\./))
-      .toBeInTheDocument();
+    expect(screen.getByText(COPY.noShopsSelected)).toBeInTheDocument();
     expect(screen.getByRole('status')).toHaveTextContent(/no total is shown/);
     expect(screen.queryByText(/Grand total/i)).not.toBeInTheDocument();
     expect(screen.queryByRole('article')).not.toBeInTheDocument();
@@ -361,6 +369,7 @@ describe('ShoppingList', () => {
     render(<ShoppingList basket={basket} areaShopCount={0} selectedCount={0} />);
     expect(screen.getByRole('heading', { name: 'No shops found in this area' }))
       .toBeInTheDocument();
+    expect(screen.getByText(COPY.noShopsFound)).toBeInTheDocument();
     expect(screen.getByRole('status'))
       .toHaveTextContent(/Try a nearby town or district in Settings/);
     expect(screen.queryByText(/Grand total/i)).not.toBeInTheDocument();
@@ -370,6 +379,7 @@ describe('ShoppingList', () => {
     render(<ShoppingList basket={basket} planEmpty />);
     expect(screen.getByRole('heading', { name: 'Your meal plan is empty' }))
       .toBeInTheDocument();
+    expect(screen.getByText(COPY.planEmpty)).toBeInTheDocument();
     expect(screen.getByRole('status'))
       .toHaveTextContent(/Generate a weekly meal plan first\./);
     expect(screen.queryByText(/Grand total/i)).not.toBeInTheDocument();
@@ -377,9 +387,7 @@ describe('ShoppingList', () => {
 
   it('error: a null basket renders the documented alert, never raw exception text', () => {
     render(<ShoppingList basket={null} />);
-    expect(screen.getByRole('alert')).toHaveTextContent(
-      "We couldn't price your basket. Check your grocery area and selected shops in Settings, then try again.",
-    );
+    expect(screen.getByRole('alert').textContent).toBe(COPY.basketError);
     expect(screen.queryByText(/No nutrition entry|TypeError|Error:/)).not.toBeInTheDocument();
     expect(screen.queryByText(/Grand total/i)).not.toBeInTheDocument();
   });
