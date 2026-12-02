@@ -5,7 +5,7 @@ import userEvent from '@testing-library/user-event';
 import { ShoppingList } from '../src/components/ShoppingList';
 import { titleCaseLabel } from '../src/lib/display';
 import { priceData } from '../src/lib/price-data';
-import type { Basket } from '../src/lib/types';
+import type { Basket, EstimateSource } from '../src/lib/types';
 
 afterEach(() => {
   cleanup();
@@ -264,6 +264,45 @@ describe('ShoppingList', () => {
       .toBeInTheDocument();
     expect(screen.queryByText('estimated — average from shops in this area'))
       .not.toBeInTheDocument();
+  });
+
+  it('estimated: an unknown source uses the neutral label and clipboard matches every rendered label', async () => {
+    const user = userEvent.setup();
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText },
+    });
+    const unknown = {
+      ...estimatedBasket,
+      stores: [{
+        ...estimatedBasket.stores[0],
+        lines: estimatedBasket.stores[0].lines.map(line => line.estimated
+          ? { ...line, estimateSource: 'unrecognised' as EstimateSource }
+          : line),
+      }, estimatedBasket.stores[1]],
+    };
+    render(<ShoppingList basket={unknown} />);
+
+    const neutral = 'estimated — average price';
+    expect(screen.getByText(neutral)).toBeInTheDocument();
+    expect(screen.getByText(neutral).className).toContain('estimate-label');
+    expect(screen.queryByText('estimated — average from shops in this area'))
+      .not.toBeInTheDocument();
+    expect(screen.queryByText('estimated — average from your selected shops'))
+      .not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /copy list/i }));
+    const text = writeText.mock.calls[0][0] as string;
+    expect(text).toContain(neutral);
+    // Every label rendered on screen is copied verbatim into the plain text.
+    for (const node of screen.getAllByText(/^estimated — /)) {
+      expect(text).toContain(node.textContent!);
+    }
+    expect(text).toContain('Confirmed: RM 34.90');
+    expect(text).toContain('Estimated: RM 8.50');
+    expect(text).toContain('Estimated prices are included in the grand total.');
+    expect(text).toContain('Grand total: RM 43.40');
   });
 
   it('summary: one section per ticked store with the summary after all stores', () => {

@@ -30,9 +30,10 @@ const ESTIMATE_NOTE = 'Includes estimated prices — see the labels on each line
 
 /** Estimate meaning is carried by text first, never by the row tint alone. */
 function estimateLabel(source: EstimateSource | null | undefined): string {
-  return source === 'selected'
-    ? 'estimated — average from your selected shops'
-    : 'estimated — average from shops in this area';
+  if (source === 'selected') return 'estimated — average from your selected shops';
+  if (source === 'area') return 'estimated — average from shops in this area';
+  // IN-01: an unknown or missing source must never assert a false area claim.
+  return 'estimated — average price';
 }
 
 /** Fallback for older baskets that predate the additive optional totals. */
