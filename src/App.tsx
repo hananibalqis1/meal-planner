@@ -101,8 +101,8 @@ export default function App() {
     const budget = calculateBudget(profile);
     const localCatalog = districtCatalog(priceData, profile.state, profile.district);
     const plan = generateWeekPlan(profile, budget, localCatalog, RECIPES);
-    // Settings.selectArea calls onSelectionChange([]) then onChange in one
-    // submit: reading `selectedCodes` here would be stale. The persisted value
+    // Settings.selectArea clears the ticked set then calls onChange in one
+    // submit: reading that set here would be stale. The persisted value
     // is unused for rendering, so an empty-ticked schema-compat basket is safe.
     const persisted = safeBasket(plan, localCatalog, [], shopsForArea(profile.area));
     // The dialog promises a log reset only for cheat-day/location changes.

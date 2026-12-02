@@ -399,38 +399,76 @@ describe('App basket recomputation (D-07 / BASKET-01 / BASKET-02)', () => {
     const user = userEvent.setup();
     render(<App />);
     await user.click(screen.getByRole('button', { name: /start my plan/i }));
+
+    // A real cheat-day move regenerates the week (planVersion bump -> remount)
+    // and starts a fresh log.
     let week = weekRegion();
     await user.selectOptions(week.getByLabelText(/cheat day/i), 'wednesday');
     await user.click(week.getByRole('button', { name: /move and reset log/i }));
     week = weekRegion();
-    await user.type(week.getByLabelText(/cheat kcal/i), '2500');
-    const before = savedState();
+    wednesdayCheatRow(week);
 
+    // Kcal logging calls onChange on each keystroke but must neither remount the
+    // view nor mutate plan.days: the full value survives all four keystrokes.
+    const afterMove = savedState();
+    await user.type(week.getByLabelText(/cheat kcal/i), '2500');
+    expect(weekRegion().getByLabelText(/cheat kcal/i)).toHaveValue(2500);
+    expect(savedState().plan.days).toEqual(afterMove.plan.days);
+    expect(savedState().cheatLog.wednesday).toBe(2500);
+
+    const before = savedState();
+    // A shop-only change recomputes only the derived basket; meals/cheat intact.
     await user.type(screen.getByLabelText(/search area by postcode or town/i), 'Batu Pahat');
     await user.click(screen.getByRole('option', { name: /Batu Pahat.*Johor.*District area/ }));
     const settings = within(screen.getByRole('region', { name: 'Settings' }));
     await user.click(settings.getAllByRole('checkbox')[0]);
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(savedState().plan).toEqual(before.plan);
+    expect(savedState().cheatLog).toEqual(before.cheatLog);
+    expect(savedState().profile.cheatDay).toBe('wednesday');
+    const renderedBeforeSave = shoppingRegion().getByText(/^Grand total:/).textContent ?? '';
+    expect(moneyOf(renderedBeforeSave)).toBeGreaterThan(0);
+
+    // A body-stat-only save is non-regenerating: it preserves the log and cheat
+    // day while the derived basket recomputes from the newly generated plan.
+    await user.clear(settings.getByLabelText(/weight/i));
+    await user.type(settings.getByLabelText(/weight/i), '79');
+    await user.click(settings.getByRole('button', { name: /save settings/i }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 
     const after = savedState();
-    expect(after.plan).toEqual(before.plan);
     expect(after.profile.cheatDay).toBe('wednesday');
-    expect(after.cheatLog).toEqual(before.cheatLog);
+    expect(after.profile.weightKg).toBe(79);
     expect(after.cheatLog.wednesday).toBe(2500);
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-    expect(weekRegion().getByLabelText(/cheat kcal/i)).toHaveValue(2500);
+    expect(after.plan.days.find(day => day.isCheat)?.day).toBe('wednesday');
+    // The rendered total still reflects the current plan, not a stale basket.
+    expect(moneyOf(shoppingRegion().getByText(/^Grand total:/).textContent ?? ''))
+      .toBeGreaterThan(0);
+    expect(shoppingRegion().getByRole('article')).toBeInTheDocument();
+    expect(renderedBeforeSave).toMatch(/^Grand total: RM/);
   });
 
   it('an area change clears the stale shop selection (D-08)', async () => {
     const user = userEvent.setup();
     const settings = await startWithChooser(user);
+    const oldShop = shopsForArea(DEFAULT_AREA)[0];
     await user.click(settings.getAllByRole('checkbox')[0]);
     expect(screen.getByText('1 selected')).toBeInTheDocument();
+    expect(shoppingRegion().getByRole('article', {
+      name: `${titleCaseLabel(oldShop.premise)} basket`,
+    })).toBeInTheDocument();
+
     await user.clear(settings.getByLabelText(/search area by postcode or town/i));
     await user.type(settings.getByLabelText(/search area by postcode or town/i), '47500');
     await user.click(screen.getByRole('option', { name: /47500.*Selangor.*Petaling/ }));
     expect(screen.getByText('0 selected')).toBeInTheDocument();
     expect(shoppingRegion().getByRole('heading', { name: 'No shops selected' }))
       .toBeInTheDocument();
+    // No stale old-area store section survives the cleared selection (D-08).
+    expect(shoppingRegion().queryByRole('article', {
+      name: `${titleCaseLabel(oldShop.premise)} basket`,
+    })).not.toBeInTheDocument();
+    expect(shoppingRegion().queryAllByRole('article')).toHaveLength(0);
   });
 
   it('rapid selection toggles never persist (probed concurrency)', async () => {
