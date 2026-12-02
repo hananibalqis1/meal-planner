@@ -115,11 +115,20 @@ Plans:
   3. Every priced line still shows pack size, `as of` date and CC BY 4.0 source provenance.
   4. On the shopping-list screen, user sees a clear, non-crashing message when no shops are found, no stores are selected, or an ingredient has no coverage — and the basket never silently adds unselected stores.
   5. Regenerating the basket after a selection change keeps the user's meal plan and cheat day intact while recomputing totals.
-**Plans**: 1/1 plans executed
+**Plans**: 4 plans in 3 waves (0/4 executed after replan)
 **UI hint**: yes
 
 Plans:
-- [x] 04-01-PLAN.md — Selected-store basket pricing end-to-end + empty states (tracer + contract/invariant tests)
+
+Wave 1
+- [ ] 04-01-PLAN.md — Tracer: one ticked shop → priced line → store subtotal → grand total; pool restriction and arithmetic invariants
+
+Wave 2 *(blocked on Wave 1 completion)*
+- [ ] 04-02-PLAN.md — Reachable selected-source estimate, area fallback, exact estimate labels in DOM and clipboard
+- [ ] 04-03-PLAN.md — D-07 isolation: shop-only changes persist nothing; regeneration preserves meals, cheat day and logged kcal
+
+Wave 3 *(blocked on Wave 2 completion)*
+- [ ] 04-04-PLAN.md — Ordered empty/unpriced/error states, provenance, typography and long-text wrapping backstop
 
 ### Phase 5: Coverage, Size, Attribution & Offline Hardening
 **Goal**: The increment ships with a trustworthy offline experience — every shop reachable, attribution visible, snapshot within budget — proven by invariant tests before release.
