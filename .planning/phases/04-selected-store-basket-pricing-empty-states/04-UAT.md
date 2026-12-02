@@ -3,7 +3,7 @@ status: diagnosed
 phase: 04-selected-store-basket-pricing-empty-states
 source: [04-01-SUMMARY.md]
 started: 2026-12-02T00:49:45Z
-updated: 2026-12-02T01:22:43Z
+updated: 2026-12-02T06:51:27Z
 ---
 
 ## Current Test
@@ -63,12 +63,22 @@ reported: "Allow table to be similar type with meal plan table where the first c
 severity: cosmetic
 rationale: Visual backstop from the approved 04-UI-SPEC; jsdom cannot measure overflow or layout.
 
+### 9. Narrow-width table containment at 375px
+expected: Tables stay inside .table-scroll without clipping or horizontal page scroll; long labels wrap via overflow-wrap:anywhere; estimate labels remain visible as text (not colour alone); no 'Grand total' appears in any empty state.
+result: [pending]
+source: 04-VERIFICATION.md
+
+### 10. Long-label wrapping and column sizing at 375px
+expected: All table columns remain readable and contained; the basket surface does not cause horizontal page scroll; labels wrap via overflow-wrap:anywhere without horizontal page scroll; columns remain readable, neither compressed nor stretched.
+result: [pending]
+source: 04-VERIFICATION.md
+
 ## Summary
 
-total: 8
+total: 10
 passed: 5
 issues: 3
-pending: 0
+pending: 2
 skipped: 0
 blocked: 0
 
