@@ -3,16 +3,16 @@ gsd_state_version: "1.0"
 current_phase: 04
 current_phase_name: Selected-Store Basket Pricing & Empty States
 status: executing
-stopped_at: Completed 04-01-PLAN.md
-last_updated: "2026-12-02T05:06:21.050Z"
+stopped_at: Completed 04-02-PLAN.md
+last_updated: "2026-12-02T05:14:52.390Z"
 last_activity: 2026-12-02
 last_activity_desc: Phase 04 execution started
-state_head: 6f19240f5d846a2aa74dcd642788e403a5a9fca1
+state_head: b42fd93fbcb9ba038ce176469b2a211ae54a636d
 progress:
   total_phases: 5
   completed_phases: 3
   total_plans: 27
-  completed_plans: 24
+  completed_plans: 25
   percent: 60
 ---
 
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-11-27)
 ## Current Position
 
 Phase: 04 (Selected-Store Basket Pricing & Empty States) — EXECUTING
-Plan: 2 of 4
+Plan: 3 of 4
 Status: Ready to execute
 Last activity: 2026-12-02 — Phase 04 execution started
 
@@ -83,6 +83,7 @@ Progress: [██████░░░░] 60%
 | Phase 03 P17 | 7 min | 2 tasks | 3 files |
 | Phase 04 P01 | 10min | 2 tasks | 10 files |
 | Phase 04 P01 | 5min | 2 tasks | 2 files |
+| Phase 04 P02 | 3min | 2 tasks | 4 files |
 
 ## Accumulated Context
 
@@ -163,6 +164,10 @@ Recent decisions affecting current work:
 - [Phase 04]: Replan base already carried the production implementation and most named tests; this execution verified the full contract and closed only the two missing named-test gaps.
 - [Phase 04]: TDD RED was not fabricated for Task 2 because the behavior already shipped in the baseline; the TDD fail-fast rule treats an unexpected green as an existing feature.
 - [Phase 04]: Reset the per-plan commit ledger to c9a9dd7 because the persisted ledger was stale from the superseded pre-replan run.
+- [Phase 04]: WR-01 Option A: strict ticked subsets are priced from the averaged selected stockers and emit estimateSource 'selected'; all-ticked stockers still confirm at the cheapest stocker.
+- [Phase 04]: The D-02 estimate is counted once on one ticked host (stores[0]) with no new store section, preserving sum(subtotals) = grandTotal and confirmed + estimated = grandTotal.
+- [Phase 04]: IN-01: an unknown or missing estimateSource renders the neutral 'estimated — average price' label instead of falsely claiming an area average.
+- [Phase 04]: Rewrote the obsolete full-coverage host test to the D-02 contract because 'every store has a line' contradicted the locked stores[0] host.
 
 ### Pending Todos
 
@@ -184,6 +189,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-12-02T05:06:12.412Z
-Stopped at: Completed 04-01-PLAN.md
+Last session: 2026-12-02T05:14:52.142Z
+Stopped at: Completed 04-02-PLAN.md
 Resume file: None
