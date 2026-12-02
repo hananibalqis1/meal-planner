@@ -315,21 +315,43 @@ describe('App basket recomputation (D-07 / BASKET-01 / BASKET-02)', () => {
     const user = userEvent.setup();
     const settings = await startWithChooser(user);
     const before = savedState();
+    // No total is rendered until a shop is ticked (D-01/D-05).
+    expect(shoppingRegion().queryByText(/^Grand total:/)).not.toBeInTheDocument();
     const setItem = vi.spyOn(Storage.prototype, 'setItem');
     try {
       await user.click(settings.getAllByRole('checkbox')[0]);
       expect(setItem, 'shop-only change writes nothing').not.toHaveBeenCalled();
       expect(screen.getByText('1 selected')).toBeInTheDocument();
-      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+      expect(screen.queryByRole('dialog'), 'no Settings dialog for a shop-only change')
+        .not.toBeInTheDocument();
+
       const after = savedState();
+      // Exact version-2 key set: the ephemeral selection never crosses the boundary.
+      expect(Object.keys(after).sort(), 'exact AppState key set').toEqual([
+        'basket', 'budget', 'cheatLog', 'plan', 'profile', 'version',
+      ]);
+      expect(Object.keys(after.profile).sort(), 'exact Profile key set').toEqual([
+        'activity', 'age', 'area', 'cheatDay', 'district', 'heightCm',
+        'sex', 'state', 'weightKg',
+      ]);
+      expect(JSON.stringify(after), 'no selection key anywhere in the payload')
+        .not.toMatch(/selectedCodes|"shops"/);
+      expect(after.profile).not.toHaveProperty('selectedCodes');
+      expect(after.profile).not.toHaveProperty('shops');
+
+      // Everything except the rendered basket stays byte-for-byte equal.
       expect(after.plan).toEqual(before.plan);
       expect(after.profile).toEqual(before.profile);
+      expect(after.profile.cheatDay).toBe(before.profile.cheatDay);
       expect(after.budget).toEqual(before.budget);
       expect(after.cheatLog).toEqual(before.cheatLog);
       expect(after.version).toBe(2);
-      // The derived basket changed even though storage did not.
+
+      // The rendered total changed: absent before the toggle, present and > 0 after.
       expect(shoppingRegion().queryByRole('heading', { name: 'No shops selected' }))
         .not.toBeInTheDocument();
+      expect(moneyOf(shoppingRegion().getByText(/^Grand total:/).textContent ?? ''))
+        .toBeGreaterThan(0);
       expect(shoppingRegion().getByRole('article')).toBeInTheDocument();
     } finally {
       setItem.mockRestore();

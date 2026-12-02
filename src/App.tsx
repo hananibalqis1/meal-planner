@@ -11,7 +11,7 @@ import { generateWeekPlan } from './lib/plan';
 import { priceData } from './lib/price-data';
 import { calculateBudget } from './lib/profile';
 import { shopsForArea, shopsForCodes } from './lib/shops';
-import { loadState, saveState } from './lib/storage';
+import { loadState, saveState, STATE_VERSION } from './lib/storage';
 import type { AppState } from './lib/storage';
 import type { Basket, Profile, WeekPlan, Weekday } from './lib/types';
 
@@ -74,7 +74,7 @@ export default function App() {
     // Persisted basket is schema-compat only; the rendered basket is derived above.
     const persisted = safeBasket(plan, localCatalog, selectedCodes, shopsForArea(profile.area));
     persist({
-      version: 2, profile, budget, plan, basket: persisted,
+      version: STATE_VERSION, profile, budget, plan, basket: persisted,
       cheatLog: { ...EMPTY_CHEAT_LOG },
     });
   };
@@ -113,7 +113,7 @@ export default function App() {
       profile.district !== state.profile.district;
     if (regenerates) setPlanVersion(version => version + 1);
     persist({
-      version: 2, profile, budget, plan, basket: persisted,
+      version: STATE_VERSION, profile, budget, plan, basket: persisted,
       cheatLog: regenerates ? { ...EMPTY_CHEAT_LOG } : state.cheatLog,
     });
   };
