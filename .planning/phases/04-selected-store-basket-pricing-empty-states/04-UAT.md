@@ -3,16 +3,16 @@ status: testing
 phase: 04-selected-store-basket-pricing-empty-states
 source: [04-01-SUMMARY.md]
 started: 2026-12-02T00:49:45Z
-updated: 2026-12-02T00:49:45Z
+updated: 2026-12-02T00:56:39Z
 ---
 
 ## Current Test
 <!-- OVERWRITE each test - shows where we are -->
 
-number: 6
-name: Ordered non-crashing empty states and defensive error with no misleading total
+number: 7
+name: Provenance, pack size, as-of dates, CC BY 4.0 and clipboard parity preserved with estimate labels
 expected: |
-  On the shopping-list screen, the four empty states render in order with their approved copy and role="status": no grocery area → "Choose a grocery area first"; no shops found in the area → "No shops found in this area"; no shops selected → "No shops selected"; empty meal plan → "Your meal plan is empty". Ingredients with no price appear under "Not priced from your shops". None of these crash or show a grand total. A basket-resolution failure shows the defensive role="alert" copy, never raw exception text.
+  Every priced line still shows pack size, "as of" date and CC BY 4.0 attribution. Copying the list includes the same estimate labels and Confirmed/Estimated/Grand-total breakdown shown on screen. Verbatim snapshot values are title-cased only at the display boundary.
 awaiting: user response
 
 ## Tests
@@ -49,7 +49,9 @@ coverage_id: D7
 
 ### 6. Ordered non-crashing empty states and defensive error with no misleading total
 expected: On the shopping-list screen, the four empty states render in order with their approved copy and role="status": no grocery area → "Choose a grocery area first"; no shops found in the area → "No shops found in this area"; no shops selected → "No shops selected"; empty meal plan → "Your meal plan is empty". Ingredients with no price appear under "Not priced from your shops". None of these crash or show a grand total. A basket-resolution failure shows the defensive role="alert" copy, never raw exception text.
-result: [pending]
+result: issue
+reported: "I still can click [ Start my plan ] even though i dont choose any grocery area. And if i did choose the grocery area but not select any stores.. still also can click the button and preview the meal plan. There's no empty states happens for all these empty state scenarios. Only the shopping list shows \"No shops selected\"."
+severity: major
 rationale: validation_failed — SUMMARY coverage entry D5 has an invalid verification kind ("component"); treated as a human checkpoint, never dropped.
 
 ### 7. Provenance, pack size, as-of dates, CC BY 4.0 and clipboard parity preserved with estimate labels
@@ -66,11 +68,19 @@ rationale: Visual backstop from the approved 04-UI-SPEC; jsdom cannot measure ov
 
 total: 8
 passed: 5
-issues: 0
-pending: 3
+issues: 1
+pending: 2
 skipped: 0
 blocked: 0
 
 ## Gaps
 
 <!-- YAML format for plan-phase --gaps consumption -->
+- gap_id: G-04-6
+  truth: "On the shopping-list screen, the four empty states render in order with their approved copy and role=\"status\": no grocery area, no shops found in area, no shops selected, empty meal plan; none crash or show a grand total; defensive error shows documented copy only."
+  status: failed
+  reason: "User reported: I still can click [ Start my plan ] even though i dont choose any grocery area. And if i did choose the grocery area but not select any stores.. still also can click the button and preview the meal plan. There's no empty states happens for all these empty state scenarios. Only the shopping list shows \"No shops selected\"."
+  severity: major
+  test: 6
+  artifacts: []
+  missing: []
