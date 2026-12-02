@@ -354,18 +354,58 @@ describe('buildBasket', () => {
     expect(b.grandTotal).toBeCloseTo(18, 2);
   });
 
-  it('estimated: a ticked shop that stocks the ingredient is confirmed, not estimated', () => {
+  it('estimated: a strict ticked subset yields a D-02 selected-source estimate, counted once', () => {
     const plan = planWith([[ing('rice', 500)]]);
     const lacking = premise(1, 'LACKS RICE', [item(1964, OATS, '1kg', 9)]);
     const stocking = premise(2, 'STOCKS RICE', [item(904, RICE_SMALL, '500 g', 6)]);
     const catalog = catalogOf([lacking, stocking]);
     const b = pricedBy(plan, catalog, [1, 2], [lacking, stocking]);
     const rice = b.stores.flatMap(s => s.lines).filter(l => l.ingredient === 'rice');
+    expect(rice).toHaveLength(1); // counted once, never once per lacking shop
+    expect(rice[0]).toMatchObject({
+      estimated: true, estimateSource: 'selected', unit: '500 g', item: RICE_SMALL,
+      itemCode: 904, unitPrice: 6, lineTotal: 6,
+    });
+    // One deterministic ticked host; no new store section and no fabricated date.
+    expect(b.stores).toHaveLength(2);
+    expect(b.stores[0].premiseCode).toBe(1);
+    expect(b.stores[0].asOf).toBe('2026-11-25');
+    expect(b.stores[1].lines).toHaveLength(0);
+    expect(b.unpriced).toEqual([]);
+    expect(b.confirmedTotal).toBeCloseTo(0, 2);
+    expect(b.estimatedTotal).toBeCloseTo(6, 2);
+    expect(b.grandTotal).toBeCloseTo(6, 2);
+  });
+
+  it('estimated: a D-02 average is taken per identical real pack across selected stockers', () => {
+    const plan = planWith([[ing('rice', 500)]]);
+    const lacking = premise(1, 'LACKS RICE', [item(1964, OATS, '1kg', 9)]);
+    const stockerA = premise(2, 'STOCKER A', [item(904, RICE_SMALL, '500 g', 6)]);
+    const stockerB = premise(3, 'STOCKER B', [item(904, RICE_SMALL, '500 g', 8)]);
+    const catalog = catalogOf([lacking, stockerA, stockerB]);
+    const b = pricedBy(plan, catalog, [1, 2, 3], [lacking, stockerA, stockerB]);
+    const rice = b.stores.flatMap(s => s.lines).filter(l => l.ingredient === 'rice');
     expect(rice).toHaveLength(1);
-    expect(rice[0]).toMatchObject({ estimated: false, estimateSource: null, unitPrice: 6 });
+    expect(rice[0]).toMatchObject({
+      estimated: true, estimateSource: 'selected', itemCode: 904, unit: '500 g',
+      unitPrice: 7, lineTotal: 7, // round2 mean of the two identical real packs
+    });
+    expect(b.estimatedTotal).toBeCloseTo(7, 2);
+    expect(b.grandTotal).toBeCloseTo(7, 2);
+  });
+
+  it('confirmed: when every ticked shop stocks it, the cheapest stocker hosts a confirmed line', () => {
+    const plan = planWith([[ing('rice', 500)]]);
+    const pricey = premise(1, 'PRICEY', [item(904, RICE_SMALL, '500 g', 9)]);
+    const cheap = premise(2, 'CHEAP', [item(904, RICE_SMALL, '500 g', 5)]);
+    const catalog = catalogOf([pricey, cheap]);
+    const b = pricedBy(plan, catalog, [1, 2], [pricey, cheap]);
+    const rice = b.stores.flatMap(s => s.lines).filter(l => l.ingredient === 'rice');
+    expect(rice).toHaveLength(1);
+    expect(rice[0]).toMatchObject({ estimated: false, estimateSource: null, unitPrice: 5 });
     expect(b.stores.find(s => s.premiseCode === 2)!.lines).toHaveLength(1);
     expect(b.stores.find(s => s.premiseCode === 1)!.lines).toHaveLength(0);
-    expect(b.stores.find(s => s.premiseCode === 1)!.subtotal).toBe(0);
+    expect(b.confirmedTotal).toBeCloseTo(5, 2);
     expect(b.estimatedTotal).toBeCloseTo(0, 2);
   });
 
