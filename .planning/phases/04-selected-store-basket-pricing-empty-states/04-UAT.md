@@ -1,9 +1,9 @@
 ---
-status: diagnosed
+status: complete
 phase: 04-selected-store-basket-pricing-empty-states
 source: [04-01-SUMMARY.md]
 started: 2026-12-02T00:49:45Z
-updated: 2026-12-02T06:51:27Z
+updated: 2026-12-02T08:32:47.653Z
 ---
 
 ## Current Test
@@ -65,20 +65,26 @@ rationale: Visual backstop from the approved 04-UI-SPEC; jsdom cannot measure ov
 
 ### 9. Narrow-width table containment at 375px
 expected: Tables stay inside .table-scroll without clipping or horizontal page scroll; long labels wrap via overflow-wrap:anywhere; estimate labels remain visible as text (not colour alone); no 'Grand total' appears in any empty state.
-result: [pending]
+result: pass
 source: 04-VERIFICATION.md
 
 ### 10. Long-label wrapping and column sizing at 375px
 expected: All table columns remain readable and contained; the basket surface does not cause horizontal page scroll; labels wrap via overflow-wrap:anywhere without horizontal page scroll; columns remain readable, neither compressed nor stretched.
-result: [pending]
+result: pass
 source: 04-VERIFICATION.md
+
+## Deferred Follow-Ups
+
+- test: 10
+  idea: "For items with estimated price, only mention estimated without the long text 'average ...'. Theres no needed on that, it makes the column be more compact"
+  deferred_at: 2026-12-02
 
 ## Summary
 
 total: 10
-passed: 5
+passed: 7
 issues: 3
-pending: 2
+pending: 0
 skipped: 0
 blocked: 0
 
