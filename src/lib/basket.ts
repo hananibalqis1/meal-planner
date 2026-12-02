@@ -298,11 +298,13 @@ export function buildBasket(
     subtotal: 0,
   }));
 
-  // Confirmed (D-01): each ingredient is assigned once to the cheapest ticked
-  // stocking shop. candidateFor is restricted to ticked indices; there is no
-  // second-store auto-add, no 5% discount and no app-added store.
+  // Confirmed (D-01): an ingredient is confirmed only when EVERY ticked shop
+  // stocks it, then assigned once to the cheapest ticked stocker. A strict
+  // subset of stockers is NOT confirmed — it falls through to the D-02
+  // selected-source estimate below, counted once on one ticked host. There is
+  // no second-store auto-add, no 5% discount and no app-added store.
   const confirmedNames = [...needs.keys()].filter(name =>
-    (choices.get(name) ?? []).some(choice => choice !== null));
+    (choices.get(name) ?? []).every(choice => choice !== null));
   const priceable = new Map(confirmedNames.map(name => [name, needs.get(name)!]));
   const chosen = candidateFor(pool.map((_, index) => index), priceable, choices);
   if (chosen) {
@@ -318,10 +320,10 @@ export function buildBasket(
   const unpriced: string[] = [];
   for (const [name, grams] of needs) {
     if (confirmedNames.includes(name)) continue;
-    // D-02 first: selected/ticked shops that stock the ingredient. In the
-    // arithmetic-safe model every ticked-stocked ingredient was already claimed
-    // as confirmed above, so this pool is normally empty; keeping the order
-    // means a selected-source estimate is still emitted if one is available.
+    // D-02 first: selected/ticked shops that stock the ingredient. This pool is
+    // non-empty exactly when a strict subset of ticked shops stocks it (all of
+    // them would have confirmed it above), so the selected-source estimate is
+    // reachable from production code instead of being a dead branch.
     const selectedPool = pool.filter((_, index) =>
       (offersByStore[index].get(name) ?? []).length > 0);
     // D-03: all shops in the chosen area that stock it (may be unticked).

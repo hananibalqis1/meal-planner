@@ -118,9 +118,10 @@ describe('buildBasket', () => {
     expect(line.unit).toBe('1kg');
   });
 
-  it('requires full coverage before comparing store cost', () => {
+  it('never drops an ingredient a ticked shop lacks: a strict subset is a D-02 estimate', () => {
     const plan = planWith([[ing('rice', 250), ing('oats', 100), ing('chicken breast', 200)]]);
-    // The cheap store has rice and oats but no chicken: it cannot be a candidate.
+    // The cheap store has rice and oats but no chicken; the strict-subset
+    // ingredient is estimated from the stocking ticker, never dropped.
     const catalogWhereCheapStoreMissesAnItem = catalogOf([
       premise(5274, 'MYDIN USJ', [
         item(904, RICE_SMALL, '1kg', 1),
@@ -134,9 +135,19 @@ describe('buildBasket', () => {
     ]);
     const b = basketFor(plan, catalogWhereCheapStoreMissesAnItem);
     expect(b.unpriced).toEqual([]);
-    expect(b.stores.every(s => s.lines.length > 0)).toBe(true);
-    // The ingredient only stocked by the expensive store is still on the list.
-    expect(b.stores.flatMap(s => s.lines).some(l => l.ingredient === 'chicken breast')).toBe(true);
+    const lines = b.stores.flatMap(s => s.lines);
+    for (const name of ['rice', 'oats', 'chicken breast']) {
+      expect(lines.filter(l => l.ingredient === name)).toHaveLength(1);
+    }
+    // Labelled D-02 estimate on one ticked host; no unselected section is added.
+    expect(lines.find(l => l.ingredient === 'chicken breast')).toMatchObject({
+      estimated: true, estimateSource: 'selected', unitPrice: 10,
+    });
+    expect(b.stores.map(s => s.premiseCode)).toEqual([5274, 3178]);
+    expect(b.stores[0].lines.some(l => l.ingredient === 'chicken breast')).toBe(true);
+    expect(b.confirmedTotal).toBeCloseTo(2, 2);
+    expect(b.estimatedTotal).toBeCloseTo(10, 2);
+    expect(b.grandTotal).toBeCloseTo(12, 2);
   });
 
   it('assigns over all ticked shops with no second-store auto-add or 5% discount', () => {
