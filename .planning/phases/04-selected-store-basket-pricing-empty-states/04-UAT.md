@@ -1,9 +1,9 @@
 ---
-status: complete
+status: diagnosed
 phase: 04-selected-store-basket-pricing-empty-states
 source: [04-01-SUMMARY.md]
 started: 2026-12-02T00:49:45Z
-updated: 2026-12-02T01:16:11.579Z
+updated: 2026-12-02T01:22:43Z
 ---
 
 ## Current Test
@@ -81,21 +81,59 @@ blocked: 0
   reason: "User reported: I still can click [ Start my plan ] even though i dont choose any grocery area. And if i did choose the grocery area but not select any stores.. still also can click the button and preview the meal plan. There's no empty states happens for all these empty state scenarios. Only the shopping list shows \"No shops selected\"."
   severity: major
   test: 6
-  artifacts: []
-  missing: []
+  root_cause: 'Expectation mismatch with locked decisions plus a verification-scope gap, not a Phase 4 implementation defect: Onboarding.submit validates only body stats; area is always DEFAULT_AREA (Johor|Batu Pahat) and shop selection is pricing-only and deliberately optional for plan generation per Phase 3 D-04/D-07/D-08 and Phase 4 CONTEXT domain + D-07. Three of four empty states are unreachable end-to-end (hasArea always true, planEmpty always false, no zero-premise area); tests inject props, and D5 SUMMARY coverage used invalid kind "component", so real-flow reachability was never verified.'
+  artifacts:
+    - path: 'src/components/Onboarding.tsx'
+      issue: 'submit validates only body stats; no disabled gate; DEFAULT_AREA makes "no area chosen" unreachable'
+    - path: 'src/App.tsx'
+      issue: 'hasArea always true; plan generation independent of selectedCodes; planEmpty always false'
+    - path: 'src/components/ShoppingList.tsx'
+      issue: 'four states implemented but three unreachable via real props'
+    - path: 'tests/shoppinglist.test.tsx'
+      issue: 'states tested with forced props, not through App'
+    - path: '.planning/phases/04-selected-store-basket-pricing-empty-states/04-01-SUMMARY.md'
+      issue: 'coverage D5 verification kind "component" invalid'
+  missing:
+    - 'Explicit user decision: keep locked behavior and replace D5 with a valid end-to-end App test documenting reachable states, OR amend Phase 2/3/4 decisions to require area/shop selection before plan preview.'
+    - 'If amending: remove default-area assumption and decide whether shop selection blocks plan generation.'
+  debug_session: .planning/debug/start-plan-not-gated-on-area-or-shops.md
 - gap_id: G-04-7
   truth: "Every priced line still shows pack size, \"as of\" date and CC BY 4.0 attribution; copying the list includes the same estimate labels and Confirmed/Estimated/Grand-total breakdown shown on screen."
   status: failed
   reason: "User reported: Estimated price if RM0.00 dont need to show the info because no value to it, plus it requires a lot more things for user to read. Only show certain information when the value of that feature is needed."
   severity: minor
   test: 7
-  artifacts: []
-  missing: []
+  root_cause: 'Change request that conflicts with the locked UI-SPEC, not an implementation defect: ShoppingList.tsx:208-214 renders the Estimated row + note unconditionally and asText():68-74 mirrors it, exactly as 04-UI-SPEC.md:92/:140/:156 and D-04/D-06 prescribe. Per-line labels are already conditional. An individual estimate can never be RM0.00 (snapshot minimum RM1.00); estimatedTotal=0 means no estimates exist.'
+  artifacts:
+    - path: 'src/components/ShoppingList.tsx'
+      issue: 'unconditional summary Estimated row/note and clipboard rows'
+    - path: 'src/lib/basket.ts'
+      issue: 'estimatedTotal arithmetic; no zero-priced packs'
+    - path: '.planning/phases/04-selected-store-basket-pricing-empty-states/04-UI-SPEC.md'
+      issue: 'rows 92, 140, 144, 156 and D-04/D-06 lock unconditional transparency'
+    - path: 'tests/shoppinglist.test.tsx'
+      issue: 'lines 169-170 and 278-282 pin Estimated RM 0.00 + note'
+  missing:
+    - 'Explicit user amendment of 04-UI-SPEC rows 92/140/156 and D-04/D-06 before hiding the zero summary row.'
+    - 'If adopted: gate only the summary Estimated <p> + note and matching asText rows on estimated>0; leave per-line labels/tint intact; update pinned tests.'
+  debug_session: .planning/debug/zero-estimate-info-shown.md
 - gap_id: G-04-8
   truth: "At a narrow viewport, basket tables stay inside their scroll container with no clipping, and long premise names, addresses and ingredient names wrap without causing horizontal page scroll."
   status: failed
   reason: "User reported: Allow table to be similar type with meal plan table where the first column is fixed, and the other column can be scrollable. Do not compact the column to be too narrow or too wide."
   severity: cosmetic
   test: 8
-  artifacts: []
-  missing: []
+  root_cause: 'New design request, not a defect against the approved UI-SPEC: 04-UI-SPEC.md:129/:130 require only containment and wrapping. The basket table lacks the min-width and sticky rules the meal plan table has (styles.css:467-485) and uses td rather than th[scope=row]; no locked requirement exists for a sticky first column or width bounds.'
+  artifacts:
+    - path: 'src/styles.css'
+      issue: 'basket table has no min-width/max-width:100% and no sticky rules; week table has them'
+    - path: 'src/components/ShoppingList.tsx'
+      issue: 'first body cells are td, wrapper is bare .table-scroll'
+    - path: 'src/components/WeekPlan.tsx'
+      issue: 'source pattern requested: th[scope=row] + .week-table-scroll'
+    - path: '.planning/phases/04-selected-store-basket-pricing-empty-states/04-UI-SPEC.md'
+      issue: 'rows 29, 47, 125, 129, 130 need amendment if adopted'
+  missing:
+    - 'Explicit user amendment of UI-SPEC rows 29/47/125/129/130 (and estimate label/tint rows 76/153 if affected).'
+    - 'If adopted: mirror week table (rowheader th, min-width, sticky first column + thead cell with z-index order), preserve estimate label/tint, add human narrow-viewport check.'
+  debug_session: .planning/debug/basket-table-sticky-first-column.md
