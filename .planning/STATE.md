@@ -1,13 +1,13 @@
 ---
 gsd_state_version: "1.0"
-current_phase: 4
+current_phase: 04
 current_phase_name: Selected-Store Basket Pricing & Empty States
 status: executing
 stopped_at: Completed 04-01-PLAN.md
-last_updated: "2026-12-02T04:56:55.747Z"
-last_activity: 2026-12-01
+last_updated: "2026-12-02T05:06:21.050Z"
+last_activity: 2026-12-02
 last_activity_desc: Phase 04 execution started
-state_head: 9c53ca5dcb7a053f30df049ea4f045132252dcb4
+state_head: 6f19240f5d846a2aa74dcd642788e403a5a9fca1
 progress:
   total_phases: 5
   completed_phases: 3
@@ -27,10 +27,10 @@ See: .planning/PROJECT.md (updated 2026-11-27)
 
 ## Current Position
 
-Phase: 4 (Selected-Store Basket Pricing & Empty States) — READY TO EXECUTE
-Plan: 1 of 1
+Phase: 04 (Selected-Store Basket Pricing & Empty States) — EXECUTING
+Plan: 2 of 4
 Status: Ready to execute
-Last activity: 2026-12-01 — Phase 04 execution started
+Last activity: 2026-12-02 — Phase 04 execution started
 
 Progress: [██████░░░░] 60%
 
@@ -82,6 +82,7 @@ Progress: [██████░░░░] 60%
 | Phase 03 P16 | 4 min | 2 tasks | 5 files |
 | Phase 03 P17 | 7 min | 2 tasks | 3 files |
 | Phase 04 P01 | 10min | 2 tasks | 10 files |
+| Phase 04 P01 | 5min | 2 tasks | 2 files |
 
 ## Accumulated Context
 
@@ -159,6 +160,9 @@ Recent decisions affecting current work:
 - [Phase 04]: Basket pool is areaShops ∩ selectedCodes in selection order; never catalog.premises and empty selection is never default-all (D-01).
 - [Phase 04]: Estimates average identical real packs per D-02->D-03 order, round2, host on one ticked store, enter subtotals/grand and are split into estimatedTotal (D-03/D-04).
 - [Phase 04]: App derives basket with useMemo so shop-only changes persist nothing and leave plan, cheat day, cheat log and planVersion intact; safeBasket keeps persisted schema-compat with STATE_VERSION 2 (D-07).
+- [Phase 04]: Replan base already carried the production implementation and most named tests; this execution verified the full contract and closed only the two missing named-test gaps.
+- [Phase 04]: TDD RED was not fabricated for Task 2 because the behavior already shipped in the baseline; the TDD fail-fast rule treats an unexpected green as an existing feature.
+- [Phase 04]: Reset the per-plan commit ledger to c9a9dd7 because the persisted ledger was stale from the superseded pre-replan run.
 
 ### Pending Todos
 
@@ -180,6 +184,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-12-01T08:53:45.721Z
+Last session: 2026-12-02T05:06:12.412Z
 Stopped at: Completed 04-01-PLAN.md
 Resume file: None
