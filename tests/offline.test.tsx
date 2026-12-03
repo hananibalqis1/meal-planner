@@ -7,8 +7,13 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import App from '../src/App';
+import { AreaPicker } from '../src/components/AreaPicker';
+import { Settings } from '../src/components/Settings';
+import { ShoppingList } from '../src/components/ShoppingList';
+import { StoreChooser } from '../src/components/StoreChooser';
+import { districtCatalog } from '../src/lib/catalog';
 import { priceData } from '../src/lib/price-data';
-import type { AreaIndex, SelectedArea } from '../src/lib/types';
+import type { AreaIndex, Basket, Profile, SelectedArea } from '../src/lib/types';
 
 /** Recursively enumerate every TypeScript source file, not just one canonical file. */
 function collectSourceFiles(dir: string): string[] {
@@ -53,6 +58,42 @@ const fixtureArea: SelectedArea = {
   district: fixtureDistrict,
 };
 const chosenCode = fixtureRecord.premiseCodes.find(code => pricedCodes.has(code));
+
+/** Screen fixtures derived from the same committed snapshot, never from literals. */
+const sweepProfile: Profile = {
+  sex: 'male', age: 30, weightKg: 80, heightCm: 175,
+  activity: 'moderate', cheatDay: 'sunday',
+  state: fixtureState, district: fixtureDistrict, area: fixtureArea,
+};
+const sweepCatalog = districtCatalog(priceData, fixtureState, fixtureDistrict);
+const sweepPremise = Object.values(priceData.states)
+  .flatMap(byDistrict => Object.values(byDistrict))
+  .flat()
+  .find(premise => premise.items.length > 0);
+if (sweepPremise === undefined) {
+  throw new Error('Committed snapshot has no priced premise');
+}
+const sweepLine = sweepPremise.items[0];
+const sweepBasket: Basket = {
+  stores: [{
+    premiseCode: sweepPremise.premiseCode,
+    premise: sweepPremise.premise,
+    address: sweepPremise.address,
+    premiseType: sweepPremise.premiseType,
+    asOf: sweepPremise.asOf,
+    lines: [{
+      itemCode: sweepLine.itemCode, item: sweepLine.item, unit: sweepLine.unit,
+      qty: 1, unitPrice: sweepLine.price, lineTotal: sweepLine.price, ingredient: 'rice',
+    }],
+    subtotal: sweepLine.price,
+  }],
+  unpriced: [],
+  grandTotal: sweepLine.price,
+  confirmedTotal: sweepLine.price,
+  estimatedTotal: 0,
+  sourceNote: 'Offline PriceCatcher snapshot',
+};
+const sweepArea: SelectedArea = fixtureArea;
 
 afterEach(() => {
   cleanup();
@@ -150,6 +191,67 @@ describe('offline hardening zero-network flow', () => {
       fetchSpy.mockRestore();
       openSpy.mockRestore();
       beaconSpy.mockRestore();
+      if (fetchMissing) Reflect.deleteProperty(globalThis, 'fetch');
+      if (beaconMissing) Reflect.deleteProperty(navigator, 'sendBeacon');
+    }
+  });
+
+  it('keeps Settings, ShoppingList and both choosers at zero network calls', async () => {
+    const user = userEvent.setup();
+    const fetchMissing = typeof globalThis.fetch !== 'function';
+    if (fetchMissing) {
+      Object.defineProperty(globalThis, 'fetch', {
+        configurable: true, writable: true,
+        value: () => Promise.reject(new Error('unexpected network fetch')),
+      });
+    }
+    const beaconMissing = typeof navigator.sendBeacon !== 'function';
+    if (beaconMissing) {
+      Object.defineProperty(navigator, 'sendBeacon', {
+        configurable: true, writable: true, value: () => false,
+      });
+    }
+    const print = vi.spyOn(window, 'print').mockImplementation(() => {});
+    const fetchSpy = vi.spyOn(globalThis, 'fetch');
+    const openSpy = vi.spyOn(XMLHttpRequest.prototype, 'open');
+    const beaconSpy = vi.spyOn(navigator, 'sendBeacon');
+    try {
+      // Settings: drive its shared area picker with the committed district label.
+      render(
+        <Settings
+          profile={sweepProfile} catalog={sweepCatalog} onChange={vi.fn()}
+          selectedCodes={[]} onSelectionChange={vi.fn()}
+        />,
+      );
+      await user.type(screen.getByLabelText(/search area by postcode or town/i), fixtureDistrict);
+      cleanup();
+
+      // ShoppingList: drive its print action on a basket built from committed data.
+      render(<ShoppingList basket={sweepBasket} />);
+      await user.click(screen.getByRole('button', { name: /print list/i }));
+      cleanup();
+
+      // AreaPicker: type a real district query.
+      render(<AreaPicker value={null} onSelect={vi.fn()} />);
+      await user.type(screen.getByLabelText(/search area by postcode or town/i), fixtureDistrict);
+      cleanup();
+
+      // StoreChooser: tick the first real premise from that district.
+      render(<StoreChooser area={sweepArea} selectedCodes={[]} onChange={vi.fn()} />);
+      await user.click(screen.getAllByRole('checkbox')[0]);
+
+      expect(fetchSpy, 'Settings screen made no fetch').not.toHaveBeenCalled();
+      expect(openSpy, 'ShoppingList made no XHR').not.toHaveBeenCalled();
+      expect(beaconSpy, 'choosers made no beacon').not.toHaveBeenCalled();
+      expect(print, 'print action ran locally').toHaveBeenCalledTimes(1);
+      expect(srcFiles.length, 'source guard is non-vacuous').toBeGreaterThan(0);
+      expect(readdirSync('src').length, 'src enumeration is non-empty').toBeGreaterThan(0);
+    } finally {
+      fetchSpy.mockRestore();
+      openSpy.mockRestore();
+      beaconSpy.mockRestore();
+      print.mockRestore();
+      cleanup();
       if (fetchMissing) Reflect.deleteProperty(globalThis, 'fetch');
       if (beaconMissing) Reflect.deleteProperty(navigator, 'sendBeacon');
     }
