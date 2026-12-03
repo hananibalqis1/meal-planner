@@ -3,16 +3,16 @@ gsd_state_version: "1.0"
 current_phase: 04
 current_phase_name: Selected-Store Basket Pricing & Empty States
 status: executing
-stopped_at: Completed 04-07-PLAN.md
-last_updated: "2026-12-03T02:51:08.000Z"
+stopped_at: Completed 04-08-PLAN.md
+last_updated: "2026-12-03T03:52:31.000Z"
 last_activity: 2026-12-03
-last_activity_desc: Completed 04-07 gap closure (G-04-8, amend-sticky-first-column)
-state_head: 16ba7789befd8784102ce5dcf9c5b17d70639973
+last_activity_desc: Completed 04-08 gap closure (G-04-9, thead-scoped nowrap + 10rem pinned Item column)
+state_head: 4ae7657e7c6fa59e82394b73ec0368b31c4a4faf
 progress:
   total_phases: 5
   completed_phases: 4
-  total_plans: 30
-  completed_plans: 30
+  total_plans: 31
+  completed_plans: 31
   percent: 80
 ---
 
@@ -27,17 +27,17 @@ See: .planning/PROJECT.md (updated 2026-11-27)
 
 ## Current Position
 
-Phase: 04 (Selected-Store Basket Pricing & Empty States) — PHASE COMPLETE
-Plan: 7 of 7
-Status: Phase complete — ready for verification
-Last activity: 2026-12-03 — Completed 04-07 gap closure (G-04-8, amend-sticky-first-column)
+Phase: 04 (Selected-Store Basket Pricing & Empty States) — 8 of 9 plans executed
+Plan: 8 of 9 (04-09 gap closure still pending)
+Status: Gap closure in progress — 04-08 complete; 04-09 awaits a blocking user ruling
+Last activity: 2026-12-03 — Completed 04-08 gap closure (G-04-9, thead-scoped nowrap + 10rem pinned Item column)
 
 Progress: [████████░░] 80%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 23
+- Total plans completed: 24
 - Average duration: -
 - Total execution time: 0.0 hours
 
@@ -89,6 +89,7 @@ Progress: [████████░░] 80%
 | Phase 04 P05 | 5min | 2 tasks | 7 files |
 | Phase 04 P06 | 3min | 2 tasks | 7 files |
 | Phase 04 P07 | 3min | 2 tasks | 7 files |
+| Phase 04 P08 | 2min | 2 tasks | 3 files |
 
 ## Accumulated Context
 
@@ -183,10 +184,11 @@ Recent decisions affecting current work:
 - [Phase 04 / G-04-6, ruled 2026-12-03]: Supersedes only the locked deterministic default-area assumption recorded above: a fresh Onboarding submit no longer uses DEFAULT_AREA as a chosen area; Start my plan is disabled until an area is explicitly selected. Selected option id `amend-area-only` (user ruling 2026-12-03; the authored AM-04-01 text keeps its 2026-12-02 date). Shop selection stays pricing-only and never gates plan generation; the existing button reads "Choose your area" while disabled and "Start my plan" once an area is chosen. No other locked decision was rewritten.
 - [Phase 04 / G-04-7, ruled 2026-12-03]: Supersedes the locked unconditional-summary presentation in UI-SPEC rows 92/144/156 and D-04/D-06: the summary "Estimated: {money}" figure and its explanatory note are shown on screen and appended to clipboard text only when estimatedTotal > 0. Selected option id `amend-hide-zero-estimate` (user said "Hide it"; the authored AM-04-03 text keeps its 2026-12-02 date). Confirmed, Grand total, per-line text-first estimate labels, row tint and per-store notes remain unchanged; totals arithmetic, STATE_VERSION and the deferred test-10 idea are untouched.
 - [Phase 04 / G-04-8, ruled 2026-12-03]: Supersedes the approved containment/wrapping contract in UI-SPEC rows 29/47/125/129/130: the basket table now pins its first Item column while other columns scroll, using a `.basket-table-scroll` wrapper, `th[scope=row]` rowheaders and an explicit min-width of **44rem** mirroring the approved week-table pattern. Selected option id `amend-sticky-first-column` (user said "Make it like meal plan"; the authored AM-04-04 text keeps its 2026-12-02 date). The pinned opaque background preserves the `#f1f8e9` estimated-row tint and the text-first estimate label; no new palette value or dependency, and the 375px visual check is routed to end-of-phase human verification.
+- [Phase 04 / G-04-9, closed 2026-12-03]: Scoped the shared background/nowrap rule to `.basket-table thead th, .week-table thead th` so `white-space: nowrap` reaches header cells only and basket rowheaders wrap, and gave the pinned first thead cell and the `th[scope=row]` Item rowheader an explicit **10rem** width with `overflow-wrap: anywhere` on the rowheader. The 10rem figure is a deliberate column width (not a spacing token) so price columns are reachable with a short sideways scroll at 375px; the 44rem minimum, sticky order, scoped `#f1f8e9` estimated tint and text-first label stay unchanged. A source-level test and a DOM guard fail-detect the reverted mechanism; the 375px visual outcome is an end-of-phase human backstop. No UI-SPEC row, CONTEXT decision, AM-04-04 text, 04-UAT.md entry, price data, arithmetic, palette value or dependency changed.
 
 ### Pending Todos
 
-None yet.
+- Phase 04: 04-09-PLAN.md (G-04-10) still awaits an explicit user ruling at its blocking checkpoint before any estimate-label copy or locked document is edited.
 
 ### Blockers/Concerns
 
@@ -204,6 +206,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-12-03T02:51:08.000Z
-Stopped at: Completed 04-07-PLAN.md
+Last session: 2026-12-03T03:52:31.000Z
+Stopped at: Completed 04-08-PLAN.md
 Resume file: None

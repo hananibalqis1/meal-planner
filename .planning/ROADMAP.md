@@ -115,7 +115,7 @@ Plans:
   3. Every priced line still shows pack size, `as of` date and CC BY 4.0 source provenance.
   4. On the shopping-list screen, user sees a clear, non-crashing message when no shops are found, no stores are selected, or an ingredient has no coverage — and the basket never silently adds unselected stores.
   5. Regenerating the basket after a selection change keeps the user's meal plan and cheat day intact while recomputing totals.
-**Plans**: 7/7 plans executed (4 original in 3 waves + 3 gap closures)
+**Plans**: 8/9 plans executed (4 original in 3 waves + 4 gap closures; 04-09 pending a blocking ruling)
 **UI hint**: yes
 
 Plans:
@@ -134,6 +134,8 @@ Wave 4 *(gap closure; follows the recorded UAT ruling)*
 - [x] 04-05-PLAN.md — G-04-6 amend-area-only: area-gated Start my plan with a role=status prompt and "Choose your area" disabled copy
 - [x] 04-06-PLAN.md — G-04-7 amend-hide-zero-estimate: summary estimate figure and note gated on estimated > 0 in screen and clipboard
 - [x] 04-07-PLAN.md — G-04-8 amend-sticky-first-column: pinned basket Item column with 44rem min-width and scoped estimated tint
+- [x] 04-08-PLAN.md — G-04-9 thead-scoped nowrap: narrow 10rem wrapping pinned Item rowheader with fail-detectable source/DOM guards
+- [ ] 04-09-PLAN.md — G-04-10 estimate-label copy length (pending an explicit user ruling at a blocking checkpoint)
 
 ### Phase 5: Coverage, Size, Attribution & Offline Hardening
 **Goal**: The increment ships with a trustworthy offline experience — every shop reachable, attribution visible, snapshot within budget — proven by invariant tests before release.
@@ -158,5 +160,5 @@ Wave 4 *(gap closure; follows the recorded UAT ruling)*
 | 1. Build-Time Area Index Pipeline | 3/3 | Complete    | 2026-11-27 |
 | 2. Area Search & Picker UI | 3/3 | Complete    | 2026-11-27 |
 | 3. Area Shop List & Store Chooser | 17/17 | Complete    | 2026-11-30 |
-| 4. Selected-Store Basket Pricing & Empty States | 7/7 | Complete    | 2026-12-03 |
+| 4. Selected-Store Basket Pricing & Empty States | 8/9 | In Progress | -          |
 | 5. Coverage, Size, Attribution & Offline Hardening | 0/TBD | Not started | - |
