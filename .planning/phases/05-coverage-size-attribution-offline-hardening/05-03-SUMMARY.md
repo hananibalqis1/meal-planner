@@ -115,7 +115,7 @@ status: complete
 2. **Task 2: Enforce snapshot and installed-bundle byte ceilings with SW freshness** - `97dfcdf` (test)
 3. **Task 3: Expand the zero-network sweep to every data-bearing screen** - `e88c4bf` (test)
 
-**Plan metadata:** pending
+**Plan metadata:** `41aa127` (docs: complete full guard set plan summary)
 
 ## Files Created/Modified
 
