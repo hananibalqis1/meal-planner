@@ -1,10 +1,11 @@
 ---
 phase: "5"
 slug: "coverage-size-attribution-offline-hardening"
-status: draft
+status: approved
 shadcn_initialized: false
 preset: none
 created: "2026-12-03"
+reviewed_at: "2026-12-03"
 ---
 
 # Phase 5 — UI Design Contract
