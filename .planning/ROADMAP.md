@@ -148,7 +148,7 @@ Wave 4 *(gap closure; follows the recorded UAT ruling)*
   3. Automated invariant tests confirm every bundled shop and all 165 districts remain reachable.
   4. CC BY 4.0 attribution and the `as of` freshness date remain visible on every data-bearing screen, including both choosers.
   5. The snapshot and installed bundle stay under the ~2 MB offline budget via a build-time byte gate, and the 114-test suite stays green.
-**Plans**: 3/4 plans executed
+**Plans**: 4/4 plans executed
 
 Plans:
 **Wave 0** *(test scaffolding — guard fixtures before production change)*
@@ -161,7 +161,7 @@ Plans:
 - [x] 05-03-PLAN.md — Full reachability/attribution/size guards and the four-screen zero-network sweep
 
 **Wave 3** *(blocked on Wave 2 completion)*
-- [ ] 05-04-PLAN.md — Consolidated release gate plus end-of-phase human backstop handoff
+- [x] 05-04-PLAN.md — Consolidated release gate plus end-of-phase human backstop handoff
 **UI hint**: yes
 
 ## Progress
@@ -174,4 +174,4 @@ Plans:
 | 2. Area Search & Picker UI | 3/3 | Complete    | 2026-11-27 |
 | 3. Area Shop List & Store Chooser | 17/17 | Complete    | 2026-11-30 |
 | 4. Selected-Store Basket Pricing & Empty States | 9/9 | Complete    | 2026-12-03 |
-| 5. Coverage, Size, Attribution & Offline Hardening | 3/4 | In Progress | - |
+| 5. Coverage, Size, Attribution & Offline Hardening | 4/4 | In Progress | - |

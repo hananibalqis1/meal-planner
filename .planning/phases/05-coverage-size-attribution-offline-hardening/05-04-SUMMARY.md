@@ -97,7 +97,7 @@ status: complete
 
 1. **Tasks 1 & 2: Consolidated gate sign-off and human backstop handoff** - `2ef1b68` (docs)
 
-**Plan metadata:** pending
+**Plan metadata:** `326db87` (docs: complete release gate plan summary)
 
 ## Files Created/Modified
 
