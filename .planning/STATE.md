@@ -3,16 +3,16 @@ gsd_state_version: "1.0"
 current_phase: 04
 current_phase_name: Selected-Store Basket Pricing & Empty States
 status: executing
-stopped_at: Completed 04-05-PLAN.md
-last_updated: "2026-12-03T01:31:20.000Z"
+stopped_at: Completed 04-06-PLAN.md
+last_updated: "2026-12-03T01:40:30.000Z"
 last_activity: 2026-12-03
-last_activity_desc: Completed 04-05 gap closure (G-04-6, amend-area-only)
-state_head: c32f2e06555a660dd9ab22e6e31dc42dd72e65bc
+last_activity_desc: Completed 04-06 gap closure (G-04-7, amend-hide-zero-estimate)
+state_head: b79e8afc9e97c30dc9c48882dad6800717d65a67
 progress:
   total_phases: 5
   completed_phases: 3
   total_plans: 30
-  completed_plans: 28
+  completed_plans: 29
   percent: 60
 ---
 
@@ -28,9 +28,9 @@ See: .planning/PROJECT.md (updated 2026-11-27)
 ## Current Position
 
 Phase: 04 (Selected-Store Basket Pricing & Empty States) — EXECUTING
-Plan: 6 of 7
+Plan: 7 of 7
 Status: Executing Phase 04
-Last activity: 2026-12-03 — Completed 04-05 gap closure (G-04-6, amend-area-only)
+Last activity: 2026-12-03 — Completed 04-06 gap closure (G-04-7, amend-hide-zero-estimate)
 
 Progress: [██████░░░░] 60%
 
@@ -87,6 +87,7 @@ Progress: [██████░░░░] 60%
 | Phase 04 P03 | 3min | 2 tasks | 2 files |
 | Phase 04 P04 | 3 min | 2 tasks | 3 files |
 | Phase 04 P05 | 5min | 2 tasks | 7 files |
+| Phase 04 P06 | 3min | 2 tasks | 7 files |
 
 ## Accumulated Context
 
@@ -201,6 +202,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-12-03T01:31:20.000Z
-Stopped at: Completed 04-05-PLAN.md
+Last session: 2026-12-03T01:40:30.000Z
+Stopped at: Completed 04-06-PLAN.md
 Resume file: None
