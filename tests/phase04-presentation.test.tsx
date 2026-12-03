@@ -76,6 +76,24 @@ describe('04-04-02 presentation and long-text backstop', () => {
       .toContain('background: #f1f8e9');
   });
 
+  it('scopes nowrap to thead headers so the pinned Item rowheader wraps', () => {
+    // nowrap reaches only the two thead selectors; basket rowheaders must wrap.
+    expect(css).toMatch(
+      /\.basket-table thead th,\s*\.week-table thead th \{[^}]*white-space:\s*nowrap/,
+    );
+
+    const pinnedRow = ruleBody(".basket-table th[scope='row']");
+    expect(pinnedRow, 'rowheaders must not inherit the shared nowrap')
+      .not.toContain('white-space: nowrap');
+    expect(pinnedRow).toContain('width: 10rem');
+    expect(pinnedRow).toContain('overflow-wrap: anywhere');
+
+    // The scoped tint and the 44rem minimum survive the column narrowing.
+    expect(ruleBody(".basket-table tr.estimated th[scope='row']"))
+      .toContain('background: #f1f8e9');
+    expect(ruleBody('.basket-table')).toContain('min-width: 44rem');
+  });
+
   it('keeps the approved summary typography with a sole bold grand total', () => {
     expect(ruleBody('.store-card h2')).toMatch(/font-size:\s*1rem/);
     expect(ruleBody('.store-card h2')).toMatch(/font-weight:\s*600/);

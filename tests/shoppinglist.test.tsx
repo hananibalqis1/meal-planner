@@ -296,6 +296,25 @@ describe('ShoppingList', () => {
       .toHaveTextContent('estimated — average from shops in this area');
   });
 
+  it('keeps wrap-first content in the pinned Item rowheader', () => {
+    const { container } = render(<ShoppingList basket={estimatedBasket} />);
+    const firstHead = container.querySelector<HTMLElement>(
+      '.basket-table thead th[scope="col"]',
+    )!;
+    expect(firstHead.textContent).toBe('Item');
+
+    const estimatedRow = container.querySelector<HTMLTableRowElement>(
+      '.basket-table tbody tr.estimated',
+    )!;
+    const pinnedCell = estimatedRow.firstElementChild!;
+    expect(pinnedCell.tagName, 'the line begins with a rowheader').toBe('TH');
+    expect(pinnedCell.getAttribute('scope')).toBe('row');
+    expect((pinnedCell as HTMLElement).style.whiteSpace, 'no inline nowrap on the pinned cell')
+      .not.toBe('nowrap');
+    expect(pinnedCell.querySelector('.ingredient')).not.toBeNull();
+    expect(pinnedCell.querySelector('.estimate-label')).not.toBeNull();
+  });
+
   it('estimated: renders the selected-shops label verbatim (D-02 source)', () => {
     const selected = {
       ...estimatedBasket,
