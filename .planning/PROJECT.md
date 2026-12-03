@@ -23,6 +23,7 @@ A Malaysian adult can turn body stats into a safe weekly calorie budget, seven d
 - ✓ The snapshot contains all 2,137 priced premises for full-area shop choice within the enforced 2 MiB combined gate — Phase 03 (`scripts/refresh-data.mjs`, `src/data/generated/`)
 - ✓ User can see the shops available in the chosen area and select which ones to shop at — Phase 4 (`src/components/Onboarding.tsx`, `src/App.tsx`)
 - ✓ The basket is priced only from the user-selected stores, with correct per-store totals and provenance — Phase 4 (`src/lib/basket.ts`, `src/components/ShoppingList.tsx`)
+- ✓ Offline reachability, CC BY 4.0 attribution and the 2 MiB byte ceilings are proven by invariant tests, and the installed PWA completes the area → store → basket flow offline — Phase 5 (`tests/areas.test.ts`, `tests/coverage.test.ts`, `tests/offline.test.tsx`, `tests/build-gate.test.ts`, `05-UAT.md`)
 
 ### Active
 
@@ -75,4 +76,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-12-03 after Phase 4*
+*Last updated: 2026-12-03 after Phase 5*
