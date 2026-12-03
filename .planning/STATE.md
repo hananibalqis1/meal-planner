@@ -3,16 +3,16 @@ gsd_state_version: "1.0"
 current_phase: 5
 current_phase_name: Coverage, Size, Attribution & Offline Hardening
 status: executing
-stopped_at: Phase 5 plans approved, ready to execute
-last_updated: "2026-12-03T07:27:31.056Z"
+stopped_at: Completed 05-01-PLAN.md
+last_updated: "2026-12-03T07:43:11.265Z"
 last_activity: 2026-12-03
-last_activity_desc: Phase 4 complete, transitioned to Phase 5
-state_head: 57763cb79e8ad563e0afe38236092c0894bd54bd
+last_activity_desc: Phase 5 execution started
+state_head: 5b89ae4e581553fd27fbff3f08c728ffa892fa79
 progress:
   total_phases: 5
   completed_phases: 4
   total_plans: 36
-  completed_plans: 32
+  completed_plans: 33
   percent: 80
 ---
 
@@ -23,14 +23,14 @@ progress:
 See: .planning/PROJECT.md (updated 2026-12-03)
 
 **Core value:** A user can trust that the groceries on their list are available at real shops near them, at prices that match their chosen area.
-**Current focus:** Phase 05 — Coverage, Size, Attribution & Offline Hardening
+**Current focus:** Phase 5 — Coverage, Size, Attribution & Offline Hardening
 
 ## Current Position
 
-Phase: 5 (Coverage, Size, Attribution & Offline Hardening) — READY TO EXECUTE
-Plan: Not started
+Phase: 5 (Coverage, Size, Attribution & Offline Hardening) — EXECUTING
+Plan: 2 of 4
 Status: Ready to execute
-Last activity: 2026-12-03 — Phase 4 complete, transitioned to Phase 5
+Last activity: 2026-12-03 — Phase 5 execution started
 
 Progress: [████████████████████] 32/32 plans ([████████░░] 80%)
 
@@ -92,6 +92,7 @@ Progress: [████████████████████] 32/32 p
 | Phase 04 P07 | 3min | 2 tasks | 7 files |
 | Phase 04 P08 | 2min | 2 tasks | 3 files |
 | Phase 04 P09 | 2min | 2 tasks | 7 files |
+| Phase 05 P01 | 5min | 3 tasks | 4 files |
 
 ## Accumulated Context
 
@@ -188,6 +189,9 @@ Recent decisions affecting current work:
 - [Phase 04 / G-04-8, ruled 2026-12-03]: Supersedes the approved containment/wrapping contract in UI-SPEC rows 29/47/125/129/130: the basket table now pins its first Item column while other columns scroll, using a `.basket-table-scroll` wrapper, `th[scope=row]` rowheaders and an explicit min-width of **44rem** mirroring the approved week-table pattern. Selected option id `amend-sticky-first-column` (user said "Make it like meal plan"; the authored AM-04-04 text keeps its 2026-12-02 date). The pinned opaque background preserves the `#f1f8e9` estimated-row tint and the text-first estimate label; no new palette value or dependency, and the 375px visual check is routed to end-of-phase human verification.
 - [Phase 04 / G-04-9, closed 2026-12-03]: Scoped the shared background/nowrap rule to `.basket-table thead th, .week-table thead th` so `white-space: nowrap` reaches header cells only and basket rowheaders wrap, and gave the pinned first thead cell and the `th[scope=row]` Item rowheader an explicit **10rem** width with `overflow-wrap: anywhere` on the rowheader. The 10rem figure is a deliberate column width (not a spacing token) so price columns are reachable with a short sideways scroll at 375px; the 44rem minimum, sticky order, scoped `#f1f8e9` estimated tint and text-first label stay unchanged. A source-level test and a DOM guard fail-detect the reverted mechanism; the 375px visual outcome is an end-of-phase human backstop. No UI-SPEC row, CONTEXT decision, AM-04-04 text, 04-UAT.md entry, price data, arithmetic, palette value or dependency changed.
 - [Phase 04 / G-04-10, ruled 2026-12-03]: Supersedes the long provenance label copy pinned in UI-SPEC rows 76/94/95 and the label aspect of D-02/D-03: estimated lines show only the text-first word 'estimated' on screen and in clipboard text. Selected option id `amend-short-estimated-label` (user said 'Show estimated text only'). Tint, WCAG 1.4.1 guarantee, clipboard/screen parity, the 04-08 narrow wrapped rowheader, totals arithmetic, STATE_VERSION and the deferred test-10 idea are untouched.
+- [Phase 05]: Wave 0 added guards only; the six chooser footer matchers stay intentionally RED until Wave 1 wires .as-of/.attribution into both choosers.
+- [Phase 05]: Offline spy guard installs observable fetch/sendBeacon stand-ins in jsdom before spying, then removes them; no network call was added to verify no-network.
+- [Phase 05]: Byte ceiling stays at exactly 2097152; dist/ measures 1842847 bytes and sw.js references the current index-D7nKkIc7.js hash.
 
 ### Pending Todos
 
@@ -209,6 +213,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-12-03T07:27:30.623Z
-Stopped at: Phase 5 plans approved, ready to execute
-Resume file: .planning/phases/05-coverage-size-attribution-offline-hardening/05-02-PLAN.md
+Last session: 2026-12-03T07:43:10.628Z
+Stopped at: Completed 05-01-PLAN.md
+Resume file: None
