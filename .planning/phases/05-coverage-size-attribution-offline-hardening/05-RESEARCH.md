@@ -370,19 +370,19 @@ grep -oE 'assets/index-[A-Za-z0-9_-]+\.js' dist/sw.js \
 | A4 | The end-of-phase human backstop covers PWA install + devtools network silence because jsdom cannot exercise a real service worker. | Architectural Responsibility Map, Validation Architecture | Low: `config.json` `human_verify_mode: "end-of-phase"` supports this (`[VERIFIED: .planning/config.json:33]`). |
 | A5 | The 8-entry precache manifest observed in `dist/sw.js` will remain stable unless `vite.config.ts` or asset names change. | Architecture Pattern 4 | Low: the guard should assert the *current hash is referenced*, not an exact entry count. |
 
-## Open Questions
+## Open Questions (RESOLVED)
 
-1. **Exact meaning of "installed bundle under ~2 MB"** (`ROADMAP.md:150`)
+1. **Exact meaning of "installed bundle under ~2 MB"** (`ROADMAP.md:150`) — RESOLVED: gate on raw `dist/` total ≤ 2,097,152 bytes (adopted in plans 05-01/05-03/05-04).
    - What we know: `dist/` totals 1,842,847 bytes raw; the snapshot alone is 1,569,506 bytes (`[VERIFIED: shell]`).
    - What's unclear: whether the budget counts raw precache bytes, gzip/brotli transfer, or just the data artifacts.
    - Recommendation: gate on raw `dist/` total ≤ 2,097,152 (strictest reading, currently green) and note the interpretation in VERIFICATION.md.
 
-2. **Which date the chooser freshness line should show** (`05-UI-SPEC.md:96` vs `ShoppingList.tsx:224`)
+2. **Which date the chooser freshness line should show** (`05-UI-SPEC.md:96` vs `ShoppingList.tsx:224`) — RESOLVED: choosers derive from most-recent `sourceDates`, asserted with `/Prices as of/` regex (adopted in plans 05-02/05-03; UI-SPEC contract).
    - What we know: UI-SPEC says most-recent `priceData.meta.sourceDates` (currently 2026-11-29); screens derive from rendered shop `asOf` (e.g. 2026-11-25 pinned in a test).
    - What's unclear: whether "consistent across every data-bearing screen" requires identical displayed dates.
    - Recommendation: implement the UI-SPEC derivation (most-recent `sourceDates`) in the two choosers and assert only `/Prices as of/`; do not rewrite existing screens in a hardening phase.
 
-3. **How much of the SW freshness blocker can be automated** (`STATE.md:200`)
+3. **How much of the SW freshness blocker can be automated** (`STATE.md:200`) — RESOLVED: Wave 0 `tests/build-gate.test.ts` asserts current-hash presence in `dist/sw.js`; PWA install/offline flow remains a human backstop (adopted in plans 05-01/05-04).
    - What we know: `sw.js` is generated with the current hashed chunk this session; docs say a changed resource changes the precache manifest (`[CITED: official docs]`).
    - What's unclear: whether to add a build-time script that fails if `sw.js` references a non-existent chunk, or only a test that reads `dist/` after a build.
    - Recommendation: add a `tests/build-gate.test.ts` that (a) confirms `dist/` exists and is under budget, (b) extracts the `index-*.js` filename from `dist/` and asserts it appears in `dist/sw.js`; make it a Wave 0 task so the build runs before the assertion. Pair with the human offline check.
