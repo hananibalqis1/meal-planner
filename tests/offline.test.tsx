@@ -7,6 +7,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import App from '../src/App';
+import { priceData } from '../src/lib/price-data';
+import type { AreaIndex, SelectedArea } from '../src/lib/types';
 
 /** Recursively enumerate every TypeScript source file, not just one canonical file. */
 function collectSourceFiles(dir: string): string[] {
@@ -25,6 +27,32 @@ function collectSourceFiles(dir: string): string[] {
 const srcFiles = collectSourceFiles('src');
 const pwaConfig = readFileSync('vite.config.ts', 'utf8');
 const BANNED_NETWORK_API = /\bfetch\s*\(|XMLHttpRequest|sendBeacon/;
+
+/**
+ * One-path fixture derived entirely from the committed offline artifacts.
+ * No area label, premise code, shop name or date is written into this file.
+ */
+const areaJson = JSON.parse(readFileSync('src/data/generated/areas.json', 'utf8')) as AreaIndex;
+const pricesJson = JSON.parse(readFileSync('src/data/generated/prices.json', 'utf8')) as {
+  premises: { premiseCode: number }[];
+};
+const pricedCodes = new Set(pricesJson.premises.map(premise => premise.premiseCode));
+const fixture = Object.entries(areaJson.districts).find(
+  ([, record]) => record.premiseCodes.some(code => pricedCodes.has(code)),
+);
+if (fixture === undefined) {
+  throw new Error('Committed areas.json has no district with a priced premise');
+}
+const [fixtureKey, fixtureRecord] = fixture;
+const [fixtureState, fixtureDistrict] = fixtureKey.split('|');
+const fixtureArea: SelectedArea = {
+  kind: 'district',
+  key: fixtureKey,
+  label: fixtureDistrict,
+  state: fixtureState,
+  district: fixtureDistrict,
+};
+const chosenCode = fixtureRecord.premiseCodes.find(code => pricedCodes.has(code));
 
 afterEach(() => {
   cleanup();
@@ -47,8 +75,11 @@ describe('offline hardening source guard', () => {
 });
 
 describe('offline hardening zero-network flow', () => {
-  it('drives area -> store -> basket with zero network calls', async () => {
+  it('drives one area -> one shop -> one priced basket offline with attribution', async () => {
     const user = userEvent.setup();
+    expect(fixtureArea.district).toBe(fixtureRecord.district);
+    expect(chosenCode).toBeDefined();
+    expect(pricedCodes.has(chosenCode as number)).toBe(true);
 
     // jsdom does not implement fetch or sendBeacon; install observable stand-ins
     // so the spies can fail-detect a future call without warming any cache.
@@ -75,21 +106,35 @@ describe('offline hardening zero-network flow', () => {
     const beaconSpy = vi.spyOn(navigator, 'sendBeacon');
     try {
       render(<App />);
-      await user.type(screen.getByLabelText(/search area by postcode or town/i), 'Batu Pahat');
-      await user.click(screen.getByRole('option', {
-        name: /Batu Pahat.*Johor.*District area/,
-      }));
+
+      // One area record: type its committed district name and pick the district row.
+      const pickArea = async (): Promise<void> => {
+        await user.type(screen.getByLabelText(/search area by postcode or town/i), fixtureDistrict);
+        await user.click(screen.getByRole('option', {
+          name: name => name.includes(fixtureDistrict) && name.includes('District area'),
+        }));
+      };
+      await pickArea();
       await user.click(screen.getByRole('button', { name: 'Start my plan' }));
 
-      // Reveal the inline shop chooser in Settings and tick one real shop.
-      await user.type(screen.getByLabelText(/search area by postcode or town/i), 'Batu Pahat');
-      await user.click(screen.getByRole('option', {
-        name: /Batu Pahat.*Johor.*District area/,
-      }));
-      await user.click(screen.getAllByRole('checkbox')[0]);
+      // One premise code: the first priced premise in that same area record.
+      await pickArea();
+      const checkbox = document.getElementById(`store-${chosenCode}`);
+      expect(checkbox, 'the derived premise is a selectable shop').not.toBeNull();
+      await user.click(checkbox as HTMLElement);
 
+      // One priced basket: at least one rendered basket article from that selection.
       const basket = within(screen.getByRole('region', { name: 'Shopping list' }));
       expect(basket.getAllByRole('article').length, 'a priced basket rendered').toBeGreaterThan(0);
+
+      // Both choosers carry the freshness + attribution footer in this path.
+      const areaChooser = document.querySelector('.area-picker');
+      const shopChooser = document.querySelector('.store-chooser');
+      expect(areaChooser).toHaveTextContent(/Prices as of/);
+      expect(areaChooser).toHaveTextContent(/CC BY 4\.0/i);
+      expect(shopChooser).toHaveTextContent(/Prices as of/);
+      expect(shopChooser).toHaveTextContent(/CC BY 4\.0/i);
+      expect(priceData.meta.license).toMatch(/CC BY 4\.0/i);
 
       expect(fetchSpy, 'no fetch in the offline flow').not.toHaveBeenCalled();
       expect(openSpy, 'no XMLHttpRequest in the offline flow').not.toHaveBeenCalled();

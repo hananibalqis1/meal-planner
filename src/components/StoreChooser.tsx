@@ -1,4 +1,5 @@
 import { titleCaseLabel } from '../lib/display';
+import { priceData } from '../lib/price-data';
 import { shopsForArea } from '../lib/shops';
 import type { PremisePrice, SelectedArea } from '../lib/types';
 
@@ -34,6 +35,7 @@ export function StoreChooser({ area, selectedCodes, onChange }: StoreChooserProp
   const allSelected = shops.length > 0
     && shops.every(shop => selectedCodes.includes(shop.premiseCode));
   const bulkLabel = allSelected ? 'Clear all selection' : 'Select all shops';
+  const latestDate = [...priceData.meta.sourceDates].sort().reverse()[0] ?? 'unknown';
 
   const toggle = (code: number): void => {
     onChange(
@@ -98,6 +100,8 @@ export function StoreChooser({ area, selectedCodes, onChange }: StoreChooserProp
           </div>
         </>
       )}
+      <p className="as-of">Prices as of {latestDate}</p>
+      <footer className="attribution">Price data: {priceData.meta.license}</footer>
     </section>
   );
 }

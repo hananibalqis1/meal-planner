@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { KeyboardEvent } from 'react';
 import { searchAreas } from '../lib/areas';
 import { titleCaseLabel } from '../lib/display';
+import { priceData } from '../lib/price-data';
 import type { AreaSearchResult, SelectedArea } from '../lib/types';
 
 export interface AreaPickerProps {
@@ -38,6 +39,7 @@ function safeSearch(query: string): { results: AreaSearchResult[]; error: boolea
 export function AreaPicker({ value, onSelect }: AreaPickerProps) {
   const [query, setQuery] = useState('');
   const { results, error } = safeSearch(query);
+  const latestDate = [...priceData.meta.sourceDates].sort().reverse()[0] ?? 'unknown';
 
   const choose = (result: AreaSearchResult): void => {
     onSelect({
@@ -122,6 +124,8 @@ export function AreaPicker({ value, onSelect }: AreaPickerProps) {
           </div>
         </>
       )}
+      <p className="as-of">Prices as of {latestDate}</p>
+      <footer className="attribution">Price data: {priceData.meta.license}</footer>
     </div>
   );
 }
