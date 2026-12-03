@@ -13,7 +13,7 @@ This increment turns an already-built, offline-first meal planner into one that 
 - [x] **Phase 1: Build-Time Area Index Pipeline** - Derive validated postcode/town/district area records from shop addresses into a compact, offline-ready bundled artifact. (completed 2026-11-27)
 - [x] **Phase 2: Area Search & Picker UI** - Users find their grocery area by postcode or town name, offline, with a labeled district fallback for everything else. (completed 2026-11-27)
 - [x] **Phase 3: Area Shop List & Store Chooser** - Users see the real shops in their chosen area and multi-select the ones to price from. (completed 2026-11-30)
-- [ ] **Phase 4: Selected-Store Basket Pricing & Empty States** - The basket is priced only from selected stores with per-store subtotals, provenance, and non-crashing empty states.
+- [x] **Phase 4: Selected-Store Basket Pricing & Empty States** - The basket is priced only from selected stores with per-store subtotals, provenance, and non-crashing empty states. (completed 2026-12-03)
 - [ ] **Phase 5: Coverage, Size, Attribution & Offline Hardening** - A cross-cutting verification gate proving reachability, offline operation, budget and attribution before the increment ships.
 
 ## Phase Details
@@ -115,7 +115,7 @@ Plans:
   3. Every priced line still shows pack size, `as of` date and CC BY 4.0 source provenance.
   4. On the shopping-list screen, user sees a clear, non-crashing message when no shops are found, no stores are selected, or an ingredient has no coverage — and the basket never silently adds unselected stores.
   5. Regenerating the basket after a selection change keeps the user's meal plan and cheat day intact while recomputing totals.
-**Plans**: 6/7 plans executed (4 original in 3 waves + 2 gap closures)
+**Plans**: 7/7 plans executed (4 original in 3 waves + 3 gap closures)
 **UI hint**: yes
 
 Plans:
@@ -133,6 +133,7 @@ Wave 3 *(blocked on Wave 2 completion)*
 Wave 4 *(gap closure; follows the recorded UAT ruling)*
 - [x] 04-05-PLAN.md — G-04-6 amend-area-only: area-gated Start my plan with a role=status prompt and "Choose your area" disabled copy
 - [x] 04-06-PLAN.md — G-04-7 amend-hide-zero-estimate: summary estimate figure and note gated on estimated > 0 in screen and clipboard
+- [x] 04-07-PLAN.md — G-04-8 amend-sticky-first-column: pinned basket Item column with 44rem min-width and scoped estimated tint
 
 ### Phase 5: Coverage, Size, Attribution & Offline Hardening
 **Goal**: The increment ships with a trustworthy offline experience — every shop reachable, attribution visible, snapshot within budget — proven by invariant tests before release.
@@ -157,5 +158,5 @@ Wave 4 *(gap closure; follows the recorded UAT ruling)*
 | 1. Build-Time Area Index Pipeline | 3/3 | Complete    | 2026-11-27 |
 | 2. Area Search & Picker UI | 3/3 | Complete    | 2026-11-27 |
 | 3. Area Shop List & Store Chooser | 17/17 | Complete    | 2026-11-30 |
-| 4. Selected-Store Basket Pricing & Empty States | 6/7 | In Progress | - |
+| 4. Selected-Store Basket Pricing & Empty States | 7/7 | Complete    | 2026-12-03 |
 | 5. Coverage, Size, Attribution & Offline Hardening | 0/TBD | Not started | - |
