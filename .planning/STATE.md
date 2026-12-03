@@ -3,16 +3,16 @@ gsd_state_version: "1.0"
 current_phase: 04
 current_phase_name: Selected-Store Basket Pricing & Empty States
 status: executing
-stopped_at: Completed 04-08-PLAN.md
-last_updated: "2026-12-03T03:52:31.000Z"
+stopped_at: Completed 04-09-PLAN.md
+last_updated: "2026-12-03T04:02:54.000Z"
 last_activity: 2026-12-03
-last_activity_desc: Completed 04-08 gap closure (G-04-9, thead-scoped nowrap + 10rem pinned Item column)
-state_head: 4ae7657e7c6fa59e82394b73ec0368b31c4a4faf
+last_activity_desc: Completed 04-09 gap closure (G-04-10, short text-first estimated label)
+state_head: 49c0988eccd84a54f8ee0b976d382f17bd2075c1
 progress:
   total_phases: 5
   completed_phases: 4
-  total_plans: 31
-  completed_plans: 31
+  total_plans: 32
+  completed_plans: 32
   percent: 80
 ---
 
@@ -27,17 +27,17 @@ See: .planning/PROJECT.md (updated 2026-11-27)
 
 ## Current Position
 
-Phase: 04 (Selected-Store Basket Pricing & Empty States) — 8 of 9 plans executed
-Plan: 8 of 9 (04-09 gap closure still pending)
-Status: Gap closure in progress — 04-08 complete; 04-09 awaits a blocking user ruling
-Last activity: 2026-12-03 — Completed 04-08 gap closure (G-04-9, thead-scoped nowrap + 10rem pinned Item column)
+Phase: 04 (Selected-Store Basket Pricing & Empty States) — PHASE COMPLETE
+Plan: 9 of 9
+Status: Phase complete — all 9 plans executed; ready for phase verification
+Last activity: 2026-12-03 — Completed 04-09 gap closure (G-04-10, amend-short-estimated-label)
 
 Progress: [████████░░] 80%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 24
+- Total plans completed: 25
 - Average duration: -
 - Total execution time: 0.0 hours
 
@@ -90,6 +90,7 @@ Progress: [████████░░] 80%
 | Phase 04 P06 | 3min | 2 tasks | 7 files |
 | Phase 04 P07 | 3min | 2 tasks | 7 files |
 | Phase 04 P08 | 2min | 2 tasks | 3 files |
+| Phase 04 P09 | 2min | 2 tasks | 7 files |
 
 ## Accumulated Context
 
@@ -189,7 +190,7 @@ Recent decisions affecting current work:
 
 ### Pending Todos
 
-- Phase 04: 04-09-PLAN.md (G-04-10) still awaits an explicit user ruling at its blocking checkpoint before any estimate-label copy or locked document is edited.
+- Phase 04 verification: run `/gsd-verify-work 04` — all 9 plans executed and every gap closure has a recorded ruling.
 
 ### Blockers/Concerns
 
@@ -207,6 +208,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-12-03T03:52:31.000Z
-Stopped at: Completed 04-08-PLAN.md
+Last session: 2026-12-03T04:02:54.000Z
+Stopped at: Completed 04-09-PLAN.md
 Resume file: None
