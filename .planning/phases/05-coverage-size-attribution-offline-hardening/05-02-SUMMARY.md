@@ -120,7 +120,7 @@ status: complete
 1. **Task 1: End-to-end one area → one store → one priced basket, offline with attribution** - `3a3e3ba` (feat)
 2. **Task 2: Prove the single path uses committed data and survives into the installed bundle** - `6e8b9fa` (test)
 
-**Plan metadata:** pending
+**Plan metadata:** `b2c10ff` (docs: complete tracer plan summary)
 
 ## Files Created/Modified
 
