@@ -72,6 +72,13 @@ describe('offline hardening source guard', () => {
       expect(readFileSync(file, 'utf8'), file).not.toMatch(BANNED_NETWORK_API);
     }
   });
+
+  it('derives the one-path fixture from committed data without hardcoded literals', () => {
+    const self = readFileSync('tests/offline.test.tsx', 'utf8');
+    expect(self).not.toMatch(/\b20\d{2}-\d{2}-\d{2}\b/);
+    expect(pricesJson.premises.some(premise => premise.premiseCode === chosenCode)).toBe(true);
+    expect(chosenCode).toBe(fixtureRecord.premiseCodes.find(code => pricedCodes.has(code)));
+  });
 });
 
 describe('offline hardening zero-network flow', () => {

@@ -41,6 +41,16 @@ describe('build artifact gate', () => {
     expect(sw, `sw.js must reference the current chunk ${chunk}`).toContain(chunk as string);
   });
 
+  it('compiles the freshness and attribution literals into the installed JS chunk', () => {
+    const chunk = readdirSync(`${DIST}/assets`).find(
+      (name: string) => /^index-.*\.js$/.test(name) && !name.includes('css'),
+    );
+    expect(chunk, 'a non-CSS index-*.js chunk exists').toBeDefined();
+    const js = readFileSync(`${DIST}/assets/${chunk}`, 'utf8');
+    expect(js).toContain('Prices as of');
+    expect(js).toMatch(/CC BY 4\.0/);
+  });
+
   it('keeps autoUpdate and the Workbox lifecycle calls', () => {
     const sw = readFileSync(`${DIST}/sw.js`, 'utf8');
     expect(sw).toContain('skipWaiting()');

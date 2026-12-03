@@ -43,7 +43,9 @@ describe('Onboarding', () => {
 
     await fireEvent.click(screen.getByRole('button', { name: 'Start my plan' }));
     expect(fn).toHaveBeenCalledWith(expect.objectContaining({ cheatDay: 'wednesday', weightKg: 80 }));
-    expect(screen.getByText(/26.1/)).toBeInTheDocument();
+    // Exact text: the new chooser freshness line contains "2026-11", which the
+    // loose /26.1/ pattern would otherwise match as a second element.
+    expect(screen.getByText('26.1')).toBeInTheDocument();
   });
 
   it('preselects Sunday as the cheat day', () => {
