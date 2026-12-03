@@ -54,6 +54,8 @@ describe('StoreChooser', () => {
     expect(screen.getByText(/Try a nearby town or district/i)).toBeInTheDocument();
     expect(screen.queryByRole('alert'), 'empty state is not an error').not.toBeInTheDocument();
     expect(screen.queryByRole('checkbox'), 'empty state has no shop rows').not.toBeInTheDocument();
+    expect(document.querySelector('.store-chooser')).toHaveTextContent(/Prices as of/);
+    expect(document.querySelector('.store-chooser')).toHaveTextContent(/CC BY 4\.0/i);
   });
 
   it('shows the same empty state for an area whose premise codes all go unresolved', () => {
@@ -73,6 +75,8 @@ describe('StoreChooser', () => {
     expect(screen.getByText(/Try a nearby town or district/i)).toBeInTheDocument();
     expect(screen.queryByRole('alert'), 'empty state is not an error').not.toBeInTheDocument();
     expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
+    expect(document.querySelector('.store-chooser')).toHaveTextContent(/Prices as of/);
+    expect(document.querySelector('.store-chooser')).toHaveTextContent(/CC BY 4\.0/i);
   });
 
   it('renders one labelled checkbox per shop with premise and address text only', () => {
@@ -97,6 +101,8 @@ describe('StoreChooser', () => {
       expect(row?.querySelector('.store-chooser__meta'), 'no per-row district detail')
         .toBeNull();
     }
+    expect(document.querySelector('.store-chooser')).toHaveTextContent(/Prices as of/);
+    expect(document.querySelector('.store-chooser')).toHaveTextContent(/CC BY 4\.0/i);
   });
 
   it('mirrors zero, one and many selections in the live role=status count', () => {
@@ -228,6 +234,8 @@ describe('StoreChooser', () => {
     expect(document.body, 'raw exception never reaches the UI').not.toHaveTextContent(raw);
     expect(screen.queryByRole('checkbox'), 'error state has no shop rows')
       .not.toBeInTheDocument();
+    expect(document.querySelector('.store-chooser')).toHaveTextContent(/Prices as of/);
+    expect(document.querySelector('.store-chooser')).toHaveTextContent(/CC BY 4\.0/i);
   });
 
   it('never writes the ephemeral selection to localStorage', async () => {

@@ -30,12 +30,14 @@ const postcodeChoice: SelectedArea = {
 describe('AreaPicker', () => {
   it('shows the documented empty state for zero matches with no raw error text', async () => {
     const user = userEvent.setup();
-    render(<AreaPicker value={null} onSelect={vi.fn()} />);
+    const { container } = render(<AreaPicker value={null} onSelect={vi.fn()} />);
     await user.type(input(), '@#');
     expect(screen.getByText('No areas found')).toBeInTheDocument();
     expect(screen.getByText(/Try a 5-digit postcode such as 01000/)).toBeInTheDocument();
     expect(screen.queryByRole('option')).not.toBeInTheDocument();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(container).toHaveTextContent(/Prices as of/);
+    expect(container).toHaveTextContent(/CC BY 4\.0/i);
   });
 
   it('hides the empty state in the default state before any query is typed', () => {
@@ -47,11 +49,13 @@ describe('AreaPicker', () => {
 
   it('shows the field title and a single-result header for one match', async () => {
     const user = userEvent.setup();
-    render(<AreaPicker value={null} onSelect={vi.fn()} />);
+    const { container } = render(<AreaPicker value={null} onSelect={vi.fn()} />);
     expect(screen.getByText('Search your grocery area')).toBeInTheDocument();
     await user.type(input(), '01000');
     expect(screen.getByText('1 area found')).toBeInTheDocument();
     expect(screen.getByRole('option', { name: /01000.*Perlis.*Kangar/i })).toBeInTheDocument();
+    expect(container).toHaveTextContent(/Prices as of/);
+    expect(container).toHaveTextContent(/CC BY 4\.0/i);
   });
 
   it('keeps the capability and examples in the placeholder only', () => {
