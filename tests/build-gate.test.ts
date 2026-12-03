@@ -3,11 +3,15 @@
 // the ceiling, the snapshot, the PWA config or any generated artifact.
 // @ts-expect-error - @types/node is intentionally absent (no new packages); fs is available at runtime.
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+// @ts-expect-error - @types/node is intentionally absent; child_process is available at runtime.
+import { execFileSync } from 'node:child_process';
 import { describe, expect, it } from 'vitest';
 
 /** Locked 2 MiB offline ceiling (2 * 1024 * 1024); never raised to make a gate pass. */
 const MAX_BYTES = 2097152;
 const DIST = 'dist';
+// @ts-expect-error - @types/node deliberately absent; process is available at runtime.
+const nodeExe: string = process.execPath;
 
 /** Sum every generated file under dist/ with statSync, so bytes not characters count. */
 function allDistFiles(dir: string): string[] {
@@ -49,6 +53,22 @@ describe('build artifact gate', () => {
     const js = readFileSync(`${DIST}/assets/${chunk}`, 'utf8');
     expect(js).toContain('Prices as of');
     expect(js).toMatch(/CC BY 4\.0/);
+  });
+
+  it('keeps the snapshot byte gate at the unchanged 2 MiB ceiling and fails loudly below it', () => {
+    const output = '/tmp/opencode/meal-planner-phase5/prices.json';
+    const cli = ['scripts/refresh-data.mjs',
+      '--from-snapshot', 'src/data/generated/prices.json',
+      '--output', output, '--max-bytes', '2097152'];
+    const success = execFileSync(nodeExe, cli, {
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'pipe'],
+    });
+    expect(success).toContain('combined generated data');
+    expect(success).toContain('2.00 MB ceiling');
+    expect(() => execFileSync(nodeExe, [...cli.slice(0, -1), '1'], { stdio: 'pipe' }))
+      .toThrow(/exceeds/);
+    expect(existsSync('src/data/generated/prices.json'), 'committed snapshot is untouched').toBe(true);
   });
 
   it('keeps autoUpdate and the Workbox lifecycle calls', () => {
