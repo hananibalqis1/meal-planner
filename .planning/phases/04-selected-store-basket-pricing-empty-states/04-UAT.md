@@ -1,5 +1,5 @@
 ---
-status: complete
+status: diagnosed
 phase: 04-selected-store-basket-pricing-empty-states
 source: [04-01-SUMMARY.md]
 started: 2026-12-02T00:49:45Z
@@ -168,8 +168,19 @@ blocked: 0
   reason: "User reported: Is item column min width is 375px? Because when i see it in smaller screen width, the item column are not fixed like day column in meal planner table. Instead, it makes me to scroll to the other side to see the details which i think the item column is too long. Correct the table design, following UX best practices"
   severity: major
   test: 9
-  artifacts: []
-  missing: []
+  root_cause: 'The shared rule at src/styles.css:474-478 applies white-space:nowrap to every .basket-table th, including the th[scope=row] Item cells, so item names and the "for ..." line cannot wrap. With no width constraint on the first column, auto table layout gives it most of the 44rem table width, pushing the price columns far off-screen on a 375px viewport. The week table scopes nowrap to thead th only, which is why its Day column stays narrow and wrapped; the sticky mechanism itself is intact and correct.'
+  artifacts:
+    - path: 'src/styles.css'
+      issue: 'white-space:nowrap applied to all .basket-table th including rowheaders; first column has no width constraint'
+    - path: 'src/components/ShoppingList.tsx'
+      issue: 'Item rowheader holds item name, .ingredient line and optional .estimate-label with no width budget'
+    - path: 'src/components/WeekPlan.tsx'
+      issue: 'source pattern: nowrap scoped to thead th only, narrow sticky rowheader'
+  missing:
+    - 'Scope nowrap to .basket-table thead th only and give the pinned Item column a deliberate narrow width while keeping long text wrapped.'
+    - 'Add a source-level regression test that fails when rowheader nowrap returns.'
+    - 'Only amend 04-UI-SPEC table rows if the user explicitly rules to do so.'
+  debug_session: .planning/debug/basket-item-column-too-wide.md
 
 - gap_id: G-04-10
   truth: "The estimate label shown on an estimated line and in copied text is short ('estimated' only) while remaining text-first and keeping the estimated-row tint."
@@ -177,8 +188,18 @@ blocked: 0
   reason: "User reported: Show estimated text only, without \"average from your selected shops\". Previously deferred idea; promoted to an active change request on 2026-12-03."
   severity: minor
   test: 10
-  artifacts: []
-  missing: []
+  root_cause: 'Copy-length change request against locked text, not a code defect: estimateLabel() at src/components/ShoppingList.tsx:32-37 returns long provenance strings that are used on screen (:190-192) and in clipboard text (:64), and the exact strings are pinned by 04-UI-SPEC.md rows 76/94/95. Shortening them supersedes those approved rows and D-02/D-03, so an explicit user amendment is required before editing.'
+  artifacts:
+    - path: 'src/components/ShoppingList.tsx'
+      issue: 'estimateLabel() returns the long provenance strings used in DOM and clipboard'
+    - path: '.planning/phases/04-selected-store-basket-pricing-empty-states/04-UI-SPEC.md'
+      issue: 'rows 76/94/95 lock the exact long estimate label copy'
+    - path: 'tests/shoppinglist.test.tsx'
+      issue: 'pinned assertions expect the long label strings'
+  missing:
+    - 'Explicit user amendment of UI-SPEC rows 76/94/95 before shortening the label copy.'
+    - 'Keep the text-first WCAG 1.4.1 guarantee and the #f1f8e9 tint; update clipboard text and pinned tests together.'
+  debug_session: .planning/debug/estimate-label-too-long.md
 
 ## Gap Closure Dispositions
 
