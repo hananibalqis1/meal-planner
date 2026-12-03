@@ -3,7 +3,7 @@ status: complete
 phase: 04-selected-store-basket-pricing-empty-states
 source: [04-01-SUMMARY.md]
 started: 2026-12-02T00:49:45Z
-updated: 2026-12-02T08:32:47.653Z
+updated: 2026-12-03T03:14:07.212Z
 ---
 
 ## Current Test
@@ -64,26 +64,28 @@ severity: cosmetic
 rationale: Visual backstop from the approved 04-UI-SPEC; jsdom cannot measure overflow or layout.
 
 ### 9. Narrow-width table containment at 375px
-expected: Tables stay inside .table-scroll without clipping or horizontal page scroll; long labels wrap via overflow-wrap:anywhere; estimate labels remain visible as text (not colour alone); no 'Grand total' appears in any empty state.
-result: pass
-source: 04-VERIFICATION.md
+expected: Tables stay inside .basket-table-scroll/.table-scroll with no clipping and no horizontal page scroll; the first Item column stays in view as a rowheader while the other columns scroll; columns are neither compressed below min-width:44rem nor stretched; long labels wrap via overflow-wrap:anywhere; estimated rows keep the #f1f8e9 tint on the opaque pinned cell and the estimate label remains text-first; no "Grand total" in any empty state.
+result: issue
+reported: "Is item column min width is 375px? Because when i see it in smaller screen width, the item column are not fixed like day column in meal planner table. Instead, it makes me to scroll to the other side to see the details which i think the item column is too long. Correct the table design, following UX best practices"
+severity: major
+source: 04-VERIFICATION.md — recheck after 04-07 sticky-column change
 
-### 10. Long-label wrapping and column sizing at 375px
-expected: All table columns remain readable and contained; the basket surface does not cause horizontal page scroll; labels wrap via overflow-wrap:anywhere without horizontal page scroll; columns remain readable, neither compressed nor stretched.
-result: pass
-source: 04-VERIFICATION.md
+### 10. Long-label wrapping, column sizing and pinned estimate semantics at 375px
+expected: All columns remain readable and contained; no horizontal page scroll; labels wrap without clipping; columns are neither compressed nor stretched; the pinned estimated cell retains its tint and a text-first estimate label.
+result: issue
+reported: "Show estimated text only, without \"average from your selected shops\""
+severity: minor
+source: 04-VERIFICATION.md — recheck after 04-07 sticky-column change
 
 ## Deferred Follow-Ups
 
-- test: 10
-  idea: "For items with estimated price, only mention estimated without the long text 'average ...'. Theres no needed on that, it makes the column be more compact"
-  deferred_at: 2026-12-02
+<!-- The former test-10 label idea was promoted to an active issue (G-04-10) on 2026-12-03. -->
 
 ## Summary
 
 total: 10
-passed: 7
-issues: 3
+passed: 5
+issues: 5
 pending: 0
 skipped: 0
 blocked: 0
@@ -93,7 +95,9 @@ blocked: 0
 <!-- YAML format for plan-phase --gaps consumption -->
 - gap_id: G-04-6
   truth: "On the shopping-list screen, the four empty states render in order with their approved copy and role=\"status\": no grocery area, no shops found in area, no shops selected, empty meal plan; none crash or show a grand total; defensive error shows documented copy only."
-  status: failed
+  status: resolved
+  resolved_by: 04-05-PLAN.md
+  resolved_at: 2026-12-03
   reason: "User reported: I still can click [ Start my plan ] even though i dont choose any grocery area. And if i did choose the grocery area but not select any stores.. still also can click the button and preview the meal plan. There's no empty states happens for all these empty state scenarios. Only the shopping list shows \"No shops selected\"."
   severity: major
   test: 6
@@ -115,7 +119,9 @@ blocked: 0
   debug_session: .planning/debug/start-plan-not-gated-on-area-or-shops.md
 - gap_id: G-04-7
   truth: "Every priced line still shows pack size, \"as of\" date and CC BY 4.0 attribution; copying the list includes the same estimate labels and Confirmed/Estimated/Grand-total breakdown shown on screen."
-  status: failed
+  status: resolved
+  resolved_by: 04-06-PLAN.md
+  resolved_at: 2026-12-03
   reason: "User reported: Estimated price if RM0.00 dont need to show the info because no value to it, plus it requires a lot more things for user to read. Only show certain information when the value of that feature is needed."
   severity: minor
   test: 7
@@ -135,7 +141,9 @@ blocked: 0
   debug_session: .planning/debug/zero-estimate-info-shown.md
 - gap_id: G-04-8
   truth: "At a narrow viewport, basket tables stay inside their scroll container with no clipping, and long premise names, addresses and ingredient names wrap without causing horizontal page scroll."
-  status: failed
+  status: resolved
+  resolved_by: 04-07-PLAN.md
+  resolved_at: 2026-12-03
   reason: "User reported: Allow table to be similar type with meal plan table where the first column is fixed, and the other column can be scrollable. Do not compact the column to be too narrow or too wide."
   severity: cosmetic
   test: 8
@@ -153,6 +161,24 @@ blocked: 0
     - 'Explicit user amendment of UI-SPEC rows 29/47/125/129/130 (and estimate label/tint rows 76/153 if affected).'
     - 'If adopted: mirror week table (rowheader th, min-width, sticky first column + thead cell with z-index order), preserve estimate label/tint, add human narrow-viewport check.'
   debug_session: .planning/debug/basket-table-sticky-first-column.md
+
+- gap_id: G-04-9
+  truth: "At a phone-width screen the basket table's Item column stays narrow and pinned like the meal-plan Day column; the other columns scroll and remain reachable, and no column is too long or squished."
+  status: failed
+  reason: "User reported: Is item column min width is 375px? Because when i see it in smaller screen width, the item column are not fixed like day column in meal planner table. Instead, it makes me to scroll to the other side to see the details which i think the item column is too long. Correct the table design, following UX best practices"
+  severity: major
+  test: 9
+  artifacts: []
+  missing: []
+
+- gap_id: G-04-10
+  truth: "The estimate label shown on an estimated line and in copied text is short ('estimated' only) while remaining text-first and keeping the estimated-row tint."
+  status: failed
+  reason: "User reported: Show estimated text only, without \"average from your selected shops\". Previously deferred idea; promoted to an active change request on 2026-12-03."
+  severity: minor
+  test: 10
+  artifacts: []
+  missing: []
 
 ## Gap Closure Dispositions
 
