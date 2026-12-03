@@ -115,7 +115,7 @@ Plans:
   3. Every priced line still shows pack size, `as of` date and CC BY 4.0 source provenance.
   4. On the shopping-list screen, user sees a clear, non-crashing message when no shops are found, no stores are selected, or an ingredient has no coverage — and the basket never silently adds unselected stores.
   5. Regenerating the basket after a selection change keeps the user's meal plan and cheat day intact while recomputing totals.
-**Plans**: 9/9 plans executed (4 original in 3 waves + 5 gap closures)
+**Plans**: 9/9 plans complete (4 original in 3 waves + 5 gap closures)
 **UI hint**: yes
 
 Plans:

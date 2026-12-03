@@ -1,13 +1,13 @@
 ---
 gsd_state_version: "1.0"
-current_phase: 04
-current_phase_name: Selected-Store Basket Pricing & Empty States
-status: executing
-stopped_at: Completed 04-09-PLAN.md
-last_updated: "2026-12-03T04:02:54.000Z"
+current_phase: 5
+current_phase_name: Coverage, Size, Attribution & Offline Hardening
+status: planning
+stopped_at: Phase 4 complete, ready to plan Phase 5
+last_updated: "2026-12-03T04:21:44.661Z"
 last_activity: 2026-12-03
-last_activity_desc: Completed 04-09 gap closure (G-04-10, short text-first estimated label)
-state_head: 49c0988eccd84a54f8ee0b976d382f17bd2075c1
+last_activity_desc: Phase 4 complete, transitioned to Phase 5
+state_head: f24da52ab1f09a52d62164df990dead7c3b8f398
 progress:
   total_phases: 5
   completed_phases: 4
@@ -20,24 +20,24 @@ progress:
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-11-27)
+See: .planning/PROJECT.md (updated 2026-12-03)
 
 **Core value:** A user can trust that the groceries on their list are available at real shops near them, at prices that match their chosen area.
-**Current focus:** Phase 04 — Selected-Store Basket Pricing & Empty States
+**Current focus:** Phase 05 — Coverage, Size, Attribution & Offline Hardening
 
 ## Current Position
 
-Phase: 04 (Selected-Store Basket Pricing & Empty States) — PHASE COMPLETE
-Plan: 9 of 9
-Status: Phase complete — all 9 plans executed; ready for phase verification
-Last activity: 2026-12-03 — Completed 04-09 gap closure (G-04-10, amend-short-estimated-label)
+Phase: 5 — Coverage, Size, Attribution & Offline Hardening
+Plan: Not started
+Status: Ready to plan
+Last activity: 2026-12-03 — Phase 4 complete, transitioned to Phase 5
 
-Progress: [████████░░] 80%
+Progress: [████████████████████] 32/32 plans (100%)
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 25
+- Total plans completed: 32
 - Average duration: -
 - Total execution time: 0.0 hours
 
@@ -48,6 +48,7 @@ Progress: [████████░░] 80%
 | 1 | 3 | - | - |
 | 2 | 3 | - | - |
 | 3 | 17 | - | - |
+| 4 | 9 | - | - |
 
 **Recent Trend:**
 - Last 5 plans: none yet
@@ -209,5 +210,5 @@ Items acknowledged and deferred at milestone close, most recent first:
 ## Session Continuity
 
 Last session: 2026-12-03T04:02:54.000Z
-Stopped at: Completed 04-09-PLAN.md
+Stopped at: Phase 4 complete, ready to plan Phase 5
 Resume file: None
