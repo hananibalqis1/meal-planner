@@ -446,8 +446,17 @@ a {
   margin: 0.75rem 0;
 }
 
+/* Basket table: pin the Item column while the remaining columns scroll,
+   mirroring the approved week-table pattern (no new palette value). */
+.basket-table-scroll {
+  overflow-x: auto;
+  max-width: 100%;
+  margin: 0.75rem 0;
+}
+
 .basket-table {
   width: 100%;
+  min-width: 44rem;
   border-collapse: collapse;
   font-size: 0.95rem;
 }
@@ -481,6 +490,26 @@ a {
 }
 
 .basket-table tr.estimated {
+  background: #f1f8e9;
+}
+
+/* Pin the Item header and rowheaders above the scrolling columns; the scoped
+   estimated-row rule keeps the tint on the opaque pinned cell. */
+.basket-table thead th[scope='col']:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  background: #f1f8e9;
+}
+
+.basket-table th[scope='row'] {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: #ffffff;
+}
+
+.basket-table tr.estimated th[scope='row'] {
   background: #f1f8e9;
 }
 

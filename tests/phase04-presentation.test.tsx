@@ -56,6 +56,26 @@ describe('04-04-02 presentation and long-text backstop', () => {
     expect(ruleBody('.table-scroll')).toContain('overflow-x: auto');
   });
 
+  it('pins the basket Item column with a min-width and a tinted rowheader', () => {
+    const scroll = ruleBody('.basket-table-scroll');
+    expect(scroll).toContain('overflow-x: auto');
+    expect(scroll, 'the basket wrapper cannot widen the page').toContain('max-width: 100%');
+    expect(ruleBody('.basket-table')).toContain('min-width: 44rem');
+
+    const pinnedHead = ruleBody(".basket-table thead th[scope='col']:first-child");
+    expect(pinnedHead).toContain('position: sticky');
+    expect(pinnedHead).toContain('left: 0');
+    expect(pinnedHead).toContain('z-index: 2');
+
+    const pinnedRow = ruleBody(".basket-table th[scope='row']");
+    expect(pinnedRow).toContain('position: sticky');
+    expect(pinnedRow).toContain('left: 0');
+    expect(pinnedRow).toContain('z-index: 1');
+
+    expect(ruleBody(".basket-table tr.estimated th[scope='row']"))
+      .toContain('background: #f1f8e9');
+  });
+
   it('keeps the approved summary typography with a sole bold grand total', () => {
     expect(ruleBody('.store-card h2')).toMatch(/font-size:\s*1rem/);
     expect(ruleBody('.store-card h2')).toMatch(/font-weight:\s*600/);

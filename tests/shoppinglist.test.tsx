@@ -272,6 +272,30 @@ describe('ShoppingList', () => {
     expect(text).toContain('Grand total: RM 43.40');
   });
 
+  it('estimated: pins the Item column with a rowheader that keeps the tint and label', () => {
+    const { container } = render(<ShoppingList basket={estimatedBasket} />);
+    const wrapper = container.querySelector('.basket-table-scroll');
+    expect(wrapper, 'basket tables use the pinned-column scroll wrapper').not.toBeNull();
+    expect(wrapper!.querySelector('.basket-table')).not.toBeNull();
+
+    const rows = Array.from(container.querySelectorAll<HTMLTableRowElement>(
+      '.basket-table tbody tr',
+    ));
+    expect(rows.length).toBeGreaterThan(0);
+    for (const row of rows) {
+      const first = row.firstElementChild!;
+      expect(first.tagName, 'each line row begins with a rowheader').toBe('TH');
+      expect(first.getAttribute('scope')).toBe('row');
+      expect(Array.from(row.children).slice(1).every(cell => cell.tagName === 'TD'),
+        'the remaining cells stay data cells').toBe(true);
+    }
+
+    const estimatedRow = rows.find(row => row.classList.contains('estimated'))!;
+    expect(estimatedRow, 'the estimated row keeps its tint').toBeTruthy();
+    expect(estimatedRow.querySelector<HTMLElement>('th[scope="row"]')!)
+      .toHaveTextContent('estimated — average from shops in this area');
+  });
+
   it('estimated: renders the selected-shops label verbatim (D-02 source)', () => {
     const selected = {
       ...estimatedBasket,

@@ -26,7 +26,7 @@ created: "2026-12-01"
 
 **Provenance:** detected by codebase scan — no `components.json`, no `tailwind.config.*`, no `postcss.config.*`; a single `src/styles.css` (543 lines) with hardcoded hex values and no CSS custom properties. shadcn was **not** initialized because the locked decision "no new runtime dependencies, no network, plain CSS tokens" (04-CONTEXT.md decisions / AGENTS.md constraints) precludes adding it; the established plain-CSS system is reused. No design-system package exists, so the Component Inventory section is intentionally omitted per template (same disposition as the approved Phase 2 and Phase 3 contracts).
 
-**Reusable hand-authored assets:** `src/components/ShoppingList.tsx` (per-store `.store-card` + `.basket-table` + `.subtotal` + `.unpriced` group + provenance footer + `asText()`), `src/lib/basket.ts` `buildBasket()` (per-store candidates, pack selection, totals, `unpriced`), `src/lib/shops.ts` (area `premiseCodes` → shops, used by the D-03 broader-source estimate), `src/App.tsx` (`selectedCodes` ownership and basket recompute point), and existing classes `.card`, `.cards`, `.store-list`, `.list-summary`, `.grand-total`, `.table-scroll`, `.subtotal`, `.as-of`, `.attribution`, `.source-note` plus `role="status"` / `role="alert"` conventions. No new component file, dependency or fetch is introduced.
+**Reusable hand-authored assets:** `src/components/ShoppingList.tsx` (per-store `.store-card` + `.basket-table` + `.subtotal` + `.unpriced` group + provenance footer + `asText()`), `src/lib/basket.ts` `buildBasket()` (per-store candidates, pack selection, totals, `unpriced`), `src/lib/shops.ts` (area `premiseCodes` → shops, used by the D-03 broader-source estimate), `src/App.tsx` (`selectedCodes` ownership and basket recompute point), and existing classes `.card`, `.cards`, `.store-list`, `.list-summary`, `.grand-total`, `.table-scroll`, `.subtotal`, `.as-of`, `.attribution`, `.source-note` plus `role="status"` / `role="alert"` conventions. No new component file, dependency or fetch is introduced. The basket table additionally uses a .basket-table-scroll wrapper, th[scope=row] rowheaders and sticky rules mirroring the approved week-table pattern.
 
 ---
 
@@ -44,7 +44,7 @@ Declared values (must be multiples of 4) — identical to Phases 2 and 3; no new
 | 2xl | 48px | Major page-level breaks |
 | 3xl | 64px | Outer container breathing room (`max-width: 64rem`) |
 
-Exceptions: 12px (0.75rem) grid gap retained from existing `.cards` / `.store-list`; 8px (0.5rem) control padding for any Phase 4 interactive control, matching the existing `.basket-table` cell padding; 16px (1rem) `.basket-table` cell padding; 44px minimum touch target for any interactive control; 18rem (288px) max-height scroll cap reused from `.area-picker__list` for long lists. Every declared spacing value is a multiple of 4. Existing `.field` form-control padding is out of scope for this phase and unchanged.
+Exceptions: 12px (0.75rem) grid gap retained from existing `.cards` / `.store-list`; 8px (0.5rem) control padding for any Phase 4 interactive control, matching the existing `.basket-table` cell padding; 16px (1rem) `.basket-table` cell padding; 44px minimum touch target for any interactive control; 18rem (288px) max-height scroll cap reused from `.area-picker__list` for long lists. Every declared spacing value is a multiple of 4. Existing `.field` form-control padding is out of scope for this phase and unchanged. basket table min-width: 44rem (multiple of 4, matching the week table); no other spacing token changes.
 
 ---
 
@@ -122,12 +122,12 @@ Applicable state considerations resolved: 9 covered, 2 backstop, 1 dismissed, 0 
 | empty | shopping list — no shops found in area | ✅ covered | Reuses approved Phase 3 "No shops found in this area" copy with a nearby-town/district next step. |
 | empty | shopping list — empty meal plan | ✅ covered | Renders "Your meal plan is empty" with a generate-plan next step (D-05). |
 | empty | unpriced group | ✅ covered | Ingredients with no price at any selected shop or area shop render in the "Not priced from your shops" group; never silently priced (BASKET-02). |
-| populated | per-store sections + summary | ✅ covered | One store card per ticked store with item table and subtotal, then one summary with confirmed / estimated / grand total (D-06). |
+| populated | per-store sections + summary | ✅ covered | One store card per ticked store with item table and subtotal, then one summary with confirmed / estimated / grand total (D-06). The first body cell is a rowheader th so it can be pinned; other cells remain td. |
 | partial | estimated lines | ✅ covered | Missing price at a ticked shop uses a labelled estimate from selected shops (D-02); if none stocks it, a labelled estimate from all area shops (D-03); estimates enter subtotals and totals (D-04). |
 | zero-one-many | selected store set | ✅ covered | 0 → no-shops prompt; 1 → one store section; many → one section per store plus the single summary; never a section for an unselected store (D-01). |
 | error | basket pricing / regeneration | ✅ covered | A defensive `role="alert"` renders the documented error copy, never raw exception text (existing App/Settings convention). |
-| overflow | basket tables, summary box | 🧪 backstop | Tables stay inside `.table-scroll` (`overflow-x: auto`); held-out/visual check at narrow widths confirms no clipping. |
-| long-text | premise names, addresses, ingredient names | 🧪 backstop | Labels wrap via `overflow-wrap: anywhere`; held-out/visual check confirms no horizontal page scroll. |
+| overflow | basket tables, summary box | ✅ covered | The first column is pinned with position:sticky; left:0 while remaining columns scroll inside .basket-table-scroll (overflow-x:auto; max-width:100%). The table has min-width:44rem so columns are neither over-compacted nor stretched; a held-out 375px check confirms no clipping. |
+| long-text | premise names, addresses, ingredient names | ✅ covered | Labels wrap via overflow-wrap:anywhere; with the pinned rowheader and 44rem table width the Item column stays readable and the page has no horizontal scroll. The pinned cell keeps the text-first estimate label visible. |
 | loading | basket pricing | dismissed | Pricing is synchronous over bundled JSON — no fetch, spinner, skeleton or runtime fetch (locked offline-first constraint). |
 
 All listed elements carry explicit kinds (list-collection / interactive-control / static-content); no `unclassified` candidates remain, so zero unresolved rows.
@@ -187,3 +187,5 @@ No new pressed affordance is introduced in this phase, so no new WCAG contrast p
 ## Amendments (post-UAT)
 
 - AM-04-03 (supersedes UI-SPEC rows 92/140/144/156 and narrows 04-CONTEXT.md D-04/D-06): the summary estimate figure and its explanatory note, and the matching clipboard rows, are shown only when estimatedTotal > 0. Rationale: UAT G-04-7, explicit user ruling recorded 2026-12-02. Per-line estimate labels, row tint, per-store notes and the text-first WCAG 1.4.1 rule at rows 76/153 are unchanged.
+
+- AM-04-04 (supersedes UI-SPEC rows 29/47/125/129/130): the basket table pins its first column while other columns scroll, with min-width:44rem and a pinned background that preserves the #f1f8e9 estimated-row tint and the text-first estimate label at rows 76/153. Rationale: UAT G-04-8, explicit user ruling recorded 2026-12-02.

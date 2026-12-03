@@ -167,7 +167,7 @@ export function ShoppingList({
             <p className="store-address">{titleCaseLabel(store.address)}</p>
             <p className="price-date">Price date: {store.asOf}</p>
 
-            <div className="table-scroll">
+            <div className="table-scroll basket-table-scroll">
               <table className="basket-table">
                 <thead>
                   <tr>
@@ -184,13 +184,13 @@ export function ShoppingList({
                       key={`${line.itemCode}-${line.ingredient}`}
                       className={line.estimated ? 'estimated' : undefined}
                     >
-                      <td>
+                      <th scope="row">
                         {titleCaseLabel(line.item)}
                         <span className="ingredient">for {line.ingredient}</span>
                         {line.estimated && (
                           <span className="estimate-label">{estimateLabel(line.estimateSource)}</span>
                         )}
-                      </td>
+                      </th>
                       <td>{line.unit}</td>
                       <td>{line.qty}</td>
                       <td>{money(line.unitPrice)}</td>
