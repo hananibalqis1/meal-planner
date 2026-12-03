@@ -1,7 +1,7 @@
 ---
 phase: "5"
 slug: "coverage-size-attribution-offline-hardening"
-status: approved
+status: validated
 nyquist_compliant: true
 wave_0_complete: true
 created: "2026-12-03"
@@ -102,3 +102,11 @@ created: "2026-12-03"
 - [x] `nyquist_compliant: true` set in frontmatter
 
 **Approval:** approved 2026-12-03 — consolidated release gate exited 0 (full suite 264/27, nine guard files 97/9, strict build, byte-gate success + loud failure). Four human checks remain explicitly pending.
+
+## Validation Audit 2026-12-03
+
+| Metric | Count |
+|---|---|
+| Gaps found | 0 |
+| Resolved | 0 |
+| Escalated | 4 |
