@@ -89,7 +89,7 @@ The **grand-total figure in the summary box is the one primary visual anchor** o
 | Store section heading | "{Premise name}" — title-cased at the display boundary, existing behavior (verbatim snapshot value underneath). |
 | Per-store subtotal | "Subtotal: {money}" (existing) with an estimate note only when that store has estimated lines: "Includes estimated prices — see the labels on each line." |
 | Summary — confirmed | "Confirmed: {money}" |
-| Summary — estimated | "Estimated: {money}" + note "Estimated prices are included in the grand total." |
+| Summary — estimated | Shown only when the basket has estimated lines (estimatedTotal > 0): "Estimated: {money}" + note "Estimated prices are included in the grand total." When there are no estimated lines, both the figure and the note are omitted from the screen and from clipboard text. |
 | Summary — grand total | "Grand total: {money}" (existing `.grand-total`) |
 | Estimate label — selected shops | "estimated — average from your selected shops" (D-02) |
 | Estimate label — area shops | "estimated — average from shops in this area" (D-03) |
@@ -141,7 +141,7 @@ All listed elements carry explicit kinds (list-collection / interactive-control 
 - **Recompute isolation:** a selection change calls `buildBasket()` only; `plan`, cheat-day weekday, `cheatLog` and `planVersion` stay untouched, and no Settings regenerate dialog fires for shop-only changes (D-07, success criterion 5).
 - **Provenance:** every priced line still shows pack size (`line.unit`), `as of` date (`store.asOf` / "Prices as of" line) and the `priceData.meta.license` footer (success criterion 3). Keep snapshot values verbatim and title-case only at the display boundary.
 - **Ephemeral state:** `selectedCodes` remains React state; no `localStorage` write, `STATE_VERSION` change or storage-schema change (carried from Phase 3 D-04; STORE-03 is v2).
-- **Clipboard / print:** `asText()` must include the new estimate labels and the confirmed/estimated/grand-total breakdown so copied text matches the screen; no network call at any point.
+- **Clipboard / print:** `asText()` must include the new estimate labels and the confirmed/estimated/grand-total breakdown so copied text matches the screen; no network call at any point. The estimated figure row and its note are appended only when the estimated amount is greater than zero.
 - **Accessibility:** status prompts use `role="status"`, the defensive error uses `role="alert"`, estimate meaning is text-first, and each store keeps `<article aria-label="{premise} basket">` with an `<h2>` heading.
 
 ---
@@ -153,7 +153,7 @@ All listed elements carry explicit kinds (list-collection / interactive-control 
 | Estimate labels | 14px/400 italic text appended to each estimated line + `#f1f8e9` row tint | Meaning conveyed in text, not colour alone (WCAG 1.4.1); survives clipboard |
 | Empty-state prompts | `role="status"` on non-blocking guidance | Consistent with existing ShoppingList copy-status convention |
 | Defensive error | `role="alert"` with the documented copy only | Never exposes raw exception text |
-| Summary figures | Text labels "Confirmed:", "Estimated:", "Grand total:" on separate `<p>` elements | Values not distinguished by colour or position alone |
+| Summary figures | Text labels "Confirmed:" and "Grand total:" on separate <p> elements; "Estimated:" occupies its own <p> only when the estimated amount is greater than zero. Values are not distinguished by colour or position alone. | Values not distinguished by colour or position alone |
 | Store sections | `<article aria-label="{premise} basket">` with `<h2>` heading | Preserves existing landmark/heading structure |
 | Focus indicator | #ff8f00, 3px outline, 2px offset | Inherited from the approved design system |
 
@@ -181,3 +181,9 @@ No new pressed affordance is introduced in this phase, so no new WCAG contrast p
 - [ ] Dimension 7 Inventory Provenance: PASS
 
 **Approval:** pending 2026-12-01
+
+---
+
+## Amendments (post-UAT)
+
+- AM-04-03 (supersedes UI-SPEC rows 92/140/144/156 and narrows 04-CONTEXT.md D-04/D-06): the summary estimate figure and its explanatory note, and the matching clipboard rows, are shown only when estimatedTotal > 0. Rationale: UAT G-04-7, explicit user ruling recorded 2026-12-02. Per-line estimate labels, row tint, per-store notes and the text-first WCAG 1.4.1 rule at rows 76/153 are unchanged.

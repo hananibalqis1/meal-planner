@@ -186,8 +186,10 @@ describe('ShoppingList', () => {
     expect(text, 'source-cased item is not copied').not.toContain(first.lines[0].item);
     expect(text).toContain('Grand total: RM 34.90');
     expect(text).toContain('Confirmed: RM 34.90');
-    expect(text).toContain('Estimated: RM 0.00');
-    expect(text).toContain('Estimated prices are included in the grand total.');
+    expect(text, 'a zero-value estimate is omitted from clipboard text')
+      .not.toContain('Estimated:');
+    expect(text, 'the zero-value estimate note is omitted from clipboard text')
+      .not.toContain('Estimated prices are included in the grand total.');
     expect(text).toContain('Not priced from your shops: tofu');
     expect(text).toContain('CC BY 4.0');
     expect(screen.getByText('Shopping list copied to clipboard.')).toBeInTheDocument();
@@ -335,11 +337,37 @@ describe('ShoppingList', () => {
     expect(stores.compareDocumentPosition(summary) & Node.DOCUMENT_POSITION_FOLLOWING)
       .toBeTruthy();
     expectFigure(container, 'Confirmed:', 'RM 34.90');
-    expectFigure(container, 'Estimated:', 'RM 0.00');
+    expect(screen.queryByText('Estimated:'), 'a zero-value estimate is omitted from the DOM')
+      .not.toBeInTheDocument();
+    expect(screen.queryByText('RM 0.00'), 'no zero-value figure is rendered').not.toBeInTheDocument();
     const grand = screen.getByText(/Grand total: RM 34.90/);
     expect(grand.className).toContain('grand-total');
-    expect(within(summary).getByText(/Estimated prices are included in the grand total./))
+    expect(within(summary).queryByText(/Estimated prices are included in the grand total./),
+      'the zero-value estimate note is omitted from the DOM').not.toBeInTheDocument();
+  });
+
+  it('summary: a non-zero estimate keeps its figure, note and clipboard parity', async () => {
+    const user = userEvent.setup();
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText },
+    });
+    const { container } = render(<ShoppingList basket={estimatedBasket} />);
+
+    expectFigure(container, 'Estimated:', 'RM 8.50');
+    expect(screen.getByText('Estimated prices are included in the grand total.'))
       .toBeInTheDocument();
+    expect(screen.getByText('Grand total: RM 43.40')).toBeInTheDocument();
+    expect(screen.getByText('Includes estimated prices — see the labels on each line.'))
+      .toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /copy list/i }));
+    const text = writeText.mock.calls[0][0] as string;
+    expect(text).toContain('Estimated: RM 8.50');
+    expect(text).toContain('Estimated prices are included in the grand total.');
+    expect(text).toContain('Grand total: RM 43.40');
+    expect(text).toContain('Includes estimated prices — see the labels on each line.');
   });
 
   it('summary: a ticked store with no lines still renders Subtotal: RM 0.00', () => {

@@ -157,3 +157,4 @@ blocked: 0
 ## Gap Closure Dispositions
 
 - 2026-12-03 — G-04-6 closed with **amend-area-only** (the user's recorded ruling): only the deterministic default-area assumption was superseded, gating the existing Start my plan button on an explicitly chosen area with a `role="status"` "Choose a grocery area first" prompt; per the user's additional instruction its disabled label reads "Choose your area" and reverts to "Start my plan" when enabled, while shops remain pricing-only and never block plan generation.
+- 2026-12-03 — G-04-7 closed with **amend-hide-zero-estimate** (the user's recorded ruling, "Hide it"): the summary "Estimated: RM 0.00" figure and its explanatory note are omitted from both the screen and clipboard text when the basket has no estimated lines, because a zero-value estimate carries no information and adds reading load; Confirmed, Grand total, per-line text-first estimate labels, row tint and per-store notes stay unchanged.

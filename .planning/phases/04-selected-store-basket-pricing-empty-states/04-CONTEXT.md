@@ -98,3 +98,4 @@ Exact wording of empty-state copy, rounding of estimated prices, and how estimat
 ## Amendments (post-UAT)
 
 - **AM-04-01** (authored 2026-12-02): Supersedes the deterministic default-area assumption recorded in STATE.md: a fresh Onboarding submit no longer uses DEFAULT_AREA as a chosen area; Start my plan is disabled until an area is explicitly selected. Rationale: UAT G-04-6, explicit user ruling recorded 2026-12-02.
+- AM-04-03 (supersedes UI-SPEC rows 92/140/144/156 and narrows 04-CONTEXT.md D-04/D-06): the summary estimate figure and its explanatory note, and the matching clipboard rows, are shown only when estimatedTotal > 0. Rationale: UAT G-04-7, explicit user ruling recorded 2026-12-02. Per-line estimate labels, row tint, per-store notes and the text-first WCAG 1.4.1 rule at rows 76/153 are unchanged.

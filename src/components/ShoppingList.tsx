@@ -66,13 +66,15 @@ function asText(basket: Basket): string {
     rows.push(`Subtotal: ${money(store.subtotal)}`);
     if (store.lines.some(line => line.estimated)) rows.push(ESTIMATE_NOTE);
   }
-  rows.push(
-    '',
-    `Confirmed: ${money(basket.confirmedTotal ?? sumLines(basket, false))}`,
-    `Estimated: ${money(basket.estimatedTotal ?? sumLines(basket, true))}`,
-    'Estimated prices are included in the grand total.',
-    `Grand total: ${money(basket.grandTotal)}`,
-  );
+  const estimated = basket.estimatedTotal ?? sumLines(basket, true);
+  rows.push('', `Confirmed: ${money(basket.confirmedTotal ?? sumLines(basket, false))}`);
+  if (estimated > 0) {
+    rows.push(
+      `Estimated: ${money(estimated)}`,
+      'Estimated prices are included in the grand total.',
+    );
+  }
+  rows.push(`Grand total: ${money(basket.grandTotal)}`);
   if (basket.unpriced.length > 0) {
     rows.push(`Not priced from your shops: ${basket.unpriced.join(', ')}`);
   }
@@ -211,10 +213,14 @@ export function ShoppingList({
           <p>
             <span className="label">Confirmed:</span> <span className="value">{money(confirmed)}</span>
           </p>
-          <p>
-            <span className="label">Estimated:</span> <span className="value">{money(estimated)}</span>
-          </p>
-          <p className="estimate-note">Estimated prices are included in the grand total.</p>
+          {estimated > 0 && (
+            <>
+              <p>
+                <span className="label">Estimated:</span> <span className="value">{money(estimated)}</span>
+              </p>
+              <p className="estimate-note">Estimated prices are included in the grand total.</p>
+            </>
+          )}
           <p className="grand-total">Grand total: {money(basket.grandTotal)}</p>
         </div>
         <p className="as-of">
