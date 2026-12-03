@@ -153,3 +153,7 @@ blocked: 0
     - 'Explicit user amendment of UI-SPEC rows 29/47/125/129/130 (and estimate label/tint rows 76/153 if affected).'
     - 'If adopted: mirror week table (rowheader th, min-width, sticky first column + thead cell with z-index order), preserve estimate label/tint, add human narrow-viewport check.'
   debug_session: .planning/debug/basket-table-sticky-first-column.md
+
+## Gap Closure Dispositions
+
+- 2026-12-03 — G-04-6 closed with **amend-area-only** (the user's recorded ruling): only the deterministic default-area assumption was superseded, gating the existing Start my plan button on an explicitly chosen area with a `role="status"` "Choose a grocery area first" prompt; per the user's additional instruction its disabled label reads "Choose your area" and reverts to "Start my plan" when enabled, while shops remain pricing-only and never block plan generation.

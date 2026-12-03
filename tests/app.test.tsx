@@ -18,6 +18,12 @@ const DEFAULT_AREA: SelectedArea = {
   district: 'Batu Pahat',
 };
 
+/** G-04-6 / amend-area-only: choose the default district through the real picker. */
+async function chooseDefaultArea(user: ReturnType<typeof userEvent.setup>): Promise<void> {
+  await user.type(screen.getByLabelText(/search area by postcode or town/i), 'Batu Pahat');
+  await user.click(screen.getByRole('option', { name: /Batu Pahat.*Johor.*District area/ }));
+}
+
 afterEach(() => {
   cleanup();
   localStorage.clear();
@@ -45,7 +51,8 @@ describe('App state persistence', () => {
   it('keeps a moved cheat day and its log through reload and a later body-stat save', async () => {
     const user = userEvent.setup();
     const { unmount } = render(<App />);
-    await user.click(screen.getByRole('button', { name: /start my plan/i }));
+    await chooseDefaultArea(user);
+    await user.click(screen.getByRole('button', { name: 'Start my plan' }));
 
     let week = weekRegion();
     await user.selectOptions(week.getByLabelText(/cheat day/i), 'wednesday');
@@ -106,7 +113,17 @@ describe('App state persistence', () => {
   it('persists the deterministic default area on a fresh Start my plan', async () => {
     const user = userEvent.setup();
     render(<App />);
-    await user.click(screen.getByRole('button', { name: /start my plan/i }));
+
+    // G-04-6 / amend-area-only: the app default is a preview fallback, not a submit.
+    expect(screen.getByRole('button', { name: 'Choose your area' })).toBeDisabled();
+    await chooseDefaultArea(user);
+    expect(screen.getByRole('button', { name: 'Start my plan' })).toBeEnabled();
+
+    // A ticked shop is permitted but stays pricing-only, never a generation gate.
+    const shop = shopsForArea(DEFAULT_AREA)[0];
+    const name = `Select ${titleCaseLabel(shop.premise)} — ${titleCaseLabel(shop.address)}`;
+    await user.click(screen.getByRole('checkbox', { name }));
+    await user.click(screen.getByRole('button', { name: 'Start my plan' }));
 
     const state = savedState();
     expect(state.version).toBe(2);
@@ -161,7 +178,8 @@ describe('App state persistence', () => {
       .mockImplementationOnce(() => { throw new DOMException('full', 'QuotaExceededError'); });
     try {
       render(<App />);
-      await user.click(screen.getByRole('button', { name: /start my plan/i }));
+      await chooseDefaultArea(user);
+      await user.click(screen.getByRole('button', { name: 'Start my plan' }));
       expect(screen.getByRole('alert')).toHaveTextContent(/could not save/i);
       expect(screen.getByRole('alert')).toHaveTextContent(/storage is full/i);
       expect(screen.getByRole('region', { name: 'Week plan' })).toBeInTheDocument();
@@ -265,8 +283,9 @@ describe('App basket recomputation (D-07 / BASKET-01 / BASKET-02)', () => {
     user: ReturnType<typeof userEvent.setup>,
   ): Promise<ReturnType<typeof within>> {
     render(<App />);
-    await user.click(screen.getByRole('button', { name: /start my plan/i }));
-    // Selecting an area reveals the chooser without submitting a location change.
+    await chooseDefaultArea(user);
+    await user.click(screen.getByRole('button', { name: 'Start my plan' }));
+    // Settings starts with the chooser hidden; entering the area reveals it without saving.
     await user.type(screen.getByLabelText(/search area by postcode or town/i), 'Batu Pahat');
     await user.click(screen.getByRole('option', { name: /Batu Pahat.*Johor.*District area/ }));
     expect(screen.getByRole('heading', { name: 'Shops in your area' })).toBeInTheDocument();
@@ -281,6 +300,42 @@ describe('App basket recomputation (D-07 / BASKET-01 / BASKET-02)', () => {
   function moneyOf(text: string): number {
     return Number(text.replace(/[^\d.]/g, ''));
   }
+
+  it('gates Start my plan without an area and documents G-04-6 reachable empty states', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    // The app's deterministic default never submits: the existing CTA is disabled
+    // and shows the user's requested "Choose your area" copy until a real choice.
+    const gated = screen.getByRole('button', { name: 'Choose your area' });
+    expect(gated).toBeDisabled();
+    await user.click(gated);
+    expect(localStorage.getItem(STORAGE_KEY), 'gated submit writes nothing').toBeNull();
+    expect(screen.queryByRole('region', { name: 'Week plan' })).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Choose a grocery area first' })).toBeInTheDocument();
+    expect(screen.getByText('Pick an area above, then start your plan.')).toBeInTheDocument();
+
+    // An explicit area unlocks submit; with zero shops ticked the week plan still
+    // generates because shop selection is pricing-only (never a generation gate).
+    await chooseDefaultArea(user);
+    expect(screen.getByRole('button', { name: 'Start my plan' })).toBeEnabled();
+    await user.click(screen.getByRole('button', { name: 'Start my plan' }));
+    expect(screen.getByRole('region', { name: 'Week plan' })).toBeInTheDocument();
+
+    // Real App flow, not forced ShoppingList props: only "No shops selected" is
+    // reachable under amend-area-only. The other three states stay defensive-only:
+    // every area has priced premises, generateWeekPlan always yields days, and the
+    // chosen area is always present once the gate passes.
+    const list = shoppingRegion();
+    expect(list.getByRole('heading', { name: 'No shops selected' })).toBeInTheDocument();
+    expect(list.queryByText(/^Grand total:/)).not.toBeInTheDocument();
+    expect(list.queryByRole('heading', { name: 'No shops found in this area' }))
+      .not.toBeInTheDocument();
+    expect(list.queryByRole('heading', { name: 'Your meal plan is empty' }))
+      .not.toBeInTheDocument();
+    expect(list.queryByRole('heading', { name: 'Choose a grocery area first' }))
+      .not.toBeInTheDocument();
+  });
 
   it('one ticked shop prices the basket end to end', async () => {
     const user = userEvent.setup();
@@ -398,7 +453,8 @@ describe('App basket recomputation (D-07 / BASKET-01 / BASKET-02)', () => {
   it('regeneration keeps meal plan, cheat day and logged kcal while totals recompute', async () => {
     const user = userEvent.setup();
     render(<App />);
-    await user.click(screen.getByRole('button', { name: /start my plan/i }));
+    await chooseDefaultArea(user);
+    await user.click(screen.getByRole('button', { name: 'Start my plan' }));
 
     // A real cheat-day move regenerates the week (planVersion bump -> remount)
     // and starts a fresh log.

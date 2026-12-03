@@ -26,7 +26,7 @@ function districtsFor(state: string): string[] {
   return Object.keys(priceData.states[state] ?? {}).sort();
 }
 
-/** Deterministic starting area keeps the picker valid before any search. */
+/** Display-only fallback for the BMI preview; never submitted as a chosen area (G-04-6). */
 const DEFAULT_STATE = STATES[0] ?? '';
 const DEFAULT_DISTRICT = districtsFor(DEFAULT_STATE)[0] ?? '';
 const DEFAULT_AREA: SelectedArea = {
@@ -50,48 +50,67 @@ export function Onboarding({ onComplete, selectedCodes, onSelectionChange }: Onb
   const [weightKg, setWeight] = useState('80');
   const [heightCm, setHeight] = useState('175');
   const [activity, setActivity] = useState<ActivityLevel>('moderate');
-  const [state, setState] = useState(DEFAULT_STATE);
-  const [district, setDistrict] = useState(DEFAULT_DISTRICT);
-  const [area, setArea] = useState<SelectedArea>(DEFAULT_AREA);
+  const [area, setArea] = useState<SelectedArea | null>(null);
   const [areaEntered, setAreaEntered] = useState(false);
   const [cheatDay, setCheatDay] = useState<Weekday>('sunday');
   const [error, setError] = useState<string | null>(null);
+  const [gateError, setGateError] = useState<string | null>(null);
 
-  const profile: Profile = {
+  // The deterministic default only feeds the live BMI preview; a submit must carry
+  // an area the user explicitly selected (UAT G-04-6, amend-area-only).
+  const previewArea = area ?? DEFAULT_AREA;
+  const previewProfile: Profile = {
     sex,
     age: Number(age),
     weightKg: Number(weightKg),
     heightCm: Number(heightCm),
     activity,
     cheatDay,
-    state,
-    district,
-    area,
+    state: previewArea.state,
+    district: previewArea.district,
+    area: previewArea,
   };
 
   let bmiPreview = '—';
   try {
-    bmiPreview = calculateBudget(profile).bmi.toFixed(1);
+    bmiPreview = calculateBudget(previewProfile).bmi.toFixed(1);
   } catch {
     // Incomplete or implausible input: the preview stays blank until corrected.
   }
 
   /** Any field edit makes a previously shown validation message stale. */
-  const edited = (): void => setError(null);
+  const edited = (): void => {
+    setError(null);
+    setGateError(null);
+  };
 
   /** Selection updates the draft location only; the submit is the save trigger. */
   const selectArea = (next: SelectedArea): void => {
     edited();
     setAreaEntered(true);
     setArea(next);
-    setState(next.state);
-    setDistrict(next.district);
     // Those shops belong to the previous area, so a new choice starts clean (D-08).
     onSelectionChange([]);
   };
 
   const submit = (event: FormEvent<HTMLFormElement>): void => {
     event.preventDefault();
+    // amend-area-only: the preview fallback is never a submitted area.
+    if (area === null) {
+      setGateError('Pick an area above, then start your plan.');
+      return;
+    }
+    const profile: Profile = {
+      sex,
+      age: Number(age),
+      weightKg: Number(weightKg),
+      heightCm: Number(heightCm),
+      activity,
+      cheatDay,
+      state: area.state,
+      district: area.district,
+      area,
+    };
     try {
       calculateBudget(profile);
     } catch (cause) {
@@ -139,6 +158,12 @@ export function Onboarding({ onComplete, selectedCodes, onSelectionChange }: Onb
         </select>
       </div>
       <AreaPicker value={area} onSelect={selectArea} />
+      {area === null && (
+        <div role="status" className="field">
+          <h2>Choose a grocery area first</h2>
+          <p>Pick an area above, then start your plan.</p>
+        </div>
+      )}
       {areaEntered && <StoreChooser area={area} selectedCodes={selectedCodes} onChange={onSelectionChange} />}
       <div className="field">
         <label htmlFor="cheat-day">Cheat day</label>
@@ -158,7 +183,10 @@ export function Onboarding({ onComplete, selectedCodes, onSelectionChange }: Onb
       </section>
 
       {error !== null && <p role="alert">{error}</p>}
-      <button type="submit">Start my plan</button>
+      {gateError !== null && <p role="status">{gateError}</p>}
+      <button type="submit" disabled={area === null}>
+        {area === null ? 'Choose your area' : 'Start my plan'}
+      </button>
     </form>
   );
 }

@@ -2,16 +2,16 @@
 gsd_state_version: "1.0"
 current_phase: 04
 current_phase_name: Selected-Store Basket Pricing & Empty States
-status: verifying
+status: executing
 stopped_at: Completed 04-04-PLAN.md
-last_updated: "2026-12-02T06:33:01.855Z"
-last_activity: 2026-12-02
+last_updated: "2026-12-03T01:06:16.834Z"
+last_activity: 2026-12-03
 last_activity_desc: Phase 04 execution started
-state_head: b8ae0681bb289934d4b300a25df46b9a8b1dc08e
+state_head: c78c897c784e295e074c4e6a1fef97877d5ae201
 progress:
   total_phases: 5
   completed_phases: 3
-  total_plans: 27
+  total_plans: 30
   completed_plans: 27
   percent: 60
 ---
@@ -28,9 +28,9 @@ See: .planning/PROJECT.md (updated 2026-11-27)
 ## Current Position
 
 Phase: 04 (Selected-Store Basket Pricing & Empty States) — EXECUTING
-Plan: 4 of 4
-Status: Phase complete — ready for verification
-Last activity: 2026-12-02 — Phase 04 execution started
+Plan: 5 of 7
+Status: Executing Phase 04
+Last activity: 2026-12-03 — Phase 04 execution started
 
 Progress: [██████░░░░] 60%
 
@@ -177,6 +177,7 @@ Recent decisions affecting current work:
 - [Phase 04]: Split Confirmed/Estimated summary figures into .label and .value spans while leaving asText() unchanged, so clipboard text still mirrors the screen line-for-line.
 - [Phase 04]: Fixed 04-VERIFICATION.md Gap 1 with a standalone .store-address rule plus overflow-wrap:anywhere inside the existing .store-card h2 and .ingredient blocks; no new palette value, component, dependency or runtime fetch.
 - [Phase 04]: Reused existing tokens only: #1b5e20 headings, #436b47 muted labels, #f1f8e9 tint, #ff8f00 focus ring and the inherited 1.3rem/700 grand total.
+- [Phase 04 / G-04-6, ruled 2026-12-03]: Supersedes only the locked deterministic default-area assumption recorded above: a fresh Onboarding submit no longer uses DEFAULT_AREA as a chosen area; Start my plan is disabled until an area is explicitly selected. Selected option id `amend-area-only` (user ruling 2026-12-03; the authored AM-04-01 text keeps its 2026-12-02 date). Shop selection stays pricing-only and never gates plan generation; the existing button reads "Choose your area" while disabled and "Start my plan" once an area is chosen. No other locked decision was rewritten.
 
 ### Pending Todos
 

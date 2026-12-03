@@ -74,14 +74,11 @@ coverage:
         status: pass
     human_judgment: false
   - id: D5
-    description: "Every ticked store is seeded with a subtotal and provenance survives ShoppingList rendering"
+    description: "Ordered shopping-list empty states and provenance in the real App flow; under amend-area-only only 'No shops selected' is reachable end-to-end"
     requirement: BASKET-01
     verification:
-      - kind: unit
-        ref: "tests/basket.test.ts#renders every ticked store, including one with no assigned lines (RM 0.00)"
-        status: pass
-      - kind: unit
-        ref: "npm test — 24 files / 237 tests passed"
+      - kind: integration
+        ref: "tests/app.test.tsx#gates Start my plan without an area and documents G-04-6 reachable empty states"
         status: pass
     human_judgment: false
 duration: 5min

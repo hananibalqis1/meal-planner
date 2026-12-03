@@ -7,7 +7,7 @@ import { titleCaseLabel } from '../src/lib/display';
 import { shopsForArea } from '../src/lib/shops';
 import type { SelectedArea } from '../src/lib/types';
 
-/** The same deterministic default area the host uses before any search. */
+/** The same deterministic default area the host used before any search. */
 const DEFAULT_AREA: SelectedArea = {
   kind: 'district',
   key: 'Johor|Batu Pahat',
@@ -15,6 +15,14 @@ const DEFAULT_AREA: SelectedArea = {
   state: 'Johor',
   district: 'Batu Pahat',
 };
+
+/** G-04-6 / amend-area-only: choose the default district through the real picker. */
+function chooseDefaultArea(): void {
+  fireEvent.change(screen.getByLabelText(/search area by postcode or town/i), {
+    target: { value: 'Batu Pahat' },
+  });
+  fireEvent.click(screen.getByRole('option', { name: /Batu Pahat.*Johor.*District area/ }));
+}
 
 afterEach(() => {
   cleanup();
@@ -31,8 +39,9 @@ describe('Onboarding', () => {
     fireEvent.change(screen.getByLabelText(/height/i), { target: { value: '175' } });
     fireEvent.change(screen.getByLabelText(/activity/i), { target: { value: 'moderate' } });
     fireEvent.change(screen.getByLabelText(/cheat day/i), { target: { value: 'wednesday' } });
+    chooseDefaultArea();
 
-    await fireEvent.click(screen.getByRole('button', { name: /start my plan/i }));
+    await fireEvent.click(screen.getByRole('button', { name: 'Start my plan' }));
     expect(fn).toHaveBeenCalledWith(expect.objectContaining({ cheatDay: 'wednesday', weightKg: 80 }));
     expect(screen.getByText(/26.1/)).toBeInTheDocument();
   });
@@ -49,11 +58,21 @@ describe('Onboarding', () => {
     expect(screen.queryByLabelText(/^district$/i)).not.toBeInTheDocument();
   });
 
-  it('submits the deterministic default area when no query is typed', () => {
+  it('gates submit until an area is chosen; the default area is preview-only', () => {
     const fn = vi.fn();
     render(<Onboarding onComplete={fn} selectedCodes={[]} onSelectionChange={vi.fn()} />);
     expect(screen.getByLabelText(/search area by postcode or town/i)).toHaveValue('');
-    fireEvent.click(screen.getByRole('button', { name: /start my plan/i }));
+
+    // No implicit default-area submit: the gated button cannot complete the form.
+    fireEvent.click(screen.getByRole('button', { name: 'Choose your area' }));
+    expect(fn).not.toHaveBeenCalled();
+    expect(screen.getByRole('heading', { name: 'Choose a grocery area first' })).toBeInTheDocument();
+    expect(screen.getByText('Pick an area above, then start your plan.')
+      .closest('[role="status"]')).not.toBeNull();
+
+    // Only an explicit selection unlocks the original CTA and submits its area.
+    chooseDefaultArea();
+    fireEvent.click(screen.getByRole('button', { name: 'Start my plan' }));
     expect(fn).toHaveBeenCalledWith(expect.objectContaining({
       state: 'Johor',
       district: 'Batu Pahat',
@@ -63,6 +82,19 @@ describe('Onboarding', () => {
     }));
   });
 
+  it('labels the disabled submit "Choose your area" until an area is chosen, then "Start my plan"', () => {
+    render(<Onboarding onComplete={vi.fn()} selectedCodes={[]} onSelectionChange={vi.fn()} />);
+    const gated = screen.getByRole('button', { name: 'Choose your area' });
+    expect(gated).toBeDisabled();
+    expect(screen.queryByRole('button', { name: 'Start my plan' })).not.toBeInTheDocument();
+
+    chooseDefaultArea();
+    const enabled = screen.getByRole('button', { name: 'Start my plan' });
+    expect(enabled).toBeEnabled();
+    expect(screen.queryByRole('button', { name: 'Choose your area' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Choose a grocery area first' })).not.toBeInTheDocument();
+  });
+
   it('selects a searched area row and completes with its derived location', () => {
     const fn = vi.fn();
     render(<Onboarding onComplete={fn} selectedCodes={[]} onSelectionChange={vi.fn()} />);
@@ -70,7 +102,7 @@ describe('Onboarding', () => {
       target: { value: '01000' },
     });
     fireEvent.click(screen.getByRole('option', { name: /01000.*Perlis.*Kangar/i }));
-    fireEvent.click(screen.getByRole('button', { name: /start my plan/i }));
+    fireEvent.click(screen.getByRole('button', { name: 'Start my plan' }));
     expect(fn).toHaveBeenCalledWith(expect.objectContaining({
       state: 'Perlis',
       district: 'Kangar',
@@ -91,7 +123,8 @@ describe('Onboarding', () => {
     const fn = vi.fn();
     render(<Onboarding onComplete={fn} selectedCodes={[]} onSelectionChange={vi.fn()} />);
     fireEvent.change(screen.getByLabelText(/age/i), { target: { value: '12' } });
-    fireEvent.click(screen.getByRole('button', { name: /start my plan/i }));
+    chooseDefaultArea();
+    fireEvent.click(screen.getByRole('button', { name: 'Start my plan' }));
     expect(screen.getByRole('alert')).toHaveTextContent(/invalid age/i);
     expect(fn).not.toHaveBeenCalled();
   });
@@ -99,7 +132,8 @@ describe('Onboarding', () => {
   it('clears the validation error as soon as any field is edited', () => {
     render(<Onboarding onComplete={vi.fn()} selectedCodes={[]} onSelectionChange={vi.fn()} />);
     fireEvent.change(screen.getByLabelText(/age/i), { target: { value: '12' } });
-    fireEvent.click(screen.getByRole('button', { name: /start my plan/i }));
+    chooseDefaultArea();
+    fireEvent.click(screen.getByRole('button', { name: 'Start my plan' }));
     expect(screen.getByRole('alert')).toBeInTheDocument();
     fireEvent.change(screen.getByLabelText(/height/i), { target: { value: '180' } });
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
@@ -156,16 +190,17 @@ describe('Onboarding', () => {
     await user.click(field);
     await user.keyboard('{Enter}');
 
-    // Context is intact: the query and submit button stay, but Enter in the
+    // Context is intact: the query and gated button stay, but Enter in the
     // search is not an area selection, so the chooser stays hidden.
     expect(fn).not.toHaveBeenCalled();
     expect(field).toHaveValue('01000');
     expect(screen.queryByText('Shops in your area')).not.toBeInTheDocument();
     expect(screen.queryByText('0 selected')).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /start my plan/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Choose your area' })).toBeDisabled();
 
-    // The legitimate submit path is still live.
-    await user.click(screen.getByRole('button', { name: /start my plan/i }));
+    // The legitimate submit path is still live once an area is explicitly chosen.
+    chooseDefaultArea();
+    await user.click(screen.getByRole('button', { name: 'Start my plan' }));
     expect(fn).toHaveBeenCalledTimes(1);
   });
 });

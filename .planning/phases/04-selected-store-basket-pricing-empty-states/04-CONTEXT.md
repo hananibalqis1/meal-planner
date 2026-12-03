@@ -94,3 +94,7 @@ Exact wording of empty-state copy, rounding of estimated prices, and how estimat
 
 *Phase: 4-Selected-Store Basket Pricing & Empty States*
 *Context gathered: 2026-12-01*
+
+## Amendments (post-UAT)
+
+- **AM-04-01** (authored 2026-12-02): Supersedes the deterministic default-area assumption recorded in STATE.md: a fresh Onboarding submit no longer uses DEFAULT_AREA as a chosen area; Start my plan is disabled until an area is explicitly selected. Rationale: UAT G-04-6, explicit user ruling recorded 2026-12-02.
