@@ -1,9 +1,9 @@
 ---
-status: diagnosed
+status: complete
 phase: 04-selected-store-basket-pricing-empty-states
 source: [04-01-SUMMARY.md]
 started: 2026-12-02T00:49:45Z
-updated: 2026-12-03T03:14:07.212Z
+updated: 2026-12-03T04:17:22.045Z
 ---
 
 ## Current Test
@@ -64,18 +64,14 @@ severity: cosmetic
 rationale: Visual backstop from the approved 04-UI-SPEC; jsdom cannot measure overflow or layout.
 
 ### 9. Narrow-width table containment at 375px
-expected: Tables stay inside .basket-table-scroll/.table-scroll with no clipping and no horizontal page scroll; the first Item column stays in view as a rowheader while the other columns scroll; columns are neither compressed below min-width:44rem nor stretched; long labels wrap via overflow-wrap:anywhere; estimated rows keep the #f1f8e9 tint on the opaque pinned cell and the estimate label remains text-first; no "Grand total" in any empty state.
-result: issue
-reported: "Is item column min width is 375px? Because when i see it in smaller screen width, the item column are not fixed like day column in meal planner table. Instead, it makes me to scroll to the other side to see the details which i think the item column is too long. Correct the table design, following UX best practices"
-severity: major
-source: 04-VERIFICATION.md — recheck after 04-07 sticky-column change
+expected: Tables stay inside .basket-table-scroll/.table-scroll with no clipping and no horizontal page scroll; the first Item column stays in view as a narrow 10rem wrapped rowheader while the other columns scroll; columns are neither compressed below min-width:44rem nor stretched; long labels wrap via overflow-wrap:anywhere; estimated rows keep the #f1f8e9 tint on the opaque pinned cell and the estimate label remains text-first; no "Grand total" in any empty state.
+result: pass
+source: 04-VERIFICATION.md — recheck after 04-08 narrow-rowheader fix
 
 ### 10. Long-label wrapping, column sizing and pinned estimate semantics at 375px
-expected: All columns remain readable and contained; no horizontal page scroll; labels wrap without clipping; columns are neither compressed nor stretched; the pinned estimated cell retains its tint and a text-first estimate label.
-result: issue
-reported: "Show estimated text only, without \"average from your selected shops\""
-severity: minor
-source: 04-VERIFICATION.md — recheck after 04-07 sticky-column change
+expected: All columns remain readable and contained; no horizontal page scroll; labels wrap without clipping; columns are neither compressed nor stretched; the pinned estimated cell retains its tint and shows only the short text-first word "estimated".
+result: pass
+source: 04-VERIFICATION.md — recheck after 04-09 short-label fix
 
 ## Deferred Follow-Ups
 
@@ -84,8 +80,8 @@ source: 04-VERIFICATION.md — recheck after 04-07 sticky-column change
 ## Summary
 
 total: 10
-passed: 5
-issues: 5
+passed: 7
+issues: 3
 pending: 0
 skipped: 0
 blocked: 0
@@ -164,7 +160,9 @@ blocked: 0
 
 - gap_id: G-04-9
   truth: "At a phone-width screen the basket table's Item column stays narrow and pinned like the meal-plan Day column; the other columns scroll and remain reachable, and no column is too long or squished."
-  status: failed
+  status: resolved
+  resolved_by: 04-08-PLAN.md
+  resolved_at: 2026-12-03
   reason: "User reported: Is item column min width is 375px? Because when i see it in smaller screen width, the item column are not fixed like day column in meal planner table. Instead, it makes me to scroll to the other side to see the details which i think the item column is too long. Correct the table design, following UX best practices"
   severity: major
   test: 9
@@ -184,7 +182,9 @@ blocked: 0
 
 - gap_id: G-04-10
   truth: "The estimate label shown on an estimated line and in copied text is short ('estimated' only) while remaining text-first and keeping the estimated-row tint."
-  status: failed
+  status: resolved
+  resolved_by: 04-09-PLAN.md
+  resolved_at: 2026-12-03
   reason: "User reported: Show estimated text only, without \"average from your selected shops\". Previously deferred idea; promoted to an active change request on 2026-12-03."
   severity: minor
   test: 10
