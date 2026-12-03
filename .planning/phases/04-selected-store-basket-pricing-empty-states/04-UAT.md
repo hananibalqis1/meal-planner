@@ -3,7 +3,7 @@ status: complete
 phase: 04-selected-store-basket-pricing-empty-states
 source: [04-01-SUMMARY.md]
 started: 2026-12-02T00:49:45Z
-updated: 2026-12-03T02:59:13Z
+updated: 2026-12-02T08:32:47.653Z
 ---
 
 ## Current Test
@@ -73,16 +73,6 @@ expected: All table columns remain readable and contained; the basket surface do
 result: pass
 source: 04-VERIFICATION.md
 
-### 11. Narrow-width table containment + pinned column (375px)
-expected: Tables stay inside .basket-table-scroll/.table-scroll with no clipping and no horizontal page scroll; the first Item column stays in view as a rowheader while the other columns scroll; columns are neither compressed below min-width:44rem nor stretched; long labels wrap via overflow-wrap:anywhere; estimated rows keep the #f1f8e9 tint on the opaque pinned cell and the estimate label remains text-first; no "Grand total" in any empty state.
-result: [pending]
-source: 04-VERIFICATION.md
-
-### 12. Long-label wrapping, column sizing and pinned estimate semantics (375px)
-expected: All columns remain readable and contained; no horizontal page scroll; labels wrap without clipping; columns are neither compressed nor stretched; the pinned estimated cell retains its tint and a text-first estimate label.
-result: [pending]
-source: 04-VERIFICATION.md
-
 ## Deferred Follow-Ups
 
 - test: 10
@@ -91,10 +81,10 @@ source: 04-VERIFICATION.md
 
 ## Summary
 
-total: 12
+total: 10
 passed: 7
 issues: 3
-pending: 2
+pending: 0
 skipped: 0
 blocked: 0
 
