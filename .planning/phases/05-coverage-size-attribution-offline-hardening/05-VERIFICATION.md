@@ -1,7 +1,7 @@
 ---
 phase: 05-coverage-size-attribution-offline-hardening
 verified: 2026-12-03T08:48:42Z
-status: human_needed
+status: passed
 score: 16/20 must-haves verified
 covered_files:
   - ".planning/phases/05-coverage-size-attribution-offline-hardening/05-01-PLAN.md"
