@@ -1,4 +1,6 @@
 // tests/areapicker.test.tsx
+// @ts-expect-error - @types/node is intentionally absent; fs is available at runtime.
+import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -176,5 +178,16 @@ describe('AreaPicker', () => {
       .toHaveBeenCalledWith(expect.objectContaining({ label: capsTown.raw }));
     expect(searchAreas(query).some(row => row.label === capsTown.raw),
       'the search API still returns the raw label').toBe(true);
+  });
+});
+
+describe('reachability invariant guard', () => {
+  it('keeps the 165-district and per-shop reachability assertions unweakened', () => {
+    const coverage = readFileSync('tests/coverage.test.ts', 'utf8');
+    const areas = readFileSync('tests/areas.test.ts', 'utf8');
+    expect(coverage).toContain('expect(districts).toBe(165)');
+    expect(coverage, 'per-district priced week and basket assertion remains')
+      .toContain('a non-empty basket in every district');
+    expect(areas).toContain('expect(districtKeys.length).toBe(165)');
   });
 });

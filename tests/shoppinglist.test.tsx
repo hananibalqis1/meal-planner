@@ -493,4 +493,23 @@ describe('ShoppingList', () => {
     expect(screen.getByText(/Price data: CC BY 4.0/)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /print list/i })).toBeInTheDocument();
   });
+
+  it('keeps the exact provenance prefix and full license text on screen and clipboard', async () => {
+    const user = userEvent.setup();
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText },
+    });
+    render(<ShoppingList basket={basket} />);
+
+    const list = screen.getByRole('region', { name: 'Shopping list' });
+    expect(list).toHaveTextContent(/Prices as of/);
+    expect(list).toHaveTextContent(data.meta.license);
+
+    await user.click(screen.getByRole('button', { name: /copy list/i }));
+    const text = writeText.mock.calls[0][0] as string;
+    expect(text).toContain('Prices as of');
+    expect(text).toContain(data.meta.license);
+  });
 });

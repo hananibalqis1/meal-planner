@@ -291,4 +291,16 @@ describe('Settings shop chooser', () => {
     expect(saved).not.toHaveProperty('selectedCodes');
     expect(saved).not.toHaveProperty('shops');
   });
+
+  it('keeps the exact provenance prefix and full license text in Settings', () => {
+    render(
+      <Settings
+        profile={profile} catalog={catalog} onChange={vi.fn()}
+        selectedCodes={[]} onSelectionChange={vi.fn()}
+      />,
+    );
+    const provenance = screen.getByRole('region', { name: 'Price provenance' });
+    expect(provenance).toHaveTextContent(/Prices as of/);
+    expect(provenance).toHaveTextContent(data.meta.license);
+  });
 });

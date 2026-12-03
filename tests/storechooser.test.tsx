@@ -1,5 +1,7 @@
 // tests/storechooser.test.tsx — full observable contract of the inline shop chooser.
 // Fixtures are derived from the committed area/price snapshot, never hardcoded.
+// @ts-expect-error - @types/node is intentionally absent; fs is available at runtime.
+import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -253,5 +255,16 @@ describe('StoreChooser', () => {
     await user.click(screen.getByRole('button', { name: 'Clear all selection' }));
     expect(setItem, 'no chooser interaction persists').not.toHaveBeenCalled();
     expect(localStorage.getItem(STORAGE_KEY), 'storage key stays empty').toBeNull();
+  });
+});
+
+describe('reachability invariant guard', () => {
+  it('keeps every bundled shop reachable and the byte ceiling intact', () => {
+    const coverage = readFileSync('tests/coverage.test.ts', 'utf8');
+    const areas = readFileSync('tests/areas.test.ts', 'utf8');
+    const ceiling = readFileSync('scripts/area-index.mjs', 'utf8');
+    expect(areas).toContain('expect(referencedCodes).toEqual(shopCodes)');
+    expect(coverage).toContain('expect(districts).toBe(165)');
+    expect(ceiling).toContain('2 * 1024 * 1024');
   });
 });
