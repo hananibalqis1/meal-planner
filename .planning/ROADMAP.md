@@ -115,7 +115,7 @@ Plans:
   3. Every priced line still shows pack size, `as of` date and CC BY 4.0 source provenance.
   4. On the shopping-list screen, user sees a clear, non-crashing message when no shops are found, no stores are selected, or an ingredient has no coverage — and the basket never silently adds unselected stores.
   5. Regenerating the basket after a selection change keeps the user's meal plan and cheat day intact while recomputing totals.
-**Plans**: 4/4 plans executed in 3 waves
+**Plans**: 5/7 plans executed (4 original in 3 waves + 1 gap closure)
 **UI hint**: yes
 
 Plans:
@@ -129,6 +129,9 @@ Wave 2 *(blocked on Wave 1 completion)*
 
 Wave 3 *(blocked on Wave 2 completion)*
 - [x] 04-04-PLAN.md — Ordered empty/unpriced/error states, provenance, typography and long-text wrapping backstop
+
+Wave 4 *(gap closure; follows the recorded UAT ruling)*
+- [x] 04-05-PLAN.md — G-04-6 amend-area-only: area-gated Start my plan with a role=status prompt and "Choose your area" disabled copy
 
 ### Phase 5: Coverage, Size, Attribution & Offline Hardening
 **Goal**: The increment ships with a trustworthy offline experience — every shop reachable, attribution visible, snapshot within budget — proven by invariant tests before release.
@@ -153,5 +156,5 @@ Wave 3 *(blocked on Wave 2 completion)*
 | 1. Build-Time Area Index Pipeline | 3/3 | Complete    | 2026-11-27 |
 | 2. Area Search & Picker UI | 3/3 | Complete    | 2026-11-27 |
 | 3. Area Shop List & Store Chooser | 17/17 | Complete    | 2026-11-30 |
-| 4. Selected-Store Basket Pricing & Empty States | 4/4 | In Progress | - |
+| 4. Selected-Store Basket Pricing & Empty States | 5/7 | In Progress | - |
 | 5. Coverage, Size, Attribution & Offline Hardening | 0/TBD | Not started | - |
