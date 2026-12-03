@@ -252,7 +252,7 @@ describe('ShoppingList', () => {
     });
     const { container } = render(<ShoppingList basket={estimatedBasket} />);
 
-    const label = 'estimated — average from shops in this area';
+    const label = 'estimated';
     expect(screen.getByText(label)).toBeInTheDocument();
     expect(screen.getByText(label).className).toContain('estimate-label');
     const row = screen.getByText(label).closest('tr')!;
@@ -293,7 +293,7 @@ describe('ShoppingList', () => {
     const estimatedRow = rows.find(row => row.classList.contains('estimated'))!;
     expect(estimatedRow, 'the estimated row keeps its tint').toBeTruthy();
     expect(estimatedRow.querySelector<HTMLElement>('th[scope="row"]')!)
-      .toHaveTextContent('estimated — average from shops in this area');
+      .toHaveTextContent('estimated');
   });
 
   it('keeps wrap-first content in the pinned Item rowheader', () => {
@@ -315,21 +315,22 @@ describe('ShoppingList', () => {
     expect(pinnedCell.querySelector('.estimate-label')).not.toBeNull();
   });
 
-  it('estimated: renders the selected-shops label verbatim (D-02 source)', () => {
-    const selected = {
-      ...estimatedBasket,
-      stores: [{
-        ...estimatedBasket.stores[0],
-        lines: estimatedBasket.stores[0].lines.map(line => line.estimated
-          ? { ...line, estimateSource: 'selected' as const }
-          : line),
-      }, estimatedBasket.stores[1]],
-    };
-    render(<ShoppingList basket={selected} />);
-    expect(screen.getByText('estimated — average from your selected shops'))
-      .toBeInTheDocument();
-    expect(screen.queryByText('estimated — average from shops in this area'))
-      .not.toBeInTheDocument();
+  it('estimated: selected and area sources share one short text-first label', () => {
+    for (const source of ['selected', 'area'] as const) {
+      const variant = {
+        ...estimatedBasket,
+        stores: [{
+          ...estimatedBasket.stores[0],
+          lines: estimatedBasket.stores[0].lines.map(line => line.estimated
+            ? { ...line, estimateSource: source }
+            : line),
+        }, estimatedBasket.stores[1]],
+      };
+      const { unmount } = render(<ShoppingList basket={variant} />);
+      expect(screen.getByText('estimated')).toBeInTheDocument();
+      expect(screen.queryByText(/average from/)).not.toBeInTheDocument();
+      unmount();
+    }
   });
 
   it('estimated: an unknown source uses the neutral label and clipboard matches every rendered label', async () => {
@@ -350,19 +351,16 @@ describe('ShoppingList', () => {
     };
     render(<ShoppingList basket={unknown} />);
 
-    const neutral = 'estimated — average price';
+    const neutral = 'estimated';
     expect(screen.getByText(neutral)).toBeInTheDocument();
     expect(screen.getByText(neutral).className).toContain('estimate-label');
-    expect(screen.queryByText('estimated — average from shops in this area'))
-      .not.toBeInTheDocument();
-    expect(screen.queryByText('estimated — average from your selected shops'))
-      .not.toBeInTheDocument();
+    expect(screen.queryByText(/average from/)).not.toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: /copy list/i }));
     const text = writeText.mock.calls[0][0] as string;
     expect(text).toContain(neutral);
     // Every label rendered on screen is copied verbatim into the plain text.
-    for (const node of screen.getAllByText(/^estimated — /)) {
+    for (const node of screen.getAllByText(/^estimated$/)) {
       expect(text).toContain(node.textContent!);
     }
     expect(text).toContain('Confirmed: RM 34.90');

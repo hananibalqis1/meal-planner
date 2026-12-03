@@ -73,7 +73,7 @@ Weights are limited to 400 (regular) and 600 (semibold) for all new Phase 4 UI. 
 
 Accent reserved for: store-card headings, the grand-total figure, subtotal emphasis, links and existing primary buttons only — **not** for estimate markers. Muted supporting text uses #436b47 (existing `.ingredient` / `.meal-kcal`). Estimate lines use a `#f1f8e9` row tint (an existing surface shade, not a new palette value). No new hex value is added in this phase; the legacy warning palette (#fff8e1 / #ef6c00) is not reused for estimates.
 
-**Estimate visual treatment (prescriptive):** every estimated price carries a visible inline text label — "estimated — average from your selected shops" (D-02) or "estimated — average from shops in this area" (D-03) — rendered as 14px/400 italic muted text (#436b47), plus a `#f1f8e9` tint on that table row. Meaning is conveyed in text first, never by color alone, and the label is included in clipboard text.
+**Estimate visual treatment (prescriptive):** every estimated price carries a visible inline text label — "estimated" — rendered as 14px/400 italic muted text (#436b47), plus a `#f1f8e9` tint on that table row. Meaning is conveyed in text first, never by color alone, and the label is included in clipboard text.
 
 ### Visual anchor (single focal point)
 
@@ -91,8 +91,8 @@ The **grand-total figure in the summary box is the one primary visual anchor** o
 | Summary — confirmed | "Confirmed: {money}" |
 | Summary — estimated | Shown only when the basket has estimated lines (estimatedTotal > 0): "Estimated: {money}" + note "Estimated prices are included in the grand total." When there are no estimated lines, both the figure and the note are omitted from the screen and from clipboard text. |
 | Summary — grand total | "Grand total: {money}" (existing `.grand-total`) |
-| Estimate label — selected shops | "estimated — average from your selected shops" (D-02) |
-| Estimate label — area shops | "estimated — average from shops in this area" (D-03) |
+| Estimate label — selected and area shops | "estimated" (D-02/D-03, amended by AM-04-05) |
+| Estimate label — unknown or missing source | "estimated" (IN-01 neutral text-first label, amended by AM-04-05) |
 | Empty: no area chosen | Heading "Choose a grocery area first" · Body "Your shopping list needs a grocery area before prices can be found. Set one in Settings, then come back here." |
 | Empty: no shops selected | Heading "No shops selected" · Body "Tick the shops you actually visit in Settings. We'll price your basket only from those shops, and no total is shown until at least one is selected." |
 | Empty: no shops found | Heading "No shops found in this area" · Body "No shops are included for this area in the offline snapshot. Try a nearby town or district in Settings, then tick the shops you visit." (reuses the approved Phase 3 empty copy) |
@@ -189,3 +189,5 @@ No new pressed affordance is introduced in this phase, so no new WCAG contrast p
 - AM-04-03 (supersedes UI-SPEC rows 92/140/144/156 and narrows 04-CONTEXT.md D-04/D-06): the summary estimate figure and its explanatory note, and the matching clipboard rows, are shown only when estimatedTotal > 0. Rationale: UAT G-04-7, explicit user ruling recorded 2026-12-02. Per-line estimate labels, row tint, per-store notes and the text-first WCAG 1.4.1 rule at rows 76/153 are unchanged.
 
 - AM-04-04 (supersedes UI-SPEC rows 29/47/125/129/130): the basket table pins its first column while other columns scroll, with min-width:44rem and a pinned background that preserves the #f1f8e9 estimated-row tint and the text-first estimate label at rows 76/153. Rationale: UAT G-04-8, explicit user ruling recorded 2026-12-02.
+
+- AM-04-05 (supersedes UI-SPEC rows 76/94/95 and narrows 04-CONTEXT.md D-02/D-03): every estimated line and its matching clipboard row show only the short text-first label "estimated"; the provenance suffix is removed. Rationale: UAT G-04-10, explicit user ruling recorded 2026-12-03. The `#f1f8e9` estimated-row tint, the text-first WCAG 1.4.1 guarantee, the narrow wrapped rowheader from AM-04-04 and clipboard/screen parity are unchanged; price data, basket arithmetic, totals, STATE_VERSION and every other UI-SPEC row are untouched.

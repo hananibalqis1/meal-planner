@@ -109,7 +109,7 @@ describe('04-04-02 presentation and long-text backstop', () => {
     const view = render(
       <ShoppingList basket={basket} hasArea areaShopCount={1} selectedCount={1} />,
     );
-    expect(screen.getByText('estimated — average from your selected shops')).toBeTruthy();
+    expect(screen.getByText('estimated')).toBeTruthy();
     expect(screen.getByText('Price date: 2026-11-01')).toBeTruthy();
     expect(screen.getByText('Test catalog note')).toBeTruthy();
     expect(screen.getByText(/Grand total:/)).toBeTruthy();
