@@ -72,6 +72,8 @@ export interface Budget {
   maintenance: boolean;
 }
 
+export type HealthProfile = Omit<Profile, 'area' | 'state' | 'district'>;
+
 export interface IngredientAmount {
   name: string;
   grams: number;
