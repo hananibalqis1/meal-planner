@@ -85,9 +85,9 @@ function isHealthProfile(value: unknown): value is HealthProfile {
 }
 
 function isProfile(value: unknown): value is Profile {
-  return isHealthProfile(value) && isRecord(value) && isSelectedArea(value.area) &&
+  return isRecord(value) && isSelectedArea(value.area) &&
     typeof value.state === 'string' && !!value.state.trim() &&
-    typeof value.district === 'string' && !!value.district.trim();
+    typeof value.district === 'string' && !!value.district.trim() && isHealthProfile(value);
 }
 
 function isBudget(value: unknown): value is Budget {

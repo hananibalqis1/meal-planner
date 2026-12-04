@@ -783,3 +783,48 @@ a {
     break-inside: avoid;
   }
 }
+
+.app-header, .plan-actions, .app-header nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+.app-header {
+  justify-content: space-between;
+  max-width: 64rem;
+  margin: auto;
+  padding: 1rem;
+}
+.plan-actions { margin: 1rem 0; }
+.plan-actions button:first-child { background: #1b5e20; color: white; }
+.meal-matrix {
+  width: 100%;
+  margin: 1rem 0;
+  table-layout: fixed;
+  border-collapse: collapse;
+  background: white;
+}
+.meal-matrix th, .meal-matrix td {
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+  padding: 0.5rem;
+  border: 1px solid #c8e6c9;
+}
+.meal-matrix small, .meal-days small { display: block; }
+.meal-days { display: none; }
+.meal-days [data-cheat], .meal-matrix [data-cheat] { background: #fff8e1; }
+.basket-comparison { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.basket-comparison article { overflow-wrap: anywhere; }
+.weekly-needs { columns: 2; }
+@media screen and (max-width: 48rem) {
+  .meal-matrix { display: none; }
+  .meal-days { display: block; }
+  .basket-comparison { grid-template-columns: minmax(0, 1fr); }
+  .weekly-needs { columns: 1; }
+}
+@media print {
+  .shopping-preferences { display: none; }
+  .basket-comparison { display: block; }
+}
