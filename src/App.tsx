@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import Dialog from './components/Dialog';
+import { Button } from './components/ui/button';
 import Onboarding from './components/Onboarding';
 import MealPlanner from './components/MealPlanner';
 import ShoppingScreen from './components/ShoppingScreen';
@@ -42,9 +43,9 @@ export default function App() {
   };
   return <>
     {state && <header className="app-header"><strong>Halal Meal Planner</strong><nav aria-label="Main navigation">
-      {screen !== 'planner' && <button onClick={() => setScreen('planner')}>Back to planner</button>}
-      {screen !== 'profile' && <button onClick={() => setScreen('profile')}>Health profile</button>}
-      {state.shopping.area && <button aria-label="Shopping cart" title="Shopping list" onClick={() => setScreen('shopping')}>🛒</button>}
+      {screen !== 'planner' && <Button variant="outline" size="sm" onClick={() => setScreen('planner')}>Back to planner</Button>}
+      {screen !== 'profile' && <Button variant="ghost" size="sm" onClick={() => setScreen('profile')}>Health profile</Button>}
+      {state.shopping.area && <Button variant="outline" size="icon" aria-label="Shopping cart" title="Shopping list" onClick={() => setScreen('shopping')}>🛒</Button>}
     </nav></header>}
     {error && <p role="alert" className="storage-error">{error}</p>}
     {!state || screen === 'profile' ? <Onboarding initial={state?.profile} onComplete={profile => {
@@ -54,8 +55,8 @@ export default function App() {
     }}/> : screen === 'shopping' ? <ShoppingScreen plan={state.plan} shopping={state.shopping}
       onChange={shopping => persist({ ...state, shopping })}/> : <main>
       <MealPlanner plan={state.plan} legacy={state.model === 'legacy'} onLog={updateLog}/>
-      <div className="plan-actions"><button onClick={() => setScreen('shopping')}>Build shopping list</button>
-        <button onClick={() => setPending(state.profile)}>Generate a new week</button></div>
+      <div className="plan-actions"><Button onClick={() => setScreen('shopping')}>Build shopping list</Button>
+        <Button variant="outline" onClick={() => setPending(state.profile)}>Generate a new week</Button></div>
     </main>}
     {pending && <Dialog titleId="replace-title" descriptionId="replace-description" title="Replace this week?"
       description="Your saved meals and any manual cheat-day log will be replaced. Your grocery preferences stay the same."

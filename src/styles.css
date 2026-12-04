@@ -1,7 +1,27 @@
 /* Spacing scale: 4 / 8 / 12 / 16 / 24 / 32 / 48 / 64 px (8px rhythm, 4px half-steps).
    Locked exceptions: 10px control padding, 12px grid gap, 44px touch targets,
    18rem chooser scroll cap, 44rem desktop table minimum. */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
 :root {
+  --background: 120 20% 94%;
+  --foreground: 145 65% 16%;
+  --card: 0 0% 100%;
+  --card-foreground: 145 65% 16%;
+  --primary: 145 65% 20%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 120 30% 94%;
+  --secondary-foreground: 145 65% 20%;
+  --muted: 120 20% 94%;
+  --muted-foreground: 125 20% 34%;
+  --destructive: 0 70% 42%;
+  --destructive-foreground: 0 0% 100%;
+  --border: 130 30% 78%;
+  --input: 130 30% 78%;
+  --ring: 145 65% 30%;
+  --radius: 0.625rem;
   font-family: system-ui, sans-serif;
   color: #1b5e20;
   background: #e8f5e9;
