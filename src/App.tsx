@@ -56,7 +56,7 @@ export default function App() {
       onChange={shopping => persist({ ...state, shopping })}/> : <main>
       <MealPlanner plan={state.plan} legacy={state.model === 'legacy'} onLog={updateLog}/>
       <div className="plan-actions"><Button onClick={() => setScreen('shopping')}>Build shopping list</Button>
-        <Button variant="outline" onClick={() => setPending(state.profile)}>Generate a new week</Button></div>
+        <Button data-replace-trigger variant="outline" onClick={() => setPending(state.profile)}>Generate a new week</Button></div>
     </main>}
     {pending && <Dialog titleId="replace-title" descriptionId="replace-description" title="Replace this week?"
       description="Your saved meals and any manual cheat-day log will be replaced. Your grocery preferences stay the same."

@@ -41,9 +41,12 @@ describe('Onboarding', () => {
   it('reports a validation error thrown for an implausible age without completing', () => {
     const fn = vi.fn();
     render(<Onboarding onComplete={fn} />);
-    fireEvent.change(screen.getByLabelText(/age/i), { target: { value: '12' } });
+    const age = screen.getByLabelText(/age/i);
+    fireEvent.change(age, { target: { value: '12' } });
     fireEvent.click(screen.getByRole('button', { name: 'Start my plan' }));
     expect(screen.getByRole('alert')).toHaveTextContent(/invalid age/i);
+    expect(age).toHaveAttribute('aria-invalid', 'true');
+    expect(age).toHaveAttribute('aria-describedby', 'health-error');
     expect(fn).not.toHaveBeenCalled();
   });
 

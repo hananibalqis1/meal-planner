@@ -1,11 +1,25 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import App from '../src/App';
 import { loadPlannerState, STORAGE_KEY } from '../src/lib/storage';
 
 afterEach(() => { cleanup(); localStorage.clear(); vi.restoreAllMocks(); });
 const click = (name: string) => fireEvent.click(screen.getByRole('button', { name }));
 function start() { render(<App />); click('Start my plan'); }
+
+it('focuses Cancel first and restores focus when week replacement is cancelled', async () => {
+  const user = userEvent.setup();
+  render(<App />);
+  click('Start my plan');
+  const trigger = screen.getByRole('button', { name: 'Generate a new week' });
+  await user.click(trigger);
+  const cancel = screen.getByRole('button', { name: 'Cancel' });
+  expect(cancel).toHaveFocus();
+  await user.keyboard('{Escape}');
+  expect(screen.queryByRole('alertdialog')).toBeNull();
+  expect(trigger).toHaveFocus();
+});
 
 it('opens on the meal matrix, persists a new variation only on confirmation', () => {
   start();

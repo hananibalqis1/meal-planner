@@ -1,4 +1,7 @@
 import { useState } from 'react';
+import { Button } from './ui/button';
+import { Input } from './ui/input';
+import { Label } from './ui/label';
 import type { FormEvent } from 'react';
 import { calculateBudget } from '../lib/profile';
 import type {
@@ -69,29 +72,29 @@ export function Onboarding({ initial, onComplete }: OnboardingProps) {
 
       <p className="form-group-title">1 · YOUR BODY</p>
       <div className="field">
-        <label htmlFor="sex">Sex</label>
+        <Label htmlFor="sex">Sex</Label>
         <select id="sex" value={sex} onChange={event => { edited(); setSex(event.target.value as Sex); }}>
           <option value="male">Male</option>
           <option value="female">Female</option>
         </select>
       </div>
       <div className="field">
-        <label htmlFor="age">Age</label>
-        <input id="age" type="number" value={age}
+        <Label htmlFor="age">Age</Label>
+        <Input id="age" aria-invalid={error !== null} aria-describedby={error !== null ? 'health-error' : undefined} type="number" value={age}
           onChange={event => { edited(); setAge(event.target.value); }} />
       </div>
       <div className="field">
-        <label htmlFor="weight">Weight (kg)</label>
-        <input id="weight" type="number" value={weightKg}
+        <Label htmlFor="weight">Weight (kg)</Label>
+        <Input id="weight" type="number" value={weightKg}
           onChange={event => { edited(); setWeight(event.target.value); }} />
       </div>
       <div className="field">
-        <label htmlFor="height">Height (cm)</label>
-        <input id="height" type="number" value={heightCm}
+        <Label htmlFor="height">Height (cm)</Label>
+        <Input id="height" type="number" value={heightCm}
           onChange={event => { edited(); setHeight(event.target.value); }} />
       </div>
       <div className="field">
-        <label htmlFor="activity">Activity</label>
+        <Label htmlFor="activity">Activity</Label>
         <select id="activity" value={activity}
           onChange={event => { edited(); setActivity(event.target.value as ActivityLevel); }}>
           {ACTIVITIES.map(option =>
@@ -101,7 +104,7 @@ export function Onboarding({ initial, onComplete }: OnboardingProps) {
       </div>
       <p className="form-group-title">2 · YOUR PLAN</p>
       <div className="field">
-        <label htmlFor="cheat-day">Cheat day</label>
+        <Label htmlFor="cheat-day">Cheat day</Label>
         <select id="cheat-day" value={cheatDay}
           onChange={event => { edited(); setCheatDay(event.target.value as Weekday); }}>
           {WEEKDAYS.map(day =>
@@ -117,8 +120,8 @@ export function Onboarding({ initial, onComplete }: OnboardingProps) {
         <output>{bmiPreview}</output>
       </section>
 
-      {error !== null && <p role="alert">{error}</p>}
-      <button type="submit">{initial ? 'Save profile' : 'Start my plan'}</button>
+      {error !== null && <p id="health-error" role="alert">{error}</p>}
+      <Button type="submit">{initial ? 'Save profile' : 'Start my plan'}</Button>
     </form>
   );
 }
