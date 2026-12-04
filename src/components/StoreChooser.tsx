@@ -1,4 +1,6 @@
 import { titleCaseLabel } from '../lib/display';
+import { Button } from './ui/button';
+import { Checkbox } from './ui/checkbox';
 import { priceData } from '../lib/price-data';
 import { shopsForArea } from '../lib/shops';
 import type { PremisePrice, SelectedArea } from '../lib/types';
@@ -62,13 +64,15 @@ export function StoreChooser({ area, selectedCodes, onChange }: StoreChooserProp
         <>
           <p className="store-chooser__hint">{SELECTION_HINT}</p>
           <div className="store-chooser__actions">
-            <button
+            <Button
               type="button"
+              variant="outline"
+              size="sm"
               aria-pressed={allSelected}
               onClick={() => onChange(allSelected ? [] : shops.map(shop => shop.premiseCode))}
             >
               {bulkLabel}
-            </button>
+            </Button>
           </div>
           <div className="area-picker__list store-chooser__list">
             {shops.map(shop => {
@@ -83,12 +87,11 @@ export function StoreChooser({ area, selectedCodes, onChange }: StoreChooserProp
                       : 'area-picker__row store-chooser__row'
                   }
                 >
-                  <input
-                    type="checkbox"
+                  <Checkbox
                     id={id}
                     aria-label={`Select ${titleCaseLabel(shop.premise)} — ${titleCaseLabel(shop.address)}`}
                     checked={checked}
-                    onChange={() => toggle(shop.premiseCode)}
+                    onCheckedChange={() => toggle(shop.premiseCode)}
                   />
                   <label htmlFor={id}>
                     <span className="store-chooser__name">{titleCaseLabel(shop.premise)}</span>

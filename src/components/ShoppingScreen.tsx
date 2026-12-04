@@ -1,4 +1,7 @@
 import { useMemo, useRef, useState } from 'react';
+import { Badge } from './ui/badge';
+import { Button } from './ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
 import { compareBaskets, safeBasket } from '../lib/basket';
 import { districtCatalog } from '../lib/catalog';
 import { priceData } from '../lib/price-data';
@@ -51,30 +54,30 @@ export default function ShoppingScreen({ plan, shopping, onChange }: {
         <>
           <div className="basket-comparison">
             <section><h2>One trip · single-store baskets</h2>
-              {singles.map(({ shop, missing: gaps, subtotal }) => <article className="card" key={shop.premiseCode}>
-                <h3>{titleCaseLabel(shop.premise)}</h3>
+              {singles.map(({ shop, missing: gaps, subtotal }) => <Card key={shop.premiseCode}>
+                <CardTitle>{titleCaseLabel(shop.premise)}</CardTitle>
                 <p>{shop.address} · {shop.asOf}</p>
                 {cheapest && !gaps.length && subtotal === cheapest.subtotal && <strong>Cheapest complete basket</strong>}
                 <p>{gaps.length ? 'Priced items only' : 'Total'}: {money(subtotal)}</p>
                 {!!gaps.length && <p>Missing: {gaps.join(', ')}</p>}
-              </article>)}
+              </Card>)}
             </section>
             <section><h2>Split basket · cheapest per ingredient</h2>
-              {split.map(({ shop, lines, subtotal }) => <article className="card" key={shop.premiseCode}>
-                <h3>{titleCaseLabel(shop.premise)}</h3>
+              {split.map(({ shop, lines, subtotal }) => <Card key={shop.premiseCode}>
+                <CardTitle>{titleCaseLabel(shop.premise)}</CardTitle>
                 <p>{shop.address} · {shop.asOf}</p>
                 <ul>{lines.map(line => <li key={`${line.ingredient}:${line.itemCode}:${line.unit}`}>
                   <strong>{line.ingredient}</strong>: {line.qty} × {line.item} ({line.unit}) at {money(line.unitPrice)} = {money(line.lineTotal)}
                 </li>)}</ul>
                 <p>Subtotal: {money(subtotal)}</p>
-              </article>)}
+              </Card>)}
               <p>{missing.length ? 'Priced items only' : 'Split total'}: {money(splitTotal)}</p>
               {!!missing.length && <p>Unpriced: {missing.join(', ')}</p>}
             </section>
           </div>
-          {cheapest && savings !== null ? <p className="card"><strong>{savings > 0
+          {cheapest && savings !== null ? <Card className="p-4"><strong>{savings > 0
             ? `Save ${money(savings)} by splitting across ${split.length} stores vs. one trip to ${titleCaseLabel(cheapest.shop.premise)}.`
-            : `No savings from splitting. One trip to ${titleCaseLabel(cheapest.shop.premise)} costs the same.`}</strong></p>
+            : `No savings from splitting. One trip to ${titleCaseLabel(cheapest.shop.premise)} costs the same.`}</strong></Card>
             : <p>No selected store prices every ingredient. A full one-trip savings comparison is unavailable.</p>}
           {!!missing.length && <details open={showEstimates} onToggle={e => setEstimates(e.currentTarget.open)}>
             <summary>Area estimates (excluded from comparison)</summary>
@@ -86,7 +89,7 @@ export default function ShoppingScreen({ plan, shopping, onChange }: {
         <ul className="source-urls">{priceData.meta.sourceUrls.map(url => <li key={url}><a href={url}>{url}</a></li>)}</ul>
       </footer>
     </div>
-    <div className="list-actions"><button onClick={copy}>Copy list</button><button onClick={() => window.print()}>Print list</button></div>
+    <div className="list-actions"><Button onClick={copy}>Copy list</Button><Button variant="outline" onClick={() => window.print()}>Print list</Button></div>
     <p className="copy-status" role="status">{status}</p>
   </section>;
 }

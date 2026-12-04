@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import type { KeyboardEvent } from 'react';
 import { searchAreas } from '../lib/areas';
+import { Input } from './ui/input';
+import { Label } from './ui/label';
 import { titleCaseLabel } from '../lib/display';
 import { priceData } from '../lib/price-data';
 import type { AreaSearchResult, SelectedArea } from '../lib/types';
@@ -38,6 +40,7 @@ function safeSearch(query: string): { results: AreaSearchResult[]; error: boolea
  */
 export function AreaPicker({ value, onSelect }: AreaPickerProps) {
   const [query, setQuery] = useState('');
+  const [active, setActive] = useState(-1);
   const { results, error } = safeSearch(query);
   const latestDate = [...priceData.meta.sourceDates].sort().reverse()[0] ?? 'unknown';
 
@@ -66,16 +69,29 @@ export function AreaPicker({ value, onSelect }: AreaPickerProps) {
    * form's implicit submit cannot navigate away and drop the user's context.
    */
   const onSearchKeyDown = (event: KeyboardEvent<HTMLInputElement>): void => {
+    if (event.key === 'Escape') {
+      setQuery('');
+      return;
+    }
     if (event.key === 'Enter') {
       event.preventDefault();
+      if (active >= 0 && results[active]) choose(results[active]);
+    }
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      setActive(current => {
+        if (!results.length) return -1;
+        const step = event.key === 'ArrowDown' ? 1 : -1;
+        return (current + step + results.length) % results.length;
+      });
     }
   };
 
   return (
     <div className="area-picker card">
       <div className="field">
-        <label htmlFor="area-search">Search your grocery area</label>
-        <input
+        <Label htmlFor="area-search">Search your grocery area</Label>
+        <Input
           id="area-search"
           className="area-picker__input"
           aria-label="Search area by postcode or town"
@@ -99,15 +115,15 @@ export function AreaPicker({ value, onSelect }: AreaPickerProps) {
             {results.length === 1 ? '1 area found' : `${results.length} areas found`}
           </p>
           <div className="area-picker__list" role="listbox" aria-label="Area search results">
-            {results.map(result => {
+            {results.map((result, index) => {
               const selected =
                 value !== null && value.kind === result.kind && value.key === result.key;
               return (
                 <div
                   key={`${result.kind}|${result.key}`}
-                  className="area-picker__row"
+                  className={`area-picker__row ${active === index ? 'area-picker__row--active' : ''}`}
                   role="option"
-                  aria-selected={selected}
+                  aria-selected={selected} aria-activedescendant={undefined}
                   tabIndex={0}
                   onClick={() => choose(result)}
                   onKeyDown={event => onRowKeyDown(event, result)}

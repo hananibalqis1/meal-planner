@@ -81,6 +81,16 @@ describe('StoreChooser', () => {
     expect(document.querySelector('.store-chooser')).toHaveTextContent(/CC BY 4\.0/i);
   });
 
+  it('keeps the shadcn checkbox operable by its accessible name', async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    render(<StoreChooser area={area} selectedCodes={[]} onChange={onChange}/>);
+    const checkbox = screen.getAllByRole('checkbox')[0];
+    const name = checkbox.getAttribute('aria-label')!;
+    await user.click(screen.getByRole('checkbox', { name }));
+    expect(onChange).toHaveBeenCalled();
+  });
+
   it('renders one labelled checkbox per shop with premise and address text only', () => {
     renderChooser();
     const boxes = screen.getAllByRole('checkbox');
