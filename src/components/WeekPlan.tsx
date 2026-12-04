@@ -156,7 +156,7 @@ export function WeekPlanView({ plan, profile, budget, catalog, onChange }: WeekP
                 >
                   <th scope="row">{titleCase(day)}</th>
                   {isCheat ? (
-                    <td colSpan={5}>
+                    <td colSpan={5} data-label="Cheat day">
                       <p className="cheat-badge">Cheat day · no meals planned</p>
                       <div className="cheat-log">
                         <label htmlFor="cheat-kcal">Cheat kcal</label>
@@ -192,7 +192,7 @@ export function WeekPlanView({ plan, profile, budget, catalog, onChange }: WeekP
                       {SLOTS.map(slot => {
                         const meal = planned.meals.find(item => item.slot === slot);
                         return (
-                          <td key={slot}>
+                          <td key={slot} data-label={SLOT_TIME[slot]}>
                             {meal ? (
                               <>
                                 {meal.name}
@@ -204,7 +204,7 @@ export function WeekPlanView({ plan, profile, budget, catalog, onChange }: WeekP
                           </td>
                         );
                       })}
-                      <td>{planned.totalKcal}</td>
+                      <td data-label="Daily kcal">{planned.totalKcal}</td>
                     </>
                   )}
                 </tr>

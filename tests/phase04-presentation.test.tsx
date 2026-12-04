@@ -111,6 +111,10 @@ describe('04-04-02 presentation and long-text backstop', () => {
       <ShoppingList basket={basket} hasArea areaShopCount={1} selectedCount={1} />,
     );
     expect(screen.getByText('estimated')).toBeTruthy();
+    for (const row of view.container.querySelectorAll('tbody tr')) {
+      expect(Array.from(row.querySelectorAll('td'), cell => cell.dataset.label))
+        .toEqual(['Pack', 'Qty', 'Unit price', 'Line total']);
+    }
     expect(screen.getByText('Price date: 2026-11-01')).toBeTruthy();
     expect(screen.getByText('Test catalog note')).toBeTruthy();
     expect(screen.getByText(/Grand total:/)).toBeTruthy();

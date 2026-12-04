@@ -50,7 +50,7 @@ h2 {
 .cards,
 .store-list {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.75rem;
   margin: 1rem 0;
 }
@@ -663,6 +663,21 @@ a {
 }
 
 @media (min-width: 40rem) {
+  .onboarding {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 1rem;
+  }
+
+  .onboarding > :not(.field),
+  .onboarding > [role='status'] {
+    grid-column: 1 / -1;
+  }
+
+  .onboarding > button {
+    justify-self: start;
+  }
+
   .cards {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -681,7 +696,70 @@ a {
   }
 }
 
+@media screen and (max-width: 48rem) {
+  .week-table,
+  .basket-table {
+    display: block;
+    min-width: 0;
+  }
+
+  /* Keep the column names accessible while each card shows its own labels. */
+  .table-scroll thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .table-scroll tbody {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .table-scroll tbody tr {
+    display: block;
+    min-width: 0;
+    background-color: #fff;
+    border: 1px solid #c8e6c9;
+    border-radius: 6px;
+    padding: 0.5rem;
+  }
+
+  .week-table tr.cheat-row { background-color: #fff8e1; }
+  .basket-table tr.estimated { background-color: #f1f8e9; }
+
+  .table-scroll th[scope='row'],
+  .table-scroll tbody td {
+    display: block;
+    width: auto;
+    position: static;
+    overflow-wrap: anywhere;
+  }
+
+  .table-scroll tbody td:last-child { border-bottom: 0; }
+  .table-scroll .week-table td:last-child { text-align: left; }
+  .table-scroll td::before {
+    content: attr(data-label);
+    display: block;
+    font-weight: 600;
+  }
+
+  .basket-table td[data-label] {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
+    white-space: normal;
+  }
+
+  .week-table td[colspan]::before { content: none; }
+}
+
 @media print {
+  .basket-table {
+    min-width: 0;
+  }
+
   body {
     background: #ffffff;
   }

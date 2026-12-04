@@ -188,10 +188,10 @@ export function ShoppingList({
                           <span className="estimate-label">{estimateLabel(line.estimateSource)}</span>
                         )}
                       </th>
-                      <td>{line.unit}</td>
-                      <td>{line.qty}</td>
-                      <td>{money(line.unitPrice)}</td>
-                      <td>{money(line.lineTotal)}</td>
+                      <td data-label="Pack">{line.unit}</td>
+                      <td data-label="Qty">{line.qty}</td>
+                      <td data-label="Unit price">{money(line.unitPrice)}</td>
+                      <td data-label="Line total">{money(line.lineTotal)}</td>
                     </tr>
                   ))}
                 </tbody>

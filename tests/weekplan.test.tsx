@@ -42,6 +42,7 @@ describe('WeekPlanView', () => {
       .toEqual(WEEKDAYS.map(title));
     const cheatRow = screen.getByRole('rowheader', { name: /Sunday/i }).closest('tr')!;
     expect(cheatRow).toHaveAttribute('data-cheat', 'true');
+    expect(cheatRow.querySelector('td')).toHaveAttribute('data-label', 'Cheat day');
     expect(within(cheatRow).getByLabelText(/cheat kcal/i)).toBeInTheDocument();
   });
 
@@ -59,6 +60,8 @@ describe('WeekPlanView', () => {
     for (const row of rows.filter(item => item.getAttribute('data-cheat') !== 'true')) {
       expect(within(row).getAllByRole('rowheader')).toHaveLength(1);
       expect(within(row).getAllByRole('cell')).toHaveLength(5);
+      expect(within(row).getAllByRole('cell').map(cell => cell.dataset.label))
+        .toEqual(['Breakfast (8-10am)', 'Lunch (12-2pm)', 'Dinner (7-9pm)', 'Supper (light)', 'Daily kcal']);
     }
     const slots = ['breakfast', 'lunch', 'dinner', 'supper'];
     const day = plan.days.find(item => !item.isCheat && item.meals.length > 0)!;
