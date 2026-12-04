@@ -17,7 +17,7 @@ describe('spacing scale', () => {
 
   it('keeps every margin, padding and gap on the 4px scale', () => {
     const declarations = [
-      ...css.matchAll(/\b(margin|padding|gap|row-gap|column-gap)\s*:\s*([^;]+);/g),
+      ...css.matchAll(/\b(margin-top|margin-right|margin-bottom|margin-left|padding-top|padding-right|padding-bottom|padding-left|margin|padding|gap|row-gap|column-gap)\s*:\s*([^;]+);/g),
     ];
     expect(declarations.length).toBeGreaterThan(10);
 

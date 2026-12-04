@@ -142,7 +142,18 @@ describe('04-04-02 presentation and long-text backstop', () => {
     const printBlock = css.slice(css.indexOf('@media print'));
     expect(printBlock).toMatch(/\.basket-table thead th,\s*\.week-table thead th \{[^}]*position:\s*static/);
 
-    expect(css).toMatch(/@media \(max-width: 48rem\) \{[^}]*box-shadow:\s*inset -8px 0 8px -8px/);
+    expect(css).toMatch(/@media screen and \(max-width: 48rem\) \{[^}]*box-shadow:\s*inset -8px 0 8px -8px/);
+
+    // The week Day column must not absorb the leftover width at desktop.
+    expect(ruleBody(".week-table thead th[scope='col']:first-child")).toContain('width: 10rem');
+    expect(ruleBody(".week-table th[scope='row']")).toContain('width: 10rem');
+
+    // The sticky corner must paint above the shared scrolling headers on both axes.
+    const sharedHeader = ruleBody('.basket-table thead th,\n.week-table thead th');
+    const sharedZ = Number(/z-index:\s*(\d+)/.exec(sharedHeader)![1]);
+    const corners = [...css.matchAll(/\.basket-table thead th\[scope='col'\]:first-child(?:\s*,\s*\.week-table thead th\[scope='col'\]:first-child)?\s*\{([^}]*)\}/g)];
+    const cornerZ = Math.max(...corners.map(match => Number(/z-index:\s*(\d+)/.exec(match[1])?.[1] ?? 0)));
+    expect(cornerZ).toBeGreaterThan(sharedZ);
 
     // Narrow-screen backstop: the pinned item column still wraps and stays contained.
     expect(ruleBody(".basket-table th[scope='row']")).toContain('overflow-wrap: anywhere');

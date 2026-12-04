@@ -1,4 +1,6 @@
 // Settings validation, confirmation flow and body-stat save behaviour.
+// @ts-expect-error - @types/node is intentionally absent; fs is available at runtime.
+import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -320,5 +322,10 @@ describe('Settings shop chooser', () => {
     expect(area.compareDocumentPosition(search) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(search.compareDocumentPosition(plan) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(screen.queryByText('Shops in your area')).not.toBeInTheDocument();
+  });
+
+  it('spans group titles across both columns on wide screens', () => {
+    const css = readFileSync('src/styles.css', 'utf8');
+    expect(css).toMatch(/\.settings-form > \.form-group-title \{\s*grid-column:\s*1 \/ -1;\s*\}/);
   });
 });

@@ -354,7 +354,7 @@ a {
 
 .unpriced ul,
 .source-urls {
-  padding-left: 1.2rem;
+  padding-left: 1.25rem;
   margin: 0.5rem 0;
 }
 
@@ -507,6 +507,7 @@ a {
   position: sticky;
   left: 0;
   z-index: 2;
+  width: 10rem;
   background: #f1f8e9;
 }
 
@@ -546,6 +547,13 @@ a {
   background: #f1f8e9;
 }
 
+/* The sticky corner must stay above both the scrolling headers (z-index 3)
+   and the pinned rowheaders; the locked z-index: 2 declarations stay intact. */
+.basket-table thead th[scope='col']:first-child,
+.week-table thead th[scope='col']:first-child {
+  z-index: 4;
+}
+
 .estimate-label {
   display: block;
   font-size: 0.9rem;
@@ -582,6 +590,7 @@ a {
 .week-table th[scope='row'] {
   position: sticky;
   left: 0;
+  width: 10rem;
   background: #ffffff;
   z-index: 1;
 }
@@ -666,6 +675,10 @@ a {
   .settings-form > .store-chooser {
     grid-column: 1 / -1;
   }
+
+  .settings-form > .form-group-title {
+    grid-column: 1 / -1;
+  }
 }
 
 @media print {
@@ -705,7 +718,7 @@ a {
   }
 }
 
-@media (max-width: 48rem) {
+@media screen and (max-width: 48rem) {
   .basket-table-scroll,
   .week-table-scroll {
     box-shadow: inset -8px 0 8px -8px rgb(27 94 32 / 25%);
