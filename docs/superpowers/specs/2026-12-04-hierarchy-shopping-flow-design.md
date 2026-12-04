@@ -23,6 +23,12 @@ Extend the existing recipe rotation, gram scaling and nutrition functions with a
 
 For **every** candidate path, including fallback and cheat day, supper requires both the `supper` slot and the existing `light` tag. All seven current supper recipes already have both. No recipe schema change, name heuristics or main-course fallback. If no light supper is available, explain the missing slot.
 
+### Search and compatibility defaults
+
+- Compare the existing calorie floor with each actual non-cheat day. Prefer candidates that meet it on every day. If the floor cannot be met within the requested budget, keep the targets visible and identify the affected days; never silently raise displayed totals.
+- For the six non-cheat days, aim for a highest-to-lowest difference of at least 5% of their average (about 100 kcal at a 2,000 kcal average), alongside recipe variety. A one-kcal rounding difference is not meaningful variety. Prefer meeting the floor and calorie tolerances over this spread, and disclose when the spread is not achievable.
+- Preserve editing of manual cheat entries on legacy weeks, including after reload. Newly generated weeks count their four planned cheat-day meals instead. Confirmation makes clear that replacing a legacy week also replaces its manual log.
+
 ## Shopping comparison
 
 Reuse ingredient aggregation, the canonical ingredient → PriceCatcher item-code aliases, pack conversion and existing pack-cost selection. Compare the cost of buying enough packs for the week's quantities, not sticker prices for unequal pack sizes. From selected-store offers, compute (1) each single store's total and missing items, and (2) the cheapest purchase for each ingredient across those stores, grouped by supplying store. Preserve existing estimate/provenance logic as explicitly labelled context; estimates or missing prices never qualify a basket as complete.
