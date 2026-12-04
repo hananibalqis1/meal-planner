@@ -1,18 +1,18 @@
 ---
 gsd_state_version: "1.0"
-current_phase: 5
-status: completed
+status: Awaiting next milestone
 stopped_at: Phase 5 complete — all phases complete
-last_updated: "2026-12-03T10:57:03.036Z"
-last_activity: 2026-12-03
-last_activity_desc: Phase 5 complete
-state_head: 6cf5991b83778441fdd7ca8e9b7d74d41aad9fb0
+last_updated: "2026-12-04T00:49:06.697Z"
+last_activity: 2026-12-04
+last_activity_desc: Milestone v1.0 completed and archived
+state_head: a1d5d9ffb0e66462969c00dae9e2c6fe1411458c
 progress:
   total_phases: 5
   completed_phases: 5
   total_plans: 36
   completed_plans: 36
   percent: 100
+current_phase: 5
 ---
 
 # Project State
@@ -26,12 +26,10 @@ See: .planning/PROJECT.md (updated 2026-12-03)
 
 ## Current Position
 
-Phase: 5
-Plan: Not started
-Status: All phases complete
-Last activity: 2026-12-03 — Phase 5 complete
-
-Progress: [████████████████████] 32/32 plans ([██████████] 100%)
+Phase: Milestone v1.0 complete
+Plan: —
+Status: Awaiting next milestone
+Last activity: 2026-12-04 — Milestone v1.0 completed and archived
 
 ## Performance Metrics
 
@@ -212,10 +210,35 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 | Category | Item | Status | Deferred At | Milestone |
 |----------|------|--------|-------------|-----------|
+| debug_sessions | allcaps-labels | diagnosed | 2026-12-03 | v1.0 |
+| debug_sessions | area-copy-refinements | diagnosed | 2026-12-03 | v1.0 |
+| debug_sessions | area-form-copy-hierarchy | diagnosed | 2026-12-03 | v1.0 |
+| debug_sessions | basket-item-column-too-wide | diagnosed | 2026-12-03 | v1.0 |
+| debug_sessions | basket-table-sticky-first-column | diagnosed | 2026-12-03 | v1.0 |
+| debug_sessions | enter-navigation-context-loss | diagnosed | 2026-12-03 | v1.0 |
+| debug_sessions | estimate-label-too-long | diagnosed | 2026-12-03 | v1.0 |
+| debug_sessions | full-shop-index | diagnosed | 2026-12-03 | v1.0 |
+| debug_sessions | punctuation-spacing | diagnosed | 2026-12-03 | v1.0 |
+| debug_sessions | shop-coverage-clarity | diagnosed | 2026-12-03 | v1.0 |
+| debug_sessions | shops-visibility-toggle | diagnosed | 2026-12-03 | v1.0 |
+| debug_sessions | start-plan-not-gated-on-area-or-shops | diagnosed | 2026-12-03 | v1.0 |
+| debug_sessions | supper-light-data | diagnosed | 2026-12-03 | v1.0 |
+| debug_sessions | wcag-button-contrast | diagnosed | 2026-12-03 | v1.0 |
+| debug_sessions | weekly-plan-table | diagnosed | 2026-12-03 | v1.0 |
+| debug_sessions | weekly-table-clarity | diagnosed | 2026-12-03 | v1.0 |
+| debug_sessions | zero-estimate-info-shown | diagnosed | 2026-12-03 | v1.0 |
+| deferred_items | 04/deferred-items.md: Test warning — React duplicate-key warning (`1964-oats`) emitted by `tests/shoppinglist.test.tsx` | acknowledged (table row edited directly — CLI cannot rewrite GFM tables) | 2026-12-03 | v1.0 |
+| deferred_items | 04/deferred-items.md: Build warning — Vite chunk-size warning for the ~1.8 MB bundle that embeds the committed price snapshot | acknowledged (table row edited directly — CLI cannot rewrite GFM tables) | 2026-12-03 | v1.0 |
 | Data (v2) | DATA-03 — targeted expansion of shops per area within the ~2 MB snapshot budget; the `PREMISES_PER_DISTRICT = 2` cap was overridden in Phase 03 by explicit user request, so all priced premises are now shipped in v1 | Superseded in Phase 03 | 2026-11-30 | v2 |
+
+Closeout type: `override_closeout` — 19 items acknowledged at the v1.0 close (17 debug notes via CLI, 2 Phase 4 table warnings by direct edit), 0 carried forward from a prior close. Phases 1–4 had stale verification fingerprints; their reports remained `passed` and the full suite was green, so the user explicitly authorized the override.
 
 ## Session Continuity
 
 Last session: 2026-12-03T08:33:10.120Z
 Stopped at: Phase 5 complete — all phases complete
 Resume file: None
+
+## Operator Next Steps
+
+- Start the next milestone with /gsd-new-milestone
