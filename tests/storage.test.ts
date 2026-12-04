@@ -80,6 +80,13 @@ describe('versioned localStorage state', () => {
     expect(loadState()).toBeNull();
   });
 
+  it('rejects a broken nested meal before the planner or shopping view consumes it', () => {
+    const brokenPlan = { ...plan, days: [{ ...plan.days[0], meals: [null] }] };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ version: 3, model: 'balanced', seed: 0,
+      shopping: { area: null, selectedCodes: [] }, plan: brokenPlan, profile, cheatLog: {} }));
+    expect(loadPlannerState()).toBeNull();
+  });
+
   it('returns null when the stored JSON is corrupt', () => {
     localStorage.setItem(STORAGE_KEY, '{not valid json');
     expect(loadState()).toBeNull();

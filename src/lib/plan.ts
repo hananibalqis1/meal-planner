@@ -282,8 +282,11 @@ export function generateBalancedWeek(
     let residual = 0;
     const days = WEEKDAYS.map((day, i) => {
       const isCheat = day === profile.cheatDay;
-      const spread = [-3, 1, -1, 3, -2, 2][(regularCount + seed) % 6];
-      const target = isCheat ? budget.cheatLimit : average + variation * spread;
+      const index = (regularCount + seed) % 6;
+      const asymmetric = variant % 2 === 1;
+      const spread = asymmetric ? [-1, -1, -1, 5, -1, -1][index] : [-3, 1, -1, 3, -2, 2][index];
+      const step = asymmetric ? Math.min(average * 0.016, Math.max(0, average - budget.floor - 1)) : variation;
+      const target = isCheat ? budget.cheatLimit : average + step * spread;
       const aim = target + (isCheat ? 0 : residual / (6 - regularCount));
       const template = templates[i];
       const serving = template.reduce((n, r) => n + (r?.kcalPerServing ?? 0), 0);

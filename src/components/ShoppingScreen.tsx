@@ -16,8 +16,8 @@ export default function ShoppingScreen({ plan, shopping, onChange }: {
 }) {
   const { area, selectedCodes } = shopping;
   const shops = useMemo(() => area ? shopsForArea(area) : [], [area]);
-  const comparison = useMemo(() => compareBaskets(plan, shops.filter(s => selectedCodes.includes(s.premiseCode))),
-    [plan, shops, selectedCodes]);
+  const selected = useMemo(() => shops.filter(s => selectedCodes.includes(s.premiseCode)), [shops, selectedCodes]);
+  const comparison = useMemo(() => compareBaskets(plan, selected), [plan, selected]);
   const { needs, singles, split, splitTotal, cheapest, savings, missing } = comparison;
   const [showEstimates, setEstimates] = useState(false);
   const estimates = useMemo(() => {
@@ -41,12 +41,13 @@ export default function ShoppingScreen({ plan, shopping, onChange }: {
         if (next.key !== area?.key || next.kind !== area.kind) onChange({ area: next, selectedCodes: [] });
       }}/>
       {area && <><p>Grocery area: {area.label}</p>
-        <StoreChooser area={area} selectedCodes={selectedCodes} onChange={codes => onChange({ area, selectedCodes: codes })}/></>}
+        <StoreChooser area={area} selectedCodes={selected.map(shop => shop.premiseCode)} onChange={codes => onChange({ area, selectedCodes: codes })}/></>}
     </div>
     <div ref={result}>
       <h2>Ingredients for this week</h2>
-      <ul className="weekly-needs">{[...needs].map(([name, grams]) => <li key={name}>{name}: {grams} g to buy</li>)}</ul>
-      {!singles.length ? <p>{area ? 'Select shops above to compare prices.' : 'Choose a grocery area to price these ingredients.'}</p> :
+      <ul className="weekly-needs">{[...needs].map(([name, grams]) => <li key={name}>{name}: {grams} g {comparison.unknown.has(name) ? 'in recipe · purchase quantity unknown' : 'to buy'}</li>)}</ul>
+      {!needs.size ? <p>No ingredients in this saved week. Generate a new week to build a grocery list.</p> :
+        !singles.length ? <p>{area ? 'Select shops above to compare prices.' : 'Choose a grocery area to price these ingredients.'}</p> :
         <>
           <div className="basket-comparison">
             <section><h2>One trip · single-store baskets</h2>
@@ -81,7 +82,9 @@ export default function ShoppingScreen({ plan, shopping, onChange }: {
               : <p>No additional area estimate available.</p>}
           </details>}
         </>}
-      <footer>PriceCatcher · {priceData.meta.license}</footer>
+      <footer>PriceCatcher · {priceData.meta.license}
+        <ul className="source-urls">{priceData.meta.sourceUrls.map(url => <li key={url}><a href={url}>{url}</a></li>)}</ul>
+      </footer>
     </div>
     <div className="list-actions"><button onClick={copy}>Copy list</button><button onClick={() => window.print()}>Print list</button></div>
     <p className="copy-status" role="status">{status}</p>

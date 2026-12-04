@@ -35,6 +35,6 @@ export default function MealPlanner({ plan, legacy, onLog }: {
     </section>)}</div>
     {legacy && <label>Cheat kcal <input type="number" min="0" value={plan.cheatLogKcal || ''}
       onChange={e => onLog(Math.max(0, Number(e.target.value) || 0))}/></label>}
-    {[plan.targetMiss, ...plan.warnings].filter(Boolean).map(note => <p key={note} role="status">{note}</p>)}
+    {[budget.warning, plan.targetMiss, ...plan.warnings].filter(Boolean).map(note => <p key={note} role="status">{note}</p>)}
   </section>;
 }

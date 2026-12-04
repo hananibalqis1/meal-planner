@@ -99,10 +99,19 @@ function isBudget(value: unknown): value is Budget {
     isNullableString(value.warning);
 }
 
+function isMeal(value: unknown): boolean {
+  return isRecord(value) && isEnum(value.slot, ['breakfast', 'lunch', 'dinner', 'supper']) &&
+    typeof value.name === 'string' && typeof value.recipeId === 'string' && hasNumbers(value, ['kcal']) &&
+    Array.isArray(value.ingredients) && value.ingredients.every(i =>
+      isRecord(i) && typeof i.name === 'string' && hasNumbers(i, ['grams']) && Number(i.grams) >= 0);
+}
+
 function isWeekPlan(value: unknown): value is WeekPlan {
   return isRecord(value) &&
-    Array.isArray(value.days) &&
-    Array.isArray(value.warnings) &&
+    Array.isArray(value.days) && value.days.every(d =>
+      isRecord(d) && isEnum(d.day, WEEKDAYS) && typeof d.isCheat === 'boolean' &&
+      hasNumbers(d, ['totalKcal', 'targetKcal']) && Array.isArray(d.meals) && d.meals.every(isMeal)) &&
+    Array.isArray(value.warnings) && value.warnings.every(w => typeof w === 'string') &&
     hasNumbers(value, ['cheatLogKcal', 'weeklyActualKcal']) &&
     isBudget(value.budget) &&
     typeof value.status === 'string' &&
@@ -199,7 +208,16 @@ export function loadPlannerState(): PlannerState | null {
   const saved = migrateLegacy(readSnapshot());
   if (isAppState(saved)) {
     const { area, state: _state, district: _district, ...profile } = saved.profile;
-    return { version: 3, model: 'legacy', seed: 0, profile, plan: saved.plan,
+    const cheat = saved.plan.days.find(day => day.isCheat);
+    let plan = saved.plan;
+    if (cheat && saved.cheatLog[cheat.day] !== undefined && saved.cheatLog[cheat.day] !== plan.cheatLogKcal) {
+      const cheatLogKcal = saved.cheatLog[cheat.day];
+      const weeklyActualKcal = plan.days.reduce((n, d) => n + (d.isCheat ? 0 : d.totalKcal), cheatLogKcal);
+      const delta = weeklyActualKcal - plan.budget.weeklyBudget;
+      plan = { ...plan, cheatLogKcal, weeklyActualKcal,
+        status: Math.abs(delta) <= plan.budget.weeklyBudget * 0.01 ? 'met' : delta > 0 ? 'over' : 'under' };
+    }
+    return { version: 3, model: 'legacy', seed: 0, profile, plan,
       shopping: { area, selectedCodes: [] }, cheatLog: saved.cheatLog };
   }
   if (!isRecord(saved) || saved.version !== 3 ||

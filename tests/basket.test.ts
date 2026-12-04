@@ -110,6 +110,18 @@ it('compares actual pack cost and never ranks an incomplete single store', () =>
   expect(noStores.savings).toBeNull();
 });
 
+it('retains an unknown legacy ingredient without pricing it or dropping it from coverage', () => {
+  const result = compareBaskets(planWith([[ing('retired ingredient', 123)]]), []);
+  expect(result.missing).toEqual(['retired ingredient']);
+  expect(result.savings).toBeNull();
+});
+
+it('buys enough whole packs even when the pack weight has decimal grams', () => {
+  const shop = premise(1, 'A', [item(ITEM_ALIASES.oats[0], 'Oats', '49.6 g', 1)]);
+  const result = compareBaskets(planWith([[ing('oats', 100)]]), [shop]);
+  expect(result.splitTotal).toBe(3);
+});
+
 /** Explicit 4-arg call for selected-subset and estimate-ladder scenarios. */
 function pricedBy(
   plan: WeekPlan,

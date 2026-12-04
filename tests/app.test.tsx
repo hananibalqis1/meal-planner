@@ -44,8 +44,14 @@ it('shows the original log until explicitly replacing a legacy week', () => {
   const area = { kind: 'district', state: 'Johor', district: 'Batu Pahat', key: 'Johor|Batu Pahat', label: 'Batu Pahat' };
   const days = state.plan.days.map(d => d.isCheat ? { ...d, totalKcal: 0, meals: [] } : d);
   const plan = { ...state.plan, days, cheatLogKcal: 250, weeklyActualKcal: days.reduce((s,d) => s+d.totalKcal,250) };
-  localStorage.setItem(STORAGE_KEY, JSON.stringify({ version: 2, profile: { ...state.profile, area, state: area.state, district: area.district }, budget: plan.budget, plan, cheatLog: { sunday: 250 }, basket: { stores: [], unpriced: [], grandTotal: 0, sourceNote: '' } }));
+  const divergent = { ...plan, budget: { ...plan.budget, warning: 'Saved target below safety floor' },
+    cheatLogKcal: 0, weeklyActualKcal: plan.weeklyActualKcal - 250 };
+  localStorage.setItem(STORAGE_KEY, JSON.stringify({ version: 2, profile: { ...state.profile, area, state: area.state, district: area.district }, budget: divergent.budget, plan: divergent, cheatLog: { sunday: 250 }, basket: { stores: [], unpriced: [], grandTotal: 0, sourceNote: '' } }));
   cleanup(); render(<App />);
+  expect(screen.getByLabelText('Cheat kcal')).toHaveValue(250);
+  expect(screen.getByText('Saved target below safety floor')).toBeTruthy();
+  click('Generate a new week'); click('Cancel');
+  expect(loadPlannerState()!.plan.weeklyActualKcal).toBe(plan.weeklyActualKcal);
   fireEvent.change(screen.getByLabelText('Cheat kcal'), { target: { value: '300' } });
   cleanup(); render(<App />); expect(screen.getByLabelText('Cheat kcal')).toHaveValue(300);
   expect(loadPlannerState()!.plan.weeklyActualKcal).toBe(plan.weeklyActualKcal + 50);

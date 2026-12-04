@@ -1,4 +1,5 @@
 import { ITEM_ALIASES } from '../data/item-aliases';
+import { nutrition } from '../data/nutrition';
 import { purchaseGrams } from './nutrition';
 import { packGrams } from './packs';
 import type {
@@ -33,28 +34,40 @@ const EPSILON = 1e-9;
 /** Minimum spend to cover a requirement; the last pack may exceed it. */
 function lowestSpend(name: string, offers: Offer[], need: number): Choice | null {
   if (!offers.length || need <= 0) return null;
-  const units = offers.map(o => Math.round(o.grams));
   const prices = offers.map(o => Math.round(100 * o.price));
-  const cents = new Float64Array(need + 1);
-  const picks = new Int32Array(need + 1);
-  for (let grams = 1; grams <= need; grams++) {
-    cents[grams] = Infinity;
+  // Work in integral sen rather than integral grams: listed pack weights may
+  // be fractional. For each spend, track the maximum attainable weight.
+  const free = offers.find((_, i) => prices[i] === 0);
+  if (free) return choiceFrom(name, Array(Math.ceil(need / free.grams)).fill(free), 0);
+  const limit = Math.min(...offers.map((o, i) => Math.ceil(need / o.grams) * prices[i]));
+  const weight = new Float64Array(limit + 1).fill(-Infinity);
+  weight[0] = 0;
+  const picks = new Int32Array(limit + 1);
+  for (let spend = 1; spend <= limit; spend++) {
     for (let i = 0; i < offers.length; i++) {
-      const cost = prices[i] + cents[Math.max(0, grams - units[i])];
-      if (units[i] > 0 && cost < cents[grams]) {
-        cents[grams] = cost;
-        picks[grams] = i;
+      if (prices[i] > spend) continue;
+      const grams = offers[i].grams + weight[spend - prices[i]];
+      if (grams > weight[spend]) {
+        weight[spend] = grams;
+        picks[spend] = i;
       }
     }
+    if (weight[spend] + EPSILON >= need) {
+      const packs: Offer[] = [];
+      for (let n = spend; n > 0; n -= prices[picks[n]]) packs.push(offers[picks[n]]);
+      return choiceFrom(name, packs, spend / 100);
+    }
   }
-  if (!Number.isFinite(cents[need])) return null;
-  const packs: Offer[] = [];
-  for (let grams = need; grams > 0; grams -= units[picks[grams]]) packs.push(offers[picks[grams]]);
-  return choiceFrom(name, packs, cents[need] / 100);
+  return null;
 }
 
 export function compareBaskets(plan: WeekPlan, selected: PremisePrice[]) {
-  const needs = collectNeeds(plan);
+  const needs = recipeAmounts(plan);
+  const unknown = new Set<string>();
+  for (const [name, grams] of needs) {
+    if (Object.hasOwn(nutrition, name)) needs.set(name, purchaseGrams(name, grams));
+    else unknown.add(name);
+  }
   const offers = collectOffers(selected, needs);
   const singles = selected.map(shop => ({
     shop, lines: [] as BasketLine[], missing: [] as string[], subtotal: 0,
@@ -64,7 +77,7 @@ export function compareBaskets(plan: WeekPlan, selected: PremisePrice[]) {
   for (const [name, grams] of needs) {
     let best: Assignment | null = null;
     for (const [i, store] of singles.entries()) {
-      const choice = lowestSpend(name, offers[i].get(name) ?? [], grams);
+      const choice = unknown.has(name) ? null : lowestSpend(name, offers[i].get(name) ?? [], grams);
       if (!choice) { store.missing.push(name); continue; }
       store.lines.push(...choice.lines);
       store.subtotal = round2(store.subtotal + choice.total);
@@ -79,7 +92,7 @@ export function compareBaskets(plan: WeekPlan, selected: PremisePrice[]) {
   const cheapest = singles.filter(s => needs.size && !s.missing.length)
     .sort((a, b) => a.subtotal - b.subtotal)[0] ?? null;
   const splitTotal = round2(split.reduce((n, s) => n + s.subtotal, 0));
-  return { needs, singles, split: split.filter(s => s.lines.length), missing, splitTotal, cheapest,
+  return { needs, unknown, singles, split: split.filter(s => s.lines.length), missing, splitTotal, cheapest,
     savings: cheapest && !missing.length ? round2(cheapest.subtotal - splitTotal) : null };
 }
 
@@ -100,7 +113,7 @@ function emptyBasket(sourceNote: string): Basket {
 }
 
 /** Ingredient grams summed over the whole week, converted to purchase grams. */
-export function collectNeeds(plan: WeekPlan): Map<string, number> {
+function recipeAmounts(plan: WeekPlan): Map<string, number> {
   const needs = new Map<string, number>();
   for (const day of plan.days) {
     for (const meal of day.meals) {
@@ -112,6 +125,11 @@ export function collectNeeds(plan: WeekPlan): Map<string, number> {
       }
     }
   }
+  return needs;
+}
+
+export function collectNeeds(plan: WeekPlan): Map<string, number> {
+  const needs = recipeAmounts(plan);
   for (const [name, grams] of needs) needs.set(name, purchaseGrams(name, grams));
   return needs;
 }

@@ -41,6 +41,15 @@ it('reports an impossible target instead of inflating missing meal kcal', () => 
   expect(week.days.every(day => day.meals.length === 0)).toBe(true);
 });
 
+it('finds asymmetric variation when the average is just above the calorie floor', () => {
+  const health = { ...profile, sex: 'female', age: 45, weightKg: 52, heightCm: 155, activity: 'sedentary' } as const;
+  const b = balancedBudget(health);
+  const days = generateBalancedWeek(health, b, RECIPES, 0).days.filter(d => !d.isCheat);
+  const totals = days.map(d => d.totalKcal);
+  expect(Math.min(...totals)).toBeGreaterThanOrEqual(b.floor);
+  expect(Math.max(...totals) - Math.min(...totals)).toBeGreaterThan(b.plannedDayTarget * 0.05);
+});
+
 it('replays a seed and hits both portions of the weekly budget for a smaller profile', () => {
   const health = { ...profile, sex: 'female', age: 48, activity: 'light', weightKg: 63, heightCm: 161 } as const;
   const b = balancedBudget(health);
