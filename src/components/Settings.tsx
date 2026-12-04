@@ -111,6 +111,7 @@ export function Settings({
     <section className="settings" aria-label="Settings">
       <h1>Settings</h1>
       <form className="card settings-form" onSubmit={submit}>
+        <p className="form-group-title">1 · YOUR BODY</p>
         <div className="field">
           <label htmlFor="settings-sex">Sex</label>
           <select id="settings-sex" value={draft.sex}
@@ -144,6 +145,7 @@ export function Settings({
             )}
           </select>
         </div>
+        <p className="form-group-title">2 · YOUR GROCERY AREA</p>
         <AreaPicker value={draft.area} onSelect={selectArea} />
         {areaEntered && (
           <StoreChooser
@@ -152,6 +154,7 @@ export function Settings({
             onChange={onSelectionChange}
           />
         )}
+        <p className="form-group-title">3 · YOUR PLAN</p>
         <div className="field">
           <label htmlFor="settings-cheat-day">Cheat day</label>
           <select id="settings-cheat-day" value={draft.cheatDay}

@@ -303,4 +303,22 @@ describe('Settings shop chooser', () => {
     expect(provenance).toHaveTextContent(/Prices as of/);
     expect(provenance).toHaveTextContent(data.meta.license);
   });
+
+  it('groups settings fields and keeps the hidden chooser between area and plan', () => {
+    render(
+      <Settings
+        profile={profile} catalog={catalog} onChange={vi.fn()}
+        selectedCodes={[]} onSelectionChange={vi.fn()}
+      />,
+    );
+    const body = screen.getByText('1 · YOUR BODY');
+    const area = screen.getByText('2 · YOUR GROCERY AREA');
+    const plan = screen.getByText('3 · YOUR PLAN');
+    expect(body.compareDocumentPosition(area) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(area.compareDocumentPosition(plan) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    const search = screen.getByLabelText(/search area by postcode or town/i);
+    expect(area.compareDocumentPosition(search) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(search.compareDocumentPosition(plan) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.queryByText('Shops in your area')).not.toBeInTheDocument();
+  });
 });

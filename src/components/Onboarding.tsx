@@ -126,6 +126,7 @@ export function Onboarding({ onComplete, selectedCodes, onSelectionChange }: Onb
       <h1>Start your halal meal plan</h1>
       <p className="intro">Seven days of meals, one grocery trip. Enter your details to see your budget.</p>
 
+      <p className="form-group-title">1 · YOUR BODY</p>
       <div className="field">
         <label htmlFor="sex">Sex</label>
         <select id="sex" value={sex} onChange={event => { edited(); setSex(event.target.value as Sex); }}>
@@ -157,6 +158,7 @@ export function Onboarding({ onComplete, selectedCodes, onSelectionChange }: Onb
           )}
         </select>
       </div>
+      <p className="form-group-title">2 · YOUR GROCERY AREA</p>
       <AreaPicker value={area} onSelect={selectArea} />
       {area === null && (
         <div role="status" className="field">
@@ -165,6 +167,7 @@ export function Onboarding({ onComplete, selectedCodes, onSelectionChange }: Onb
         </div>
       )}
       {areaEntered && <StoreChooser area={area} selectedCodes={selectedCodes} onChange={onSelectionChange} />}
+      <p className="form-group-title">3 · YOUR PLAN</p>
       <div className="field">
         <label htmlFor="cheat-day">Cheat day</label>
         <select id="cheat-day" value={cheatDay}

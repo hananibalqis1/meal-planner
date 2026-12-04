@@ -205,4 +205,16 @@ describe('Onboarding', () => {
     await user.click(screen.getByRole('button', { name: 'Start my plan' }));
     expect(fn).toHaveBeenCalledTimes(1);
   });
+
+  it('groups the form into body, grocery area and plan sections', () => {
+    render(<Onboarding onComplete={vi.fn()} selectedCodes={[]} onSelectionChange={vi.fn()} />);
+    const body = screen.getByText('1 · YOUR BODY');
+    const area = screen.getByText('2 · YOUR GROCERY AREA');
+    const plan = screen.getByText('3 · YOUR PLAN');
+    expect(body.compareDocumentPosition(area) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(area.compareDocumentPosition(plan) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    const sex = screen.getByLabelText(/sex/i);
+    expect(body.compareDocumentPosition(sex) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(sex.compareDocumentPosition(area) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
 });

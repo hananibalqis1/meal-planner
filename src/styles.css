@@ -598,10 +598,18 @@ a {
   margin: 1rem 0;
 }
 
+.form-group-title {
+  color: #436b47;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  margin: 1.5rem 0 0.5rem;
+}
+
 .settings-form {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 0 1rem;
+  gap: 1.5rem 1rem;
 }
 
 .settings-form .bmi-preview {
@@ -628,6 +636,11 @@ a {
 
   .settings-form {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .settings-form > .area-picker,
+  .settings-form > .store-chooser {
+    grid-column: 1 / -1;
   }
 }
 
