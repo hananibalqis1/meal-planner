@@ -3,6 +3,10 @@ status: diagnosed
 trigger: "[UAT gap G-03-7] Button function is fine, the ux about the button needs to be enhance. For example, after user enter grocery area, shops in your area section visible. Previously it is hidden. For both button of select all and clear selection, would it be ok if only 1 button where to 'Select all shops' and if all is selected, change to 'Clear all selection' where it only will cange the text copy without having 2 buttons"
 created: 2026-11-30T00:00:00Z
 updated: 2026-11-30T00:12:00Z
+audit_acknowledged:
+  milestone: v1.0
+  at: 2026-12-03
+  status: diagnosed
 ---
 
 ## Current Focus

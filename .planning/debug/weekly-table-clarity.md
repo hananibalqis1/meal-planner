@@ -3,6 +3,10 @@ status: diagnosed
 trigger: "UAT gap G-03-9, Test 6 — weekly table clarity gaps: (1) day column header not sticky; (2) meal times in slot headers; (3) cheat CTA selected state; (4) concise daily kcal; (5) weekly roll-up / [Under] tag unclear"
 created: 2026-11-30T00:00:00Z
 updated: 2026-11-30T00:10:00Z
+audit_acknowledged:
+  milestone: v1.0
+  at: 2026-12-03
+  status: diagnosed
 ---
 
 ## Current Focus

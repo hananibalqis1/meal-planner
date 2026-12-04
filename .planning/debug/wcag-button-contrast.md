@@ -3,6 +3,10 @@ status: diagnosed
 trigger: "G-03-12 and part of G-03-13 — WCAG contrast failures on buttons. 'Clear all selection' toggle button has white text on light background (unreadable); disabled cheat-day quick-log buttons also fail WCAG contrast."
 created: 2026-11-30T00:00:00Z
 updated: 2026-11-30T17:15:00Z
+audit_acknowledged:
+  milestone: v1.0
+  at: 2026-12-03
+  status: diagnosed
 ---
 
 ## Current Focus

@@ -3,6 +3,10 @@ status: diagnosed
 trigger: "[UAT Test 8 / basket-table-sticky-first-column] Allow table to be similar type with meal plan table where the first column is fixed, and the other column can be scrollable. Do not compact the column to be too narrow or too wide."
 created: 2026-12-02T09:21:00Z
 updated: 2026-12-02T09:21:00Z
+audit_acknowledged:
+  milestone: v1.0
+  at: 2026-12-03
+  status: diagnosed
 ---
 
 ## Current Focus

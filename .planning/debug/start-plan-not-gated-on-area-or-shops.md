@@ -3,6 +3,10 @@ status: diagnosed
 trigger: "[prefilled] start-plan-not-gated-on-area-or-shops — UAT Test 6: Start my plan still clickable with no area chosen and with area chosen but no shops selected; no empty states appear except shopping list 'No shops selected'."
 created: 2026-12-02T00:00:00Z
 updated: 2026-12-02T09:20:00Z
+audit_acknowledged:
+  milestone: v1.0
+  at: 2026-12-03
+  status: diagnosed
 ---
 
 ## Current Focus

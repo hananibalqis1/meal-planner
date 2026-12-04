@@ -3,6 +3,10 @@ status: diagnosed
 trigger: "Investigate merged gaps G-03-8 and G-03-10: only 2 shops shown per area, unclear whether visible shops are suggestions or selections, and unexplained coverage limit."
 created: 2026-11-30T06:00:00Z
 updated: 2026-11-30T06:23:58Z
+audit_acknowledged:
+  milestone: v1.0
+  at: 2026-12-03
+  status: diagnosed
 ---
 
 ## Current Focus

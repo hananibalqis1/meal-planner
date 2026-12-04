@@ -3,6 +3,10 @@ status: diagnosed
 trigger: "Investigate issue: displayed address/label text lacks a space after commas. Summary: User asked to clean up text formatting, e.g. a space after commas in displayed addresses/labels."
 created: 2026-11-30T00:00:00Z
 updated: 2026-11-30T00:00:00Z
+audit_acknowledged:
+  milestone: v1.0
+  at: 2026-12-03
+  status: diagnosed
 ---
 
 ## Current Focus

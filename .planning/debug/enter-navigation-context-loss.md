@@ -3,6 +3,10 @@ status: diagnosed
 trigger: "Enter on area query navigates away from form. After typing a grocery area query and pressing Enter, the app navigates to the dashboard/meal-plan summary, losing the user's context with no way to go back to the form they were filling."
 created: 2026-11-30T00:00:00.000Z
 updated: 2026-11-30T00:00:00.000Z
+audit_acknowledged:
+  milestone: v1.0
+  at: 2026-12-03
+  status: diagnosed
 ---
 
 ## Current Focus

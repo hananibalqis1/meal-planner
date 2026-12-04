@@ -3,6 +3,10 @@ status: diagnosed
 trigger: "[UAT Test 10 / G-04-10] Show estimated text only, without 'average from your selected shops'."
 created: 2026-12-03T03:15:00Z
 updated: 2026-12-03T03:15:00Z
+audit_acknowledged:
+  milestone: v1.0
+  at: 2026-12-03
+  status: diagnosed
 ---
 
 ## Current Focus

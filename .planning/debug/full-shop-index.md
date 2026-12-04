@@ -3,6 +3,10 @@ status: diagnosed
 trigger: "[G-03-14] user wants ALL shops in the searched area with prices, without the 2-per-district cap. Chosen direction: 'All shop names + prices for searched area only' — bundle a full premise index but keep prices compact and resolve per searched area."
 created: 2026-11-30T00:00:00Z
 updated: 2026-11-30T18:00:00Z
+audit_acknowledged:
+  milestone: v1.0
+  at: 2026-12-03
+  status: diagnosed
 ---
 
 ## Current Focus

@@ -3,6 +3,10 @@ status: diagnosed
 trigger: "Investigate issue: ALL-CAPS store/address/item labels are distracting. Summary: Store names, addresses and item names are displayed in ALL CAPS, which the user finds distracting; they want normal readable capitalization."
 created: 2026-11-30T00:00:00Z
 updated: 2026-11-30T00:00:00Z
+audit_acknowledged:
+  milestone: v1.0
+  at: 2026-12-03
+  status: diagnosed
 ---
 
 ## Current Focus

@@ -3,6 +3,10 @@ status: diagnosed
 trigger: "[UAT Test 9 / G-04-9] At a phone-width screen the Item column is not pinned like the meal-plan Day column; it is too long and forces a long sideways scroll to see the details."
 created: 2026-12-03T03:15:00Z
 updated: 2026-12-03T03:15:00Z
+audit_acknowledged:
+  milestone: v1.0
+  at: 2026-12-03
+  status: diagnosed
 ---
 
 ## Current Focus

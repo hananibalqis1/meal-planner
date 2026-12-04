@@ -3,6 +3,10 @@ status: diagnosed
 trigger: "[prefilled] zero-estimate-info-shown — UAT Test 7: 'Estimated price if RM0.00 dont need to show the info because no value to it, plus it requires a lot more things for user to read. Only show certain information when the value of that feature is needed.'"
 created: 2026-12-02T01:20:14Z
 updated: 2026-12-02T01:20:14Z
+audit_acknowledged:
+  milestone: v1.0
+  at: 2026-12-03
+  status: diagnosed
 ---
 
 ## Current Focus

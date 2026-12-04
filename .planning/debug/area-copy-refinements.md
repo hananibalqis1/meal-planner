@@ -3,6 +3,10 @@ status: diagnosed
 trigger: "[UAT gap G-03-11] area-field copy refinements: title 'Search your grocery area' only; 'Search by postcode or town' + example in placeholder; remove leading-zero tip; 'No areas found' only after typed text with zero matches; result ranking town before postcode"
 created: 2026-11-30T00:00:00Z
 updated: 2026-11-30T00:00:00Z
+audit_acknowledged:
+  milestone: v1.0
+  at: 2026-12-03
+  status: diagnosed
 ---
 
 ## Current Focus

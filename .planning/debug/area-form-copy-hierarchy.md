@@ -3,6 +3,10 @@ status: diagnosed
 trigger: "[UAT gap G-03-5 / Test 1 re-check] the form copywriting in this section makes user think they only can enter postcode for their grocery area. Even the visual hierarchy of the information and the text are mixed up."
 created: 2026-11-30T11:20:00Z
 updated: 2026-11-30T11:20:00Z
+audit_acknowledged:
+  milestone: v1.0
+  at: 2026-12-03
+  status: diagnosed
 ---
 
 ## Current Focus

@@ -3,6 +3,10 @@ status: diagnosed
 trigger: "weekly plan should be a table, not a list of points — 'I'm suggesting the weekly plan can be in a table so its easier to scan rather than points in a list.'"
 created: 2026-11-30T00:00:00Z
 updated: 2026-11-30T00:05:00Z
+audit_acknowledged:
+  milestone: v1.0
+  at: 2026-12-03
+  status: diagnosed
 ---
 
 ## Current Focus
