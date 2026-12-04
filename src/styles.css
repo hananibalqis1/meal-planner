@@ -1,3 +1,6 @@
+/* Spacing scale: 4 / 8 / 12 / 16 / 24 / 32 / 48 / 64 px (8px rhythm, 4px half-steps).
+   Locked exceptions: 10px control padding, 12px grid gap, 44px touch targets,
+   18rem chooser scroll cap, 44rem table minimum, 10rem pinned column. */
 :root {
   font-family: system-ui, sans-serif;
   color: #1b5e20;
@@ -163,7 +166,7 @@ h2 {
 }
 
 button {
-  padding: 0.6rem 1rem;
+  padding: 0.625rem 1rem;
   border: 1px solid #1b5e20;
   border-radius: 6px;
   background: #1b5e20;
@@ -279,7 +282,7 @@ a {
 .status-ring {
   display: inline-block;
   margin: 0.25rem 0;
-  padding: 0.3rem 0.8rem;
+  padding: 0.25rem 0.75rem;
   border-radius: 999px;
   font-weight: 700;
   background: #e8f5e9;
@@ -325,7 +328,7 @@ a {
 
 .cheat-buckets button {
   font-size: 0.9rem;
-  padding: 0.4rem 0.6rem;
+  padding: 0.5rem 0.625rem;
   border: 2px solid transparent;
 }
 
@@ -381,7 +384,7 @@ a {
 }
 
 .summary-figures p {
-  margin: 0.35rem 0;
+  margin: 0.5rem 0;
 }
 
 /* Summary figures: 14px/600 label, 16px/600 value. The grand total below is
@@ -443,7 +446,7 @@ a {
 
 .table-scroll {
   overflow-x: auto;
-  margin: 0.75rem 0;
+  margin: 1rem 0;
 }
 
 /* Basket table: pin the Item column while the remaining columns scroll,
@@ -451,7 +454,7 @@ a {
 .basket-table-scroll {
   overflow-x: auto;
   max-width: 100%;
-  margin: 0.75rem 0;
+  margin: 1rem 0;
 }
 
 .basket-table {
