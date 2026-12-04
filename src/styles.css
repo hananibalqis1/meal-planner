@@ -840,7 +840,7 @@ a {
 .weekly-needs { columns: 2; }
 @media screen and (max-width: 48rem) {
   .meal-matrix { display: none; }
-  .meal-days { display: block; }
+  .meal-days { display: grid; }
   .basket-comparison { grid-template-columns: minmax(0, 1fr); }
   .weekly-needs { columns: 1; }
 }
