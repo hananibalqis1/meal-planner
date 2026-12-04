@@ -66,6 +66,18 @@ h2 {
   margin: 0.25rem 0;
 }
 
+.section-label {
+  color: #436b47;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  margin: 1.5rem 0 0.5rem;
+}
+
+.hero-plan {
+  grid-column: 1 / -1;
+}
+
 .hero-plan__eyebrow {
   color: #436b47;
   font-size: 0.75rem;
@@ -660,7 +672,7 @@ a {
 
 @media (min-width: 40rem) {
   .cards {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .store-list {

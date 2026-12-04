@@ -1,4 +1,6 @@
 // tests/dashboard.test.tsx
+// @ts-expect-error - @types/node is intentionally absent; fs is available at runtime.
+import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
 import { Dashboard } from '../src/components/Dashboard';
@@ -18,17 +20,26 @@ const plan: WeekPlan = {
 };
 
 describe('Dashboard', () => {
-  it('shows the headline metrics and a deficit status ring', () => {
+  it('shows four useful cards with context and no redundant metrics', () => {
     render(<Dashboard budget={budget} plan={plan} />);
-    expect(screen.getByRole('region', { name: /^BMI$/ })).toHaveTextContent('26.1');
-    expect(screen.getByRole('region', { name: /target BMI/i })).toHaveTextContent('22');
-    expect(screen.getByRole('region', { name: /^TDEE$/i })).toHaveTextContent('2711');
-    expect(screen.getByRole('region', { name: /weekly budget/i })).toHaveTextContent('15179');
+    expect(screen.getByText('Your daily plan')).toBeInTheDocument();
+    expect(screen.getByText('At a glance')).toBeInTheDocument();
     expect(screen.getByRole('region', { name: /today's plan/i })).toHaveTextContent('2078');
+    expect(screen.getByRole('region', { name: /today's plan/i })).toHaveTextContent(/below target/i);
+    expect(screen.getByRole('region', { name: /weekly budget/i })).toHaveTextContent('15179');
+    expect(screen.getByRole('region', { name: /^BMI$/i })).toHaveTextContent('26.1');
     expect(screen.getByRole('region', { name: /cheat limit/i })).toHaveTextContent('2711');
-    expect(screen.getByRole('region', { name: /weeks to goal/i })).toHaveTextContent('28');
-    expect(screen.getByText(/budget check/i)).toBeInTheDocument();
-    expect(screen.getByRole('region', { name: /budget check/i })).toHaveTextContent(/below target/i);
+    expect(screen.queryByRole('region', { name: /target BMI/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: /^TDEE$/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: /weeks to goal/i })).not.toBeInTheDocument();
+    expect(screen.queryByText(/budget check/i)).not.toBeInTheDocument();
+  });
+
+  it('aligns the four cards with a full-width hero on wide screens', () => {
+    const css = readFileSync('src/styles.css', 'utf8');
+    const wide = css.slice(css.indexOf('@media (min-width: 40rem)'));
+    expect(wide).toMatch(/\.cards \{\s*grid-template-columns:\s*repeat\(2, minmax\(0, 1fr\)\)/);
+    expect(css).toMatch(/\.hero-plan \{\s*grid-column:\s*1 \/ -1;/);
   });
 
   it('surfaces the budget warning, target miss and plan warnings', () => {
@@ -45,16 +56,15 @@ describe('Dashboard', () => {
     expect(screen.getByText('Supper cap relaxed')).toBeInTheDocument();
   });
 
-  it('uses plain words for an on-track plan in both status displays', () => {
+  it('uses plain words for an on-track plan in the hero', () => {
     render(<Dashboard budget={budget} plan={{ ...plan, status: 'met' }} />);
     expect(screen.getByRole('region', { name: /today's plan/i })).toHaveTextContent(/on track/i);
-    expect(screen.getByRole('region', { name: /budget check/i })).toHaveTextContent(/on track/i);
   });
 
   it('explains that over on a maintenance plan means over the deficit budget', () => {
     const maintenance: Budget = { ...budget, maintenance: true };
     render(<Dashboard budget={maintenance} plan={{ ...plan, status: 'over' }} />);
-    expect(screen.getByRole('region', { name: /budget check/i })).toHaveTextContent(/above target/i);
+    expect(screen.getByRole('region', { name: /today's plan/i })).toHaveTextContent(/above target/i);
     expect(screen.getByText(/over the deficit budget, not a failure/i)).toBeInTheDocument();
   });
 
