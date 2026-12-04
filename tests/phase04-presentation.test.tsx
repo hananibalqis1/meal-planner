@@ -121,4 +121,31 @@ describe('04-04-02 presentation and long-text backstop', () => {
     expect(screen.getByText('No shops selected')).toBeTruthy();
     expect(screen.queryByText(/Grand total:/)).toBeNull();
   });
+
+  it('keeps table headings and columns stable', () => {
+    expect(ruleBody('.basket-table')).toContain('table-layout: fixed');
+    expect(ruleBody('.week-table')).toContain('table-layout: fixed');
+
+    expect(css).toMatch(/\.basket-table thead th,\s*\.week-table thead th \{[^}]*position:\s*sticky/);
+    expect(css).toMatch(/\.basket-table thead th,\s*\.week-table thead th \{[^}]*top:\s*0/);
+    expect(css).toMatch(/\.basket-table thead th,\s*\.week-table thead th \{[^}]*z-index:\s*3/);
+
+    expect(ruleBody('.basket-table td:nth-child(n + 3)')).toContain('text-align: right');
+    expect(ruleBody('.week-table td:last-child')).toContain('text-align: right');
+
+    for (const wrapper of ['.basket-table-scroll', '.week-table-scroll']) {
+      expect(ruleBody(wrapper)).toContain('max-height: 70vh');
+      expect(ruleBody(wrapper)).toContain('overflow-y: auto');
+      expect(ruleBody(wrapper)).toContain('max-width: 100%');
+    }
+
+    const printBlock = css.slice(css.indexOf('@media print'));
+    expect(printBlock).toMatch(/\.basket-table thead th,\s*\.week-table thead th \{[^}]*position:\s*static/);
+
+    expect(css).toMatch(/@media \(max-width: 48rem\) \{[^}]*box-shadow:\s*inset -8px 0 8px -8px/);
+
+    // Narrow-screen backstop: the pinned item column still wraps and stays contained.
+    expect(ruleBody(".basket-table th[scope='row']")).toContain('overflow-wrap: anywhere');
+    expect(ruleBody('.table-scroll')).toContain('overflow-x: auto');
+  });
 });
