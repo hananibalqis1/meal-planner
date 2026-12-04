@@ -848,3 +848,6 @@ a {
   .shopping-preferences { display: none; }
   .basket-comparison { display: block; }
 }
+
+/* shadcn wrapper must not introduce a second scroll surface for the meal matrix. */
+.meal-matrix > div { overflow-x: visible; }
