@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { buildBasket } from '../src/lib/basket';
+import { buildBasket, compareBaskets } from '../src/lib/basket';
 import { ITEM_ALIASES } from '../src/data/item-aliases';
 import type {
   Basket, Budget, IngredientAmount, PriceRecord, DistrictCatalog, PremisePrice, WeekPlan,
@@ -87,6 +87,19 @@ function catalogOf(
 function basketFor(plan: WeekPlan, catalog: DistrictCatalog): Basket {
   return buildBasket(plan, catalog, catalog.premises.map(p => p.premiseCode), catalog.premises);
 }
+
+it('compares actual pack cost and never ranks an incomplete single store', () => {
+  const code = ITEM_ALIASES.oats[0];
+  const needs = planWith([[ing('oats', 240), ing('banana', 100)]]);
+  const a = premise(1, 'A', [item(code, 'Oats', '250 g', 5), item(ITEM_ALIASES.banana[0], 'Banana', '1 kg', 3)]);
+  const b = premise(2, 'B', [item(code, 'Oats', '1 kg', 2)]);
+  const result = compareBaskets(needs, [a, b]);
+  expect(result.cheapest?.subtotal).toBe(8);
+  expect(result.singles[1].missing).toEqual(['banana']);
+  expect(result.splitTotal).toBe(5);
+  expect(result.savings).toBe(3);
+  expect(compareBaskets(needs, [b]).savings).toBeNull();
+});
 
 /** Explicit 4-arg call for selected-subset and estimate-ladder scenarios. */
 function pricedBy(
