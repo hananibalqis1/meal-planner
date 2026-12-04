@@ -21,11 +21,6 @@ const STATUS_LABEL: Record<WeekPlanStatus, string> = {
   over: 'Over',
   under: 'Under',
 };
-const CHEAT_STYLE = {
-  backgroundColor: '#fff8e1',
-  border: '2px solid #1b5e20',
-};
-
 function titleCase(value: string): string {
   return value.charAt(0).toUpperCase() + value.slice(1);
 }
@@ -158,7 +153,6 @@ export function WeekPlanView({ plan, profile, budget, catalog, onChange }: WeekP
                   data-day={day}
                   data-cheat={isCheat || undefined}
                   className={isCheat ? 'cheat-row' : undefined}
-                  style={isCheat ? CHEAT_STYLE : undefined}
                 >
                   <th scope="row">{titleCase(day)}</th>
                   {isCheat ? (

@@ -1,4 +1,6 @@
 // tests/weekplan.test.tsx
+// @ts-expect-error - @types/node is intentionally absent; fs is available at runtime.
+import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -191,5 +193,17 @@ describe('WeekPlanView', () => {
     expect(screen.getByText('Protein rotation relaxed')).toBeInTheDocument();
     expect(screen.getByText('Supper cap relaxed')).toBeInTheDocument();
     expect(screen.getByText(/over the deficit budget, not a failure/i)).toBeInTheDocument();
+  });
+
+  it('styles the cheat row from CSS without an inline override', () => {
+    const css = readFileSync('src/styles.css', 'utf8');
+    expect(css).toMatch(/\.week-table \.cheat-row \{[^}]*border-top: 2px solid #1b5e20/);
+    expect(css).toMatch(/\.week-table \.cheat-row \{[^}]*border-bottom: 2px solid #1b5e20/);
+
+    render(<WeekPlanView plan={plan} profile={profile} budget={budget} catalog={catalog} onChange={vi.fn()} />);
+    const table = screen.getByRole('table', { name: 'Weekly meal plan' });
+    const row = table.querySelector('[data-cheat]');
+    expect(row).not.toBeNull();
+    expect(row!.getAttribute('style')).toBeNull();
   });
 });
