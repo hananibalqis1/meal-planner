@@ -32,3 +32,21 @@ it('never substitutes an untagged supper when no light recipe is available', () 
   expect(week.days.flatMap(d => d.meals).some(m => m.slot === 'supper')).toBe(false);
   expect(week.warnings.join(' ')).toMatch(/supper/i);
 });
+
+it('reports an impossible target instead of inflating missing meal kcal', () => {
+  const budget = balancedBudget(profile);
+  const week = generateBalancedWeek(profile, budget, [], 0);
+  expect(week.weeklyActualKcal).toBe(0);
+  expect(week.targetMiss).toContain(`0 of ${budget.weeklyBudget}`);
+  expect(week.days.every(day => day.meals.length === 0)).toBe(true);
+});
+
+it('replays a seed and hits both portions of the weekly budget for a smaller profile', () => {
+  const health = { ...profile, sex: 'female', age: 48, activity: 'light', weightKg: 63, heightCm: 161 } as const;
+  const b = balancedBudget(health);
+  const week = generateBalancedWeek(health, b, RECIPES, 3);
+  expect(generateBalancedWeek(health, b, RECIPES, 3)).toEqual(week);
+  const regular = week.days.filter(d => !d.isCheat).reduce((n, d) => n + d.totalKcal, 0);
+  expect(Math.abs(regular - (b.weeklyBudget - b.cheatLimit))).toBeLessThan((b.weeklyBudget - b.cheatLimit) * 0.01);
+  expect(week.targetMiss).toBeNull();
+});

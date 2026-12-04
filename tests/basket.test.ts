@@ -99,6 +99,15 @@ it('compares actual pack cost and never ranks an incomplete single store', () =>
   expect(result.splitTotal).toBe(5);
   expect(result.savings).toBe(3);
   expect(compareBaskets(needs, [b]).savings).toBeNull();
+  const multipack = premise(3, 'C', [item(code, 'Oats', '100 g', 0.40), item(code, 'Oats', '250 g', 4),
+    item(ITEM_ALIASES.banana[0], 'Banana', '1 kg', 3)]);
+  const mixed = compareBaskets(needs, [a, multipack]);
+  expect(mixed.cheapest?.subtotal).toBe(4.20);
+  expect(mixed.cheapest?.lines.find(line => line.ingredient === 'oats')?.qty).toBe(3);
+  expect(mixed.savings).toBe(0);
+  const noStores = compareBaskets(needs, []);
+  expect(noStores.needs.get('oats')).toBe(240);
+  expect(noStores.savings).toBeNull();
 });
 
 /** Explicit 4-arg call for selected-subset and estimate-ladder scenarios. */
