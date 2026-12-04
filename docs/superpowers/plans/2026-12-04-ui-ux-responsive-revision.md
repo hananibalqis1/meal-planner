@@ -75,7 +75,7 @@ The first implementation failed on exactly these; each is pinned below.
 
 ### Task 4: Verification and human browser pass
 
-- [ ] **Step 1:** Run `npm test` — expect all tests pass.
-- [ ] **Step 2:** Run `npm run build && npm test -- tests/build-gate.test.ts` — expect build 0 and byte gate ≤ 2,097,152.
-- [ ] **Step 3:** Serve `dist/` and ask the human to check desktop and 375px: four aligned dashboard cards with section labels; no inner scrollbar; table headings sticky on desktop without a fixed height; Day/Item column about one-sixth/one-quarter; phone rows are labelled cards with no sideways scroll.
-- [ ] **Step 4:** Report and stop. No merge or push without a new decision.
+- [x] Full suite: 274 tests passed.
+- [x] Production build and size gate passed.
+- [x] Browser review: the user accepted the preview of `dcf2445` (“Yup all good for now.”).
+- [x] Stage 1 closed on its local branch. No merge or push requested.
