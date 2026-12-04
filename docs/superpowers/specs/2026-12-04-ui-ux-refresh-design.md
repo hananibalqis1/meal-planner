@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-04
 **Branch:** `design/ui-ux-refresh` (from `main`, where v1.0 was merged)
-**Status:** Proposed — awaiting human approval
+**Status:** Revision 2 proposed — awaiting human approval. This revision supersedes the table-height, scroll-cue and dashboard-card decisions below after the first implementation failed human browser review.
 **Milestone note:** This is preparation before a new milestone is opened. Stage 1 is a polish pass inside the v1.0 design contracts; stage 2 is a separate, later project.
 
 ## Intent and why
@@ -141,3 +141,39 @@ The other two questions were answered by the human partner and are in the decisi
 - The precise mechanism for vertical sticky headings, provided the observable behaviour matches and print is unaffected.
 - Which existing assertions need updating, provided each change is documented and no coverage is dropped.
 - Need a written implementation plan from `writing-plans` before touching code; this document is not approval to implement.
+
+---
+
+## Revision 2 — responsiveness (supersedes the original table and dashboard decisions)
+
+### Why this revision exists
+
+The first implementation passed every automated test but failed human browser review:
+
+1. The dashboard's eight-card grid had no context and misaligned rows; the user could not tell what a section meant or scan it.
+2. The forms passed; only their responsive behaviour is still wrong.
+3. `max-height: 70vh` on the table wrappers created an inner vertical scrollbar, and `width: 100%` plus fixed rem column widths let the Day column absorb the extra desktop width. The user called this the worst part of the result.
+4. The print/inner-scroll check was irrelevant — the inner scrollbar should never have existed.
+
+### Revision decisions (human partner, 2026-12-04)
+
+| Area | Decision |
+|---|---|
+| Dashboard | Keep **four** cards: Today's plan hero (target + plain status), Weekly budget, BMI, Cheat limit. Remove Target BMI, TDEE, Six-day target (already promoted), Weeks to goal and the separate Budget check card. Warnings stay. Add short section labels so each block has context. |
+| Forms | Keep the three groups and their copy; fix responsiveness only. |
+| Tables on desktop | No fixed height, no inner vertical scrollbar, no scroll cue, no horizontal scroll at widths where the table fits. Percentage column widths so no column absorbs leftover space; Day/Item stays about one-sixth/one-quarter of the table. Sticky heading works against the page, not an inner box. |
+| Tables on phones | Below 48rem, render each table row as a labelled card. No sideways scroll, no inner scrollbar. This promotes the old stage-2 card idea into stage 1 because the user asked for it. |
+| Print | No inner scroll to reset; sticky headings are harmless in print. Remove the now-pointless print scroll overrides and the narrow-width scroll cue. |
+
+### Revised layout contract
+
+- **Dashboard:** `.cards` becomes two columns at ≥40rem; the hero card spans all columns. On phones all four cards stack in the order hero → Weekly budget → BMI → Cheat limit. Add `Your daily plan` above the hero and `At a glance` above the three supporting cards as small non-heading labels. The hero keeps `data-status` and the plain status word; no separate status card exists, so `tests/dashboard.test.tsx` drops its `Budget check` assertions.
+- **Desktop tables:** remove `max-height`, `overflow-y`, the inset scroll cue and the print scroll override. Keep `min-width: 44rem`. Replace the rem column widths with percentages summing to 100% (week: Day 16%, four meals 17% each, Daily kcal 16%; basket: Item 24%, Pack 18%, Qty 12%, Unit price 23%, Line total 23%). This is an explicit amendment to the locked `width: 10rem` pinned-column rule; the pinned behaviour stays, the literal width does not.
+- **Phone tables:** add `data-label` attributes to week/basket body cells. Below 48rem, CSS turns tables, rows and cells into blocks; hides `thead`; shows `td::before { content: attr(data-label) }`; makes pinned cells `position: static`; and removes all overflow constraints from wrappers. The DOM and ARIA table structure stay intact for tests and screen readers; only the visual layout changes.
+- **Context labels** are the only new copy in this revision. No chooser, basket, empty-state or provenance copy changes.
+
+### What this costs
+
+- The locked `width: 10rem` CSS assertion must be amended to an effective-width assertion; the 44rem minimum and pinning behaviour are unchanged.
+- Mobile card rendering needs `data-label` markup in `WeekPlan.tsx` and `ShoppingList.tsx`; existing DOM tests keep passing because the table elements remain in the DOM.
+- Stage 2 now starts without the mobile-table item; it keeps guided steps and page reordering.
