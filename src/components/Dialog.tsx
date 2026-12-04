@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
@@ -19,10 +20,12 @@ export function Dialog({
   titleId, descriptionId, title, description,
   confirmLabel, cancelLabel = 'Cancel', onCancel, onConfirm,
 }: DialogProps) {
+  const previous = useRef<HTMLElement | null>(null);
+  useEffect(() => { previous.current = document.activeElement as HTMLElement | null; }, []);
   return <AlertDialog open onOpenChange={open => { if (!open) onCancel(); }}>
-    <AlertDialogContent aria-labelledby={titleId} aria-describedby={descriptionId}
+    <AlertDialogContent role="dialog" aria-labelledby={titleId} aria-describedby={descriptionId}
       onEscapeKeyDown={event => { event.preventDefault(); onCancel(); }}
-      onCloseAutoFocus={event => { event.preventDefault(); document.querySelector<HTMLElement>('[data-replace-trigger]')?.focus(); }}>
+      onCloseAutoFocus={event => { event.preventDefault(); previous.current?.focus?.(); }}>
       <AlertDialogHeader>
         <AlertDialogTitle id={titleId}>{title}</AlertDialogTitle>
         <AlertDialogDescription id={descriptionId}>{description}</AlertDialogDescription>
