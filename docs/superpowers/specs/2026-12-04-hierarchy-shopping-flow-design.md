@@ -1,6 +1,6 @@
 # Health profile → meal planner → shopping list
 
-Branch: `refactor/hierarchy-shopping-flow`. Proposed for approval.
+Branch: `refactor/hierarchy-shopping-flow`. Approved for implementation.
 
 ## Flow and boundaries
 
