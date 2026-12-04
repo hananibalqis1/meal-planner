@@ -477,7 +477,7 @@ a {
 
 .basket-table {
   width: 100%;
-  min-width: 44rem;
+  min-width: min(44rem, 100%);
   border-collapse: collapse;
   font-size: 0.95rem;
   table-layout: fixed;
@@ -581,13 +581,14 @@ a {
 
 .week-table thead th:not(:first-child) {
   width: 17%;
+  white-space: normal;
 }
 
 .week-table thead th:last-child {
   width: 16%;
 }
 
-.week-table td:last-child {
+.week-table td[data-label='Daily kcal'] {
   text-align: right;
 }
 

@@ -60,7 +60,7 @@ describe('04-04-02 presentation and long-text backstop', () => {
     const scroll = ruleBody('.table-scroll');
     expect(scroll).not.toContain('overflow-x: auto');
     expect(scroll, 'the basket wrapper cannot widen the page').toContain('max-width: 100%');
-    expect(ruleBody('.basket-table')).toContain('min-width: 44rem');
+    expect(ruleBody('.basket-table')).toContain('min-width: min(44rem, 100%)');
 
     const pinnedHead = ruleBody(".basket-table thead th[scope='col']:first-child");
     expect(pinnedHead).toContain('position: sticky');
@@ -91,7 +91,7 @@ describe('04-04-02 presentation and long-text backstop', () => {
     // The scoped tint and the 44rem minimum survive the column narrowing.
     expect(ruleBody(".basket-table tr.estimated th[scope='row']"))
       .toContain('background: #f1f8e9');
-    expect(ruleBody('.basket-table')).toContain('min-width: 44rem');
+    expect(ruleBody('.basket-table')).toContain('min-width: min(44rem, 100%)');
   });
 
   it('keeps the approved summary typography with a sole bold grand total', () => {
@@ -127,7 +127,7 @@ describe('04-04-02 presentation and long-text backstop', () => {
   });
 
   it('keeps table headings and columns stable without an inner scroll', () => {
-    expect(ruleBody('.basket-table')).toContain('min-width: 44rem');
+    expect(ruleBody('.basket-table')).toContain('min-width: min(44rem, 100%)');
     expect(ruleBody('.week-table')).toContain('min-width: 44rem');
 
     expect(css).toMatch(/\.basket-table thead th,\s*\.week-table thead th \{[^}]*position:\s*sticky/);
@@ -135,7 +135,8 @@ describe('04-04-02 presentation and long-text backstop', () => {
     expect(css).toMatch(/\.basket-table thead th,\s*\.week-table thead th \{[^}]*z-index:\s*3/);
 
     expect(ruleBody('.basket-table td:nth-child(n + 3)')).toContain('text-align: right');
-    expect(ruleBody('.week-table td:last-child')).toContain('text-align: right');
+    expect(ruleBody(".week-table td[data-label='Daily kcal']")).toContain('text-align: right');
+    expect(ruleBody('.week-table thead th:not(:first-child)')).toContain('white-space: normal');
 
     expect(ruleBody('.table-scroll')).not.toContain('max-height');
     expect(ruleBody('.table-scroll')).not.toContain('overflow-y');
@@ -155,5 +156,13 @@ describe('04-04-02 presentation and long-text backstop', () => {
     expect(cornerZ).toBeGreaterThan(sharedZ);
 
     expect(ruleBody(".basket-table th[scope='row']")).toContain('overflow-wrap: anywhere');
+  });
+
+  it('shows labels and releases table widths and pinned headers on phones', () => {
+    const mobile = css.split('@media screen and (max-width: 48rem)')[1]?.split('@media print')[0];
+    expect(mobile).toMatch(/\.week-table,\s*\.basket-table\s*\{[^}]*min-width: 0/);
+    expect(mobile).toMatch(/\.table-scroll tbody tr\s*\{[^}]*display: block/);
+    expect(mobile).toMatch(/th\[scope='row'\][^{]*\{[^}]*position: static/);
+    expect(mobile).toMatch(/td::before\s*\{[^}]*content: attr\(data-label\)/);
   });
 });
