@@ -103,6 +103,7 @@ describe('04-04-02 presentation and long-text backstop', () => {
     expect(ruleBody('.summary-figures .value')).toMatch(/font-weight:\s*600/);
     expect(ruleBody('.grand-total')).toMatch(/font-size:\s*1\.3rem/);
     expect(ruleBody('.grand-total')).toMatch(/font-weight:\s*700/);
+    expect(ruleBody('.subtotal')).toMatch(/font-weight:\s*600/);
   });
 
   it('renders provenance, a text-first estimate label and a summary after the stores', () => {
