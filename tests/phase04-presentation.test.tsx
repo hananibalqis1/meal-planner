@@ -53,12 +53,12 @@ describe('04-04-02 presentation and long-text backstop', () => {
     expect(ruleBody('.store-card h2')).toContain('overflow-wrap: anywhere');
     expect(ruleBody('.store-address')).toContain('overflow-wrap: anywhere');
     expect(ruleBody('.ingredient')).toContain('overflow-wrap: anywhere');
-    expect(ruleBody('.table-scroll')).toContain('overflow-x: auto');
+    expect(ruleBody('.table-scroll')).toContain('max-width: 100%');
   });
 
   it('pins the basket Item column with a min-width and a tinted rowheader', () => {
-    const scroll = ruleBody('.basket-table-scroll');
-    expect(scroll).toContain('overflow-x: auto');
+    const scroll = ruleBody('.table-scroll');
+    expect(scroll).not.toContain('overflow-x: auto');
     expect(scroll, 'the basket wrapper cannot widen the page').toContain('max-width: 100%');
     expect(ruleBody('.basket-table')).toContain('min-width: 44rem');
 
@@ -85,7 +85,7 @@ describe('04-04-02 presentation and long-text backstop', () => {
     const pinnedRow = ruleBody(".basket-table th[scope='row']");
     expect(pinnedRow, 'rowheaders must not inherit the shared nowrap')
       .not.toContain('white-space: nowrap');
-    expect(pinnedRow).toContain('width: 10rem');
+    expect(pinnedRow).toContain('width: 24%');
     expect(pinnedRow).toContain('overflow-wrap: anywhere');
 
     // The scoped tint and the 44rem minimum survive the column narrowing.
@@ -122,9 +122,9 @@ describe('04-04-02 presentation and long-text backstop', () => {
     expect(screen.queryByText(/Grand total:/)).toBeNull();
   });
 
-  it('keeps table headings and columns stable', () => {
-    expect(ruleBody('.basket-table')).toContain('table-layout: fixed');
-    expect(ruleBody('.week-table')).toContain('table-layout: fixed');
+  it('keeps table headings and columns stable without an inner scroll', () => {
+    expect(ruleBody('.basket-table')).toContain('min-width: 44rem');
+    expect(ruleBody('.week-table')).toContain('min-width: 44rem');
 
     expect(css).toMatch(/\.basket-table thead th,\s*\.week-table thead th \{[^}]*position:\s*sticky/);
     expect(css).toMatch(/\.basket-table thead th,\s*\.week-table thead th \{[^}]*top:\s*0/);
@@ -133,20 +133,15 @@ describe('04-04-02 presentation and long-text backstop', () => {
     expect(ruleBody('.basket-table td:nth-child(n + 3)')).toContain('text-align: right');
     expect(ruleBody('.week-table td:last-child')).toContain('text-align: right');
 
-    for (const wrapper of ['.basket-table-scroll', '.week-table-scroll']) {
-      expect(ruleBody(wrapper)).toContain('max-height: 70vh');
-      expect(ruleBody(wrapper)).toContain('overflow-y: auto');
-      expect(ruleBody(wrapper)).toContain('max-width: 100%');
-    }
+    expect(ruleBody('.table-scroll')).not.toContain('max-height');
+    expect(ruleBody('.table-scroll')).not.toContain('overflow-y');
+    expect(css).not.toContain('box-shadow: inset');
 
-    const printBlock = css.slice(css.indexOf('@media print'));
-    expect(printBlock).toMatch(/\.basket-table thead th,\s*\.week-table thead th \{[^}]*position:\s*static/);
-
-    expect(css).toMatch(/@media screen and \(max-width: 48rem\) \{[^}]*box-shadow:\s*inset -8px 0 8px -8px/);
-
-    // The week Day column must not absorb the leftover width at desktop.
-    expect(ruleBody(".week-table thead th[scope='col']:first-child")).toContain('width: 10rem');
-    expect(ruleBody(".week-table th[scope='row']")).toContain('width: 10rem');
+    // Percentage widths keep the identifier column about one-sixth/one-quarter.
+    expect(ruleBody(".week-table thead th[scope='col']:first-child")).toContain('width: 16%');
+    expect(ruleBody(".week-table th[scope='row']")).toContain('width: 16%');
+    expect(ruleBody(".basket-table thead th[scope='col']:first-child")).toContain('width: 24%');
+    expect(ruleBody(".basket-table th[scope='row']")).toContain('width: 24%');
 
     // The sticky corner must paint above the shared scrolling headers on both axes.
     const sharedHeader = ruleBody('.basket-table thead th,\n.week-table thead th');
@@ -155,8 +150,6 @@ describe('04-04-02 presentation and long-text backstop', () => {
     const cornerZ = Math.max(...corners.map(match => Number(/z-index:\s*(\d+)/.exec(match[1])?.[1] ?? 0)));
     expect(cornerZ).toBeGreaterThan(sharedZ);
 
-    // Narrow-screen backstop: the pinned item column still wraps and stays contained.
     expect(ruleBody(".basket-table th[scope='row']")).toContain('overflow-wrap: anywhere');
-    expect(ruleBody('.table-scroll')).toContain('overflow-x: auto');
   });
 });
