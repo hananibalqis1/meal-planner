@@ -59,8 +59,7 @@ describe('nutrition and alias integrity', () => {
   });
 
   it('provides kcal per serving for every template and covers all slots and protein families', () => {
-    expect(RECIPES.length).toBeGreaterThanOrEqual(24);
-    expect(RECIPES.length).toBeLessThanOrEqual(30);
+    expect(RECIPES.length).toBeGreaterThanOrEqual(50);
     expect(new Set(RECIPES.map(r => r.id)).size).toBe(RECIPES.length);
     for (const r of RECIPES) {
       expect(r.kcalPerServing).toBe(recipeKcal(r));
