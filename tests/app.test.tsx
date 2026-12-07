@@ -36,6 +36,17 @@ it('opens on the meal matrix, persists a new variation only on confirmation', ()
   expect(screen.getByRole('button', { name: 'Build shopping list' })).toBeTruthy();
 });
 
+it('leaves the balanced cheat-day column empty', () => {
+  start();
+  const table = screen.getByRole('table', { name: 'Weekly meal plan' });
+  const cheatHeader = within(table).getByRole('columnheader', { name: /Sunday.*Cheat day/i });
+  const cheatIndex = Array.from(within(table).getAllByRole('columnheader')).indexOf(cheatHeader);
+  const rows = within(table).getAllByRole('row');
+  for (const row of rows.slice(1, 5)) {
+    expect(within(row).getAllByRole('cell')[cheatIndex - 1]).toHaveTextContent('—');
+  }
+});
+
 it('moves area and stores into Shopping, persists selection and never changes the week', () => {
   start(); const original = loadPlannerState()!.plan;
   click('Build shopping list');

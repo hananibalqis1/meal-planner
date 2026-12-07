@@ -299,10 +299,12 @@ export function generateBalancedWeek(
         residual += target - result.total;
         regularCount++;
       }
-      return { day, isCheat, targetKcal: Math.round(target), totalKcal: result.total,
-        meals: result.meals.filter(m => m.recipeId !== 'unavailable') };
+      return isCheat
+        ? { day, isCheat, targetKcal: Math.round(target), totalKcal: 0, meals: [] }
+        : { day, isCheat, targetKcal: Math.round(target), totalKcal: result.total,
+          meals: result.meals.filter(m => m.recipeId !== 'unavailable') };
     });
-    const cheat = days.find(d => d.isCheat)!.totalKcal;
+    const cheat = budget.cheatLimit;
     const regular = days.filter(d => !d.isCheat).map(d => d.totalKcal);
     const sum = regular.reduce((n, v) => n + v, 0);
     const spread = Math.max(...regular) - Math.min(...regular);
@@ -314,9 +316,10 @@ export function generateBalancedWeek(
     if (score < bestScore) { best = days; bestScore = score; }
     if (score <= 0.01) break;
   }
-  const weeklyActualKcal = best.reduce((n, d) => n + d.totalKcal, 0);
-  const cheat = best.find(d => d.isCheat)!.totalKcal;
   const regular = best.filter(d => !d.isCheat);
+  const hasMeals = regular.some(day => day.meals.length > 0);
+  const cheat = hasMeals ? budget.cheatLimit : 0;
+  const weeklyActualKcal = regular.reduce((n, d) => n + d.totalKcal, 0) + cheat;
   for (const day of regular.filter(d => d.totalKcal < budget.floor)) {
     warnings.push(`${day.day}: ${day.totalKcal} kcal is below your ${budget.floor} kcal floor.`);
   }

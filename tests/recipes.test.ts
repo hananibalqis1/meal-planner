@@ -4,7 +4,7 @@ import { describe, it, expect } from 'vitest';
 import { RECIPES } from '../src/data/recipes';
 import { recipeKcal } from '../src/lib/nutrition';
 
-const SUPPER_COUNT = 7;
+const MIN_SUPPER_COUNT = 7;
 const SUPPER_MIN_KCAL = 100;
 const SUPPER_MAX_KCAL = 160;
 const ALLOWED_SUPPER_INGREDIENTS = [
@@ -16,9 +16,9 @@ const suppers = RECIPES.filter(r => r.slots.includes('supper'));
 const mains = RECIPES.filter(r => !r.slots.includes('supper'));
 
 describe('light supper template data', () => {
-  it('keeps exactly seven uniquely identified supper templates', () => {
-    expect(suppers.length, `expected ${SUPPER_COUNT} suppers, found ${suppers.length}`)
-      .toBe(SUPPER_COUNT);
+  it('keeps at least seven uniquely identified supper templates', () => {
+    expect(suppers.length, `expected at least ${MIN_SUPPER_COUNT} suppers, found ${suppers.length}`)
+      .toBeGreaterThanOrEqual(MIN_SUPPER_COUNT);
     expect(new Set(suppers.map(r => r.id)).size, 'supper ids must be unique')
       .toBe(suppers.length);
   });

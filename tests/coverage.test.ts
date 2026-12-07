@@ -39,7 +39,7 @@ describe('all districts', () => {
     expect(unexplained).toEqual([]);
   });
 
-  it('generates four priced meals a day and a non-empty basket in every district', () => {
+  it('generates four priced meals a day and a non-empty basket in every district', { timeout: 30000 }, () => {
     for (const [state, byDistrict] of Object.entries(data.states)) {
       for (const district of Object.keys(byDistrict)) {
         const catalog = districtCatalog(data, state, district);

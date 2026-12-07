@@ -7,7 +7,7 @@ import type { PriceData, PremisePrice, PriceRecord } from '../src/lib/types';
 
 /** One simple priced template per slot, derived from the recipe/alias tables. */
 const COVERAGE_IDS = [
-  'oatmeal-susu-pisang', 'nasi-telur-bayam', 'nasi-telur-kacang-panjang', 'telur-rebus-nasi',
+  'oatmeal-susu-pisang', 'suku-separuh-ayam', 'salad-telur-bayam', 'telur-rebus-nasi',
 ];
 
 function codesFor(ids: string[]): number[] {
