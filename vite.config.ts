@@ -12,7 +12,7 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.svg'],
       manifest: {
-        name: 'Halal Meal Planner',
+        name: 'Healthy Meal Planner',
         short_name: 'MealPlanner',
         start_url: '/',
         display: 'standalone',

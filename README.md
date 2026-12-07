@@ -1,4 +1,4 @@
-# Halal Meal Planner
+# Healthy Meal Planner
 
 An offline-first, installable PWA for Malaysian adults that turns body stats into a safe
 weekly calorie budget, seven days of halal meals, and a priced, store-grouped grocery list.
