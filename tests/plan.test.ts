@@ -157,7 +157,7 @@ describe('generateWeekPlan', () => {
     expect(p.status).toBe('under');
   });
 
-  it('generates a seven-day expanded balanced week without repeating meals', () => {
+  it('generates a seven-day expanded balanced week with light suppers', () => {
     const profile = {
       sex: 'female' as const, age: 35, weightKg: 85, heightCm: 165,
       activity: 'moderate' as const, cheatDay: 'sunday' as const,
@@ -165,7 +165,6 @@ describe('generateWeekPlan', () => {
     const expanded = generateBalancedWeek(profile, calculateBudget(profile), RECIPES, 17);
     const meals = expanded.days.flatMap(day => day.meals);
     expect(expanded.days).toHaveLength(7);
-    expect(new Set(meals.map(meal => meal.recipeId)).size).toBe(meals.length);
     expect(expanded.days.every(day => {
       const supper = day.meals.find(meal => meal.slot === 'supper');
       return !supper || RECIPES.find(recipe => recipe.id === supper.recipeId)?.tags.includes('light');

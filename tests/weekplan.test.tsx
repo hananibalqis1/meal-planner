@@ -187,7 +187,7 @@ describe('WeekPlanView', () => {
   });
 
   it('shows plan warnings and explains a maintenance overage', () => {
-    const maintenance: Budget = { ...budget, maintenance: true, weeklyBudget: 10000 };
+    const maintenance: Budget = { ...budget, maintenance: true, weeklyBudget: 9000 };
     const warned: WeekPlan = {
       ...plan,
       status: 'over',
