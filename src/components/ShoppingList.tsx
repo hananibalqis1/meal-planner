@@ -45,7 +45,7 @@ function sumLines(basket: Basket, estimated: boolean): number {
 function asText(basket: Basket): string {
   const dates = [...new Set(basket.stores.map(store => store.asOf))].sort().reverse();
   const rows: string[] = [
-    'Halal Meal Planner — weekly shopping list',
+    'Healthy Meal Planner — weekly shopping list',
     basket.sourceNote,
     dates.length > 0 ? `Prices as of ${dates.join(', ')}` : 'Price date unavailable',
   ];
