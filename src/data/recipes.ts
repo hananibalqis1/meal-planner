@@ -583,7 +583,7 @@ const templates: RecipeTemplate[] = [
     id: 'salad-ayam-kubis',
     name: 'Salad Ayam Kubis / Chicken cabbage salad',
     slots: ['lunch'],
-    proteinFamily: 'fish',
+    proteinFamily: 'chicken',
     ingredients: [
       { name: 'chicken breast', grams: 120 },
       { name: 'cabbage', grams: 150 },
