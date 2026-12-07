@@ -164,7 +164,10 @@ describe('generateWeekPlan', () => {
     };
     const expanded = generateBalancedWeek(profile, calculateBudget(profile), RECIPES, 17);
     const meals = expanded.days.flatMap(day => day.meals);
+    const cheat = expanded.days.find(day => day.isCheat)!;
     expect(expanded.days).toHaveLength(7);
+    expect(cheat.meals).toEqual([]);
+    expect(cheat.totalKcal).toBe(0);
     expect(expanded.days.every(day => {
       const supper = day.meals.find(meal => meal.slot === 'supper');
       return !supper || RECIPES.find(recipe => recipe.id === supper.recipeId)?.tags.includes('light');

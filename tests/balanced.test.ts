@@ -12,15 +12,20 @@ it('redistributes maintenance calories using actual portions for seven days', ()
   expect(b.cheatLimit).toBe(Math.round(1.5 * b.tdee));
   let total = 0;
   for (const day of week.days) {
+    if (day.isCheat) {
+      expect(day.meals).toEqual([]);
+      expect(day.totalKcal).toBe(0);
+      continue;
+    }
     expect(day.meals).toHaveLength(4);
     for (const meal of day.meals) expect(meal.kcal).toBe(recipeKcal(meal));
     expect(day.totalKcal).toBe(day.meals.reduce((n, m) => n + m.kcal, 0));
     total += day.totalKcal;
   }
-  expect(week.weeklyActualKcal).toBe(total);
-  expect(Math.abs(total - b.weeklyBudget)).toBeLessThan(b.weeklyBudget * 0.01);
+  expect(week.weeklyActualKcal).toBe(total + b.cheatLimit);
+  expect(Math.abs(week.weeklyActualKcal - b.weeklyBudget)).toBeLessThan(b.weeklyBudget * 0.01);
   const cheat = week.days.find(d => d.isCheat)!;
-  expect(Math.abs(cheat.totalKcal - b.cheatLimit)).toBeLessThan(b.cheatLimit * 0.01);
+  expect(cheat.totalKcal).toBe(0);
   const regular = week.days.filter(d => !d.isCheat).map(d => d.totalKcal);
   expect(Math.max(...regular) - Math.min(...regular)).toBeGreaterThan(b.plannedDayTarget * 0.05);
   expect(generateBalancedWeek(profile, b, RECIPES, 1).days).not.toEqual(week.days);
