@@ -2,6 +2,7 @@ import { recipeKcal } from './nutrition';
 import type {
   Budget,
   DistrictCatalog,
+  HealthProfile,
   IngredientAmount,
   MealSlot,
   PlannedDay,
@@ -69,9 +70,10 @@ function chooseMains(
   pools: { lunch: Recipe[]; dinner: Recipe[] },
   offset: number,
   warnings: string[],
+  days = 6,
 ): (Recipe | null)[] {
   const slots: MealSlot[] = Array.from(
-    { length: 12 },
+    { length: days * 2 },
     (_, index) => index % 2 === 0 ? 'lunch' : 'dinner',
   );
   const distinctFamilies = new Set(
@@ -163,9 +165,10 @@ function buildVariants(
   pools: Record<MealSlot, Recipe[]>,
   mains: (Recipe | null)[],
   offset: number,
+  dayCount = 6,
 ): Template[] {
   const days: Template[] = [];
-  for (let day = 0; day < 6; day++) {
+  for (let day = 0; day < dayCount; day++) {
     days.push([
       pools.breakfast[wrap(day + offset, pools.breakfast.length)] ?? null,
       mains[day * 2] ?? null,
@@ -257,6 +260,75 @@ function scaleDay(
   if (!best) consider(false); // degenerate: no cap-respecting combination exists
   if (!best) throw new Error('No gram scaling options available for a planned day');
   return best;
+}
+
+export function generateBalancedWeek(
+  profile: HealthProfile, budget: Budget, recipes: Recipe[], seed: number,
+): WeekPlan {
+  const pools = Object.fromEntries(SLOTS.map(slot => [slot, recipes.filter(r =>
+    r.ingredients.length && r.slots.includes(slot) && (slot !== 'supper' || r.tags.includes('light')),
+  )])) as Record<MealSlot, Recipe[]>;
+  const warnings = SLOTS.filter(slot => !pools[slot].length).map(slot => `No eligible ${slot} recipe.`);
+  const remaining = budget.weeklyBudget - budget.cheatLimit;
+  const average = remaining / 6;
+  const variation = Math.min(average * 0.016, Math.max(0, (average - budget.floor - 3) / 3));
+  let best: PlannedDay[] = [];
+  let bestScore = Infinity;
+  for (let variant = 0; variant < MAX_VARIANTS; variant++) {
+    const offset = seed + variant;
+    const mains = chooseMains(pools, offset, [], 7);
+    const templates = buildVariants(pools, mains, offset, 7);
+    let regularCount = 0;
+    let residual = 0;
+    const days = WEEKDAYS.map((day, i) => {
+      const isCheat = day === profile.cheatDay;
+      const index = (regularCount + seed) % 6;
+      const asymmetric = variant % 2 === 1;
+      const spread = asymmetric ? [-1, -1, -1, 5, -1, -1][index] : [-3, 1, -1, 3, -2, 2][index];
+      const step = asymmetric ? Math.min(average * 0.016, Math.max(0, average - budget.floor - 1)) : variation;
+      const target = isCheat ? budget.cheatLimit : average + step * spread;
+      const aim = target + (isCheat ? 0 : residual / (6 - regularCount));
+      const template = templates[i];
+      const serving = template.reduce((n, r) => n + (r?.kcalPerServing ?? 0), 0);
+      // Re-centre the bounded portion search on this particular menu, then
+      // score integer-gram combinations with the same nutrition math as legacy weeks.
+      const factors = [...new Set([0.9, 0.96, 1, 1.04, 1.1].map(f =>
+        Math.max(0.4, Math.min(3.5, f * aim / Math.max(serving, 1)))))];
+      const result = scaleDay(template, aim, factors, new Map());
+      if (!isCheat) {
+        residual += target - result.total;
+        regularCount++;
+      }
+      return { day, isCheat, targetKcal: Math.round(target), totalKcal: result.total,
+        meals: result.meals.filter(m => m.recipeId !== 'unavailable') };
+    });
+    const cheat = days.find(d => d.isCheat)!.totalKcal;
+    const regular = days.filter(d => !d.isCheat).map(d => d.totalKcal);
+    const sum = regular.reduce((n, v) => n + v, 0);
+    const spread = Math.max(...regular) - Math.min(...regular);
+    const misses = [Math.abs(cheat - budget.cheatLimit) / budget.cheatLimit,
+      Math.abs(sum - remaining) / remaining, Math.abs(sum + cheat - budget.weeklyBudget) / budget.weeklyBudget];
+    const score = misses.filter(e => e > 0.01).length * 100 +
+      regular.filter(v => v < budget.floor).length * 10 +
+      Number(spread < average * 0.05) + Math.max(...misses);
+    if (score < bestScore) { best = days; bestScore = score; }
+    if (score <= 0.01) break;
+  }
+  const weeklyActualKcal = best.reduce((n, d) => n + d.totalKcal, 0);
+  const cheat = best.find(d => d.isCheat)!.totalKcal;
+  const regular = best.filter(d => !d.isCheat);
+  for (const day of regular.filter(d => d.totalKcal < budget.floor)) {
+    warnings.push(`${day.day}: ${day.totalKcal} kcal is below your ${budget.floor} kcal floor.`);
+  }
+  const totals = regular.map(d => d.totalKcal);
+  if (Math.max(...totals) - Math.min(...totals) < average * 0.05) warnings.push('Limited regular-day calorie variation.');
+  const delta = weeklyActualKcal - budget.weeklyBudget;
+  const missed = Math.abs(delta) > budget.weeklyBudget * 0.01 ||
+    Math.abs(cheat - budget.cheatLimit) > budget.cheatLimit * 0.01 ||
+    Math.abs(weeklyActualKcal - cheat - remaining) > remaining * 0.01;
+  return { budget, days: best, weeklyActualKcal, cheatLogKcal: 0, warnings,
+    status: Math.abs(delta) <= budget.weeklyBudget * 0.01 ? 'met' : delta > 0 ? 'over' : 'under',
+    targetMiss: missed ? `Closest portions: ${weeklyActualKcal} of ${budget.weeklyBudget} kcal this week; ${cheat} of ${budget.cheatLimit} kcal on cheat day.` : null };
 }
 
 function scoreWeek(

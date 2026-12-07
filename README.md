@@ -39,9 +39,7 @@ npm run refresh-data -- --input-dir data/pricecatcher --output src/data/generate
 The pipeline keeps grocery premises only, filters haram and prepared-food item names,
 takes the median price of the most recent 30 days per `(premise, item)` pair, records the
 `asOf` date actually used, and writes a compact state → district → premise JSON file plus
-a build report. The app then shows provenance (source district and price date) on both the
-shopping list and in Settings. If a district has no prices, the planner falls back to the
-best-covered district in the same state and says so explicitly.
+a build report. Shopping shows the price date and store for each quoted purchase. Meal selection is independent of district price coverage.
 
 ### Data attribution
 
@@ -61,36 +59,17 @@ Malaysian food composition / standard reference values and are documented in
 
 1. BMR (Mifflin–St Jeor): `10 × weight + 6.25 × height − 5 × age + (male ? 5 : −161)`.
 2. TDEE: `BMR × activity factor` (1.2, 1.375, 1.55, 1.725 or 1.9).
-3. Weekly budget: `7 × TDEE × 0.80`.
-4. Cheat day (Sunday by default, movable): one relaxed day capped at `TDEE` kcal. It has
-   no recipes; you log a rough estimate with quick buckets or a number, and going over the
-   limit is reported, never blocked.
-5. Six planned days share the remainder: `(weeklyBudget − TDEE) / 6`, rounded to whole
-   kcal. If this is below `max(BMR, 1200 kcal women / 1500 kcal men)`, a safety warning is
-   shown instead of silently applying an unsafe deficit.
-6. Weekly roll-up: `sum(six planned days) + logged cheat kcal` versus the weekly budget,
-   with a Met / Over / Under indicator and a 1% tolerance.
+3. Weekly budget: `7 × rounded TDEE`. The cheat day targets `1.5 × TDEE`. At a TDEE of 2,000 kcal, that is 14,000 kcal per week, with 3,000 kcal for cheat day and 11,000 kcal across the other six days.
+4. The planner rotates recipes and searches a bounded set of portion sizes, computes calories from the rounded ingredient grams, and carries regular-day calorie differences forward. It aims for 1% tolerance on the week, cheat day and remaining six days. The displayed totals are actual sums. Warnings identify missed targets or individual regular days below the existing calorie floor.
+5. Supper requires both `slots: supper` and `tags: light` in the bundled recipe data; there is no main-course fallback. No recipe schema change is required.
 
-**Worked example:** with `TDEE = 2000` kcal, the weekly budget is `7 × 2000 × 0.8 =
-11200` kcal. The cheat day gets `2000` kcal, leaving `11200 − 2000 = 9200` kcal for six
-days, i.e. `9200 / 6 = 1533` kcal per planned day (rounded). Logging 2000 kcal on the
-cheat day therefore meets the weekly budget exactly.
-
-Users at or below the BMI 22 reference weight get a maintenance plan at TDEE with a clear
-notice; the deficit mode is intended for users above that target. Target weight is
-`22 × height²`, and `weeksToGoal` is `(weight − targetWeight) / 0.45`, shown as an
-estimate, not medical advice. The app is for adults aged 18–59.
+A health profile (ages 18–59) is enough to start. **Generate a new week** asks before replacing the saved meals. Older weeks retain their original budget and editable manual cheat log until explicitly replaced. An exact solver could improve difficult profiles for which the bounded search reports a miss.
 
 ## How the shopping list is built
 
-Ingredient grams are summed over the six planned days (cooked rice is converted to raw
-grams first), then each ingredient is assigned the smallest purchasable pack that covers
-the need, combining packs with minimum surplus when necessary. Every ingredient that has
-a usable pack price must be covered before stores are compared. A second store is used
-only when it lowers the total by at least 5%. The result is grouped by store with address,
-premise type, price date, pack sizes, quantities, unit prices, line totals, a per-store
-subtotal, a grand total, and any ingredients that could not be priced in the district.
-Copy-to-clipboard and print buttons are provided.
+Open **Build shopping list** from the week, or the cart after choosing an area. Ingredients are aggregated from the actual meals and converted to purchase grams. The existing aliases in `src/data/item-aliases.ts` map ingredients to PriceCatcher item codes; the existing pack parser converts the listed units. Unmapped ingredients or unusable prices are not guessed.
+
+For each selected store and ingredient, find the least expensive pack combination covering the required quantity. Compare complete single-store baskets against buying each ingredient at its cheapest selected store. Incomplete subtotals disclose missing ingredients and cannot win a full-basket comparison. Optional area estimates are separate from quoted prices and savings. Store choices affect shopping only.
 
 ## Offline / PWA notes
 
@@ -101,8 +80,7 @@ Copy-to-clipboard and print buttons are provided.
   new version without waiting for a manual reload. The manifest declares the app name, short
   name, `/` start URL, standalone display and green theme colour.
 - The shell and bundled price snapshot are cached, so after the first install the app
-  works with no network. Profile, budget, week plan, basket, cheat-day selection and
-  cheat log are stored in `localStorage` under the versioned key `meal-planner` and are
+  works with no network. Health profile, week plan, shopping preferences and any legacy cheat log are stored in `localStorage` under the versioned key `meal-planner` and are
   restored on reload.
 - Prices are a build-time snapshot, not live. Use `npm run refresh-data` and rebuild to
   update them; a stale snapshot is preferable to a network-dependent app.

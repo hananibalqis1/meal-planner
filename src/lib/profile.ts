@@ -1,4 +1,4 @@
-import type { ActivityLevel, Budget, Profile } from './types';
+import type { ActivityLevel, Budget, HealthProfile } from './types';
 
 /** TDEE multipliers applied to BMR, keyed by the shared ActivityLevel type. */
 const ACTIVITY_FACTORS: Record<ActivityLevel, number> = {
@@ -10,7 +10,7 @@ const ACTIVITY_FACTORS: Record<ActivityLevel, number> = {
 };
 
 /** Plausible-input limits; failing validation names the offending field. */
-function validate(profile: Profile): void {
+function validate(profile: HealthProfile): void {
   const { age, heightCm, weightKg } = profile;
   if (!Number.isFinite(age) || age < 18 || age > 59) {
     throw new Error(`Invalid age: expected 18-59, got ${String(age)}`);
@@ -28,7 +28,7 @@ function validate(profile: Profile): void {
  * day capped at TDEE plus six days sharing the remaining 80% of weekly TDEE.
  * A safety floor prevents a silently unsustainable daily deficit.
  */
-export function calculateBudget(profile: Profile): Budget {
+export function calculateBudget(profile: HealthProfile): Budget {
   validate(profile);
 
   const factor: number | undefined = ACTIVITY_FACTORS[profile.activity];
@@ -73,4 +73,13 @@ export function calculateBudget(profile: Profile): Budget {
     warning,
     maintenance,
   };
+}
+
+/** Maintenance week: the surplus comes from the other six days. */
+export function balancedBudget(profile: HealthProfile): Budget {
+  const base = calculateBudget(profile);
+  const weeklyBudget = base.tdee * 7;
+  const cheatLimit = Math.round(base.tdee * 1.5);
+  return { ...base, maintenance: true, warning: null, weeklyBudget, cheatLimit,
+    plannedDayTarget: Math.round((weeklyBudget - cheatLimit) / 6) };
 }

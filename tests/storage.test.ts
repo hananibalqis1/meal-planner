@@ -1,7 +1,7 @@
 // tests/storage.test.ts — versioned localStorage guard, v1->v2 area migration.
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
-  loadState, saveState, STORAGE_KEY, STATE_VERSION,
+  loadState, loadPlannerState, saveState, STORAGE_KEY, STATE_VERSION,
 } from '../src/lib/storage';
 import type { AppState } from '../src/lib/storage';
 import type { Basket, Budget, Profile, WeekPlan, Weekday } from '../src/lib/types';
@@ -67,10 +67,24 @@ describe('versioned localStorage state', () => {
     };
     saveState(state);
     expect(loadState()).toEqual(state);
+    const migrated = loadPlannerState()!;
+    expect(migrated.model).toBe('legacy');
+    expect(migrated.plan).toEqual(plan);
+    expect(migrated.cheatLog).toEqual(cheatLog);
+    expect(migrated.shopping).toEqual({ area: profile.area, selectedCodes: [] });
+    saveState(migrated);
+    expect(loadPlannerState()).toEqual(migrated);
   });
 
   it('returns null when nothing has been saved', () => {
     expect(loadState()).toBeNull();
+  });
+
+  it('rejects a broken nested meal before the planner or shopping view consumes it', () => {
+    const brokenPlan = { ...plan, days: [{ ...plan.days[0], meals: [null] }] };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ version: 3, model: 'balanced', seed: 0,
+      shopping: { area: null, selectedCodes: [] }, plan: brokenPlan, profile, cheatLog: {} }));
+    expect(loadPlannerState()).toBeNull();
   });
 
   it('returns null when the stored JSON is corrupt', () => {

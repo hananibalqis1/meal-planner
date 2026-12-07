@@ -106,6 +106,20 @@ describe('AreaPicker', () => {
     expect(row).toHaveTextContent('Postcode');
   });
 
+  it('supports ArrowDown, Enter and Escape without leaving the search field', async () => {
+    const user = userEvent.setup();
+    const onSelect = vi.fn();
+    render(<AreaPicker value={null} onSelect={onSelect} />);
+    const search = screen.getByLabelText(/search area by postcode or town/i);
+    await user.clear(search);
+    await user.type(search, 'a');
+    expect(screen.getAllByRole('option').length).toBeGreaterThan(1);
+    search.focus();
+    await user.keyboard('{ArrowDown}{Enter}');
+    expect(onSelect).toHaveBeenCalledTimes(1);
+    expect(screen.getByLabelText(/search area by postcode or town/i)).toHaveFocus();
+  });
+
   it('selects a focused row with Enter and reflects aria-selected', async () => {
     const user = userEvent.setup();
     const onSelect = vi.fn();

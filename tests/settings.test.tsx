@@ -170,7 +170,7 @@ describe('Settings dialog and validation', () => {
 describe('Settings body-stat save through App', () => {
   beforeEach(() => localStorage.clear());
 
-  it('preserves the logged cheat kcal when only a body stat changes', async () => {
+  it('preserves the original legacy log until a profile edit is confirmed', async () => {
     const budget = calculateBudget(profile);
     const plan = generateWeekPlan(profile, budget, catalog, RECIPES);
     const logged = { ...plan, cheatLogKcal: 900, weeklyActualKcal: plan.weeklyActualKcal + 900 };
@@ -188,17 +188,18 @@ describe('Settings body-stat save through App', () => {
 
     const user = userEvent.setup();
     render(<App />);
-    const settings = within(screen.getByRole('region', { name: 'Settings' }));
-    await user.clear(settings.getByLabelText(/weight/i));
-    await user.type(settings.getByLabelText(/weight/i), '78');
-    await user.click(settings.getByRole('button', { name: /save settings/i }));
+    await user.click(screen.getByRole('button', { name: 'Health profile' }));
+    await user.clear(screen.getByLabelText(/weight/i));
+    await user.type(screen.getByLabelText(/weight/i), '78');
+    await user.click(screen.getByRole('button', { name: 'Save profile' }));
 
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) as string) as AppState;
     expect(saved.profile.cheatDay).toBe('sunday');
-    expect(saved.profile.weightKg).toBe(78);
+    expect(saved.profile.weightKg).toBe(profile.weightKg);
     expect(saved.cheatLog.sunday).toBe(900);
-    const week = within(screen.getByRole('region', { name: 'Week plan' }));
-    expect(week.getByLabelText(/cheat kcal/i)).toHaveValue(900);
+    await user.click(screen.getByRole('button', { name: 'Replace week' }));
+    expect(JSON.parse(localStorage.getItem(STORAGE_KEY)!).profile.weightKg).toBe(78);
+    expect(screen.queryByLabelText('Cheat kcal')).toBeNull();
   });
 });
 

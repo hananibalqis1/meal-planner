@@ -1,7 +1,22 @@
-import type { Basket, Budget, Profile, WeekPlan, Weekday } from './types';
+import type { Basket, Budget, HealthProfile, Profile, SelectedArea, WeekPlan, Weekday } from './types';
 
 export const STORAGE_KEY = 'meal-planner';
 export const STATE_VERSION = 2;
+
+export interface ShoppingPreferences {
+  area: SelectedArea | null;
+  selectedCodes: number[];
+}
+
+export interface PlannerState {
+  version: 3;
+  model: 'legacy' | 'balanced';
+  seed: number;
+  profile: HealthProfile;
+  shopping: ShoppingPreferences;
+  plan: WeekPlan;
+  cheatLog: Partial<Record<Weekday, number>>;
+}
 
 /** Everything needed to restore the app offline, pinned to a schema version. */
 export interface AppState {
@@ -58,18 +73,21 @@ function isSelectedArea(value: unknown): boolean {
     typeof value.district === 'string' && value.district.trim().length > 0;
 }
 
-function isProfile(value: unknown): value is Profile {
+function isHealthProfile(value: unknown): value is HealthProfile {
   return hasNumbers(value, ['age', 'weightKg', 'heightCm']) &&
     isRecord(value) &&
     isEnum(value.sex, SEXES) &&
     isEnum(value.activity, ACTIVITIES) &&
     isEnum(value.cheatDay, WEEKDAYS) &&
-    typeof value.state === 'string' && value.state.trim().length > 0 &&
-    typeof value.district === 'string' && value.district.trim().length > 0 &&
-    isSelectedArea(value.area) &&
     isInRange(value.age, 18, 59) &&
     isInRange(value.weightKg, 30, 300) &&
     isInRange(value.heightCm, 100, 250);
+}
+
+function isProfile(value: unknown): value is Profile {
+  return isRecord(value) && isSelectedArea(value.area) &&
+    typeof value.state === 'string' && !!value.state.trim() &&
+    typeof value.district === 'string' && !!value.district.trim() && isHealthProfile(value);
 }
 
 function isBudget(value: unknown): value is Budget {
@@ -81,10 +99,19 @@ function isBudget(value: unknown): value is Budget {
     isNullableString(value.warning);
 }
 
+function isMeal(value: unknown): boolean {
+  return isRecord(value) && isEnum(value.slot, ['breakfast', 'lunch', 'dinner', 'supper']) &&
+    typeof value.name === 'string' && typeof value.recipeId === 'string' && hasNumbers(value, ['kcal']) &&
+    Array.isArray(value.ingredients) && value.ingredients.every(i =>
+      isRecord(i) && typeof i.name === 'string' && hasNumbers(i, ['grams']) && Number(i.grams) >= 0);
+}
+
 function isWeekPlan(value: unknown): value is WeekPlan {
   return isRecord(value) &&
-    Array.isArray(value.days) &&
-    Array.isArray(value.warnings) &&
+    Array.isArray(value.days) && value.days.every(d =>
+      isRecord(d) && isEnum(d.day, WEEKDAYS) && typeof d.isCheat === 'boolean' &&
+      hasNumbers(d, ['totalKcal', 'targetKcal']) && Array.isArray(d.meals) && d.meals.every(isMeal)) &&
+    Array.isArray(value.warnings) && value.warnings.every(w => typeof w === 'string') &&
     hasNumbers(value, ['cheatLogKcal', 'weeklyActualKcal']) &&
     isBudget(value.budget) &&
     typeof value.status === 'string' &&
@@ -117,7 +144,7 @@ function isAppState(value: unknown): value is AppState {
 }
 
 /** Throws an actionable message so the UI can explain why persistence failed. */
-export function saveState(state: AppState): void {
+export function saveState(state: AppState | PlannerState): void {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   } catch (cause) {
@@ -164,16 +191,41 @@ function migrateLegacy(value: unknown): unknown {
 }
 
 /** Missing, corrupt, incompatible or structurally invalid data is a fresh start. */
-export function loadState(): AppState | null {
-  const raw = localStorage.getItem(STORAGE_KEY);
-  if (raw === null) return null;
-
-  let parsed: unknown;
+function readSnapshot(): unknown {
   try {
-    parsed = JSON.parse(raw);
+    return JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null');
   } catch {
     return null;
   }
-  const migrated = migrateLegacy(parsed);
+}
+
+export function loadState(): AppState | null {
+  const migrated = migrateLegacy(readSnapshot());
   return isAppState(migrated) ? migrated : null;
+}
+
+export function loadPlannerState(): PlannerState | null {
+  const saved = migrateLegacy(readSnapshot());
+  if (isAppState(saved)) {
+    const { area, state: _state, district: _district, ...profile } = saved.profile;
+    const cheat = saved.plan.days.find(day => day.isCheat);
+    let plan = saved.plan;
+    if (cheat && saved.cheatLog[cheat.day] !== undefined && saved.cheatLog[cheat.day] !== plan.cheatLogKcal) {
+      const cheatLogKcal = saved.cheatLog[cheat.day];
+      const weeklyActualKcal = plan.days.reduce((n, d) => n + (d.isCheat ? 0 : d.totalKcal), cheatLogKcal);
+      const delta = weeklyActualKcal - plan.budget.weeklyBudget;
+      plan = { ...plan, cheatLogKcal, weeklyActualKcal,
+        status: Math.abs(delta) <= plan.budget.weeklyBudget * 0.01 ? 'met' : delta > 0 ? 'over' : 'under' };
+    }
+    return { version: 3, model: 'legacy', seed: 0, profile, plan,
+      shopping: { area, selectedCodes: [] }, cheatLog: saved.cheatLog };
+  }
+  if (!isRecord(saved) || saved.version !== 3 ||
+      (saved.model !== 'legacy' && saved.model !== 'balanced') ||
+      typeof saved.seed !== 'number' || !Number.isSafeInteger(saved.seed) || saved.seed < 0 ||
+      !isHealthProfile(saved.profile) || !isWeekPlan(saved.plan) || !isCheatLog(saved.cheatLog)) return null;
+  const prefs = saved.shopping;
+  if (!isRecord(prefs) || (prefs.area !== null && !isSelectedArea(prefs.area)) ||
+      !Array.isArray(prefs.selectedCodes) || !prefs.selectedCodes.every(Number.isSafeInteger)) return null;
+  return saved as unknown as PlannerState;
 }

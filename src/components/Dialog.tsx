@@ -1,4 +1,8 @@
 import { useEffect, useRef } from 'react';
+import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
+  AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
+} from './ui/alert-dialog';
 
 export interface DialogProps {
   titleId: string;
@@ -11,71 +15,27 @@ export interface DialogProps {
   onConfirm: () => void;
 }
 
-const FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), ' +
-  'select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
-
-/**
- * Modal confirmation with Escape-to-cancel, Tab focus trapping and focus
- * restoration. Keeps both confirmation dialogs keyboard-accessible.
- */
+/** Accessible confirmation wrapping the shadcn AlertDialog; no behavior change. */
 export function Dialog({
   titleId, descriptionId, title, description,
   confirmLabel, cancelLabel = 'Cancel', onCancel, onConfirm,
 }: DialogProps) {
-  const ref = useRef<HTMLDivElement>(null);
-  const cancelRef = useRef(onCancel);
-  cancelRef.current = onCancel;
-
-  useEffect(() => {
-    const dialog = ref.current;
-    if (!dialog) return;
-    const previous = document.activeElement as HTMLElement | null;
-    const focusables = (): HTMLElement[] =>
-      Array.from(dialog.querySelectorAll<HTMLElement>(FOCUSABLE));
-    (focusables()[0] ?? dialog).focus();
-
-    const onKeyDown = (event: KeyboardEvent): void => {
-      if (event.key === 'Escape') {
-        event.preventDefault();
-        cancelRef.current();
-        return;
-      }
-      if (event.key !== 'Tab') return;
-      const items = focusables();
-      if (items.length === 0) {
-        event.preventDefault();
-        dialog.focus();
-        return;
-      }
-      const first = items[0];
-      const last = items[items.length - 1];
-      const active = document.activeElement;
-      if (event.shiftKey && (active === first || active === dialog)) {
-        event.preventDefault();
-        last.focus();
-      } else if (!event.shiftKey && (active === last || active === dialog)) {
-        event.preventDefault();
-        first.focus();
-      }
-    };
-    document.addEventListener('keydown', onKeyDown);
-    return () => {
-      document.removeEventListener('keydown', onKeyDown);
-      previous?.focus?.();
-    };
-  }, []);
-
-  return (
-    <div className="confirm-backdrop">
-      <div ref={ref} role="dialog" aria-modal="true"
-        aria-labelledby={titleId} aria-describedby={descriptionId} tabIndex={-1}>
-        <h2 id={titleId}>{title}</h2>
-        <p id={descriptionId}>{description}</p>
-        <button type="button" onClick={onCancel}>{cancelLabel}</button>
-        <button type="button" onClick={onConfirm}>{confirmLabel}</button>
-      </div>
-    </div>
-  );
+  const previous = useRef<HTMLElement | null>(null);
+  useEffect(() => { previous.current = document.activeElement as HTMLElement | null; }, []);
+  return <AlertDialog open onOpenChange={open => { if (!open) onCancel(); }}>
+    <AlertDialogContent role="dialog" aria-labelledby={titleId} aria-describedby={descriptionId}
+      onEscapeKeyDown={event => { event.preventDefault(); onCancel(); }}
+      onCloseAutoFocus={event => { event.preventDefault(); previous.current?.focus?.(); }}>
+      <AlertDialogHeader>
+        <AlertDialogTitle id={titleId}>{title}</AlertDialogTitle>
+        <AlertDialogDescription id={descriptionId}>{description}</AlertDialogDescription>
+      </AlertDialogHeader>
+      <AlertDialogFooter>
+        <AlertDialogCancel autoFocus onClick={onCancel}>{cancelLabel}</AlertDialogCancel>
+        <AlertDialogAction onClick={onConfirm}>{confirmLabel}</AlertDialogAction>
+      </AlertDialogFooter>
+    </AlertDialogContent>
+  </AlertDialog>;
 }
 
 export default Dialog;

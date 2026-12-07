@@ -1,159 +1,65 @@
-import { useMemo, useState } from 'react';
-import Dashboard from './components/Dashboard';
+import { useState } from 'react';
+import Dialog from './components/Dialog';
+import { Button } from './components/ui/button';
 import Onboarding from './components/Onboarding';
-import Settings from './components/Settings';
-import ShoppingList from './components/ShoppingList';
-import WeekPlanView from './components/WeekPlan';
+import MealPlanner from './components/MealPlanner';
+import ShoppingScreen from './components/ShoppingScreen';
 import { RECIPES } from './data/recipes';
-import { buildBasket, safeBasket } from './lib/basket';
-import { districtCatalog } from './lib/catalog';
-import { generateWeekPlan } from './lib/plan';
-import { priceData } from './lib/price-data';
-import { calculateBudget } from './lib/profile';
-import { shopsForArea, shopsForCodes } from './lib/shops';
-import { loadState, saveState, STATE_VERSION } from './lib/storage';
-import type { AppState } from './lib/storage';
-import type { Basket, Profile, WeekPlan, Weekday } from './lib/types';
-
-const EMPTY_CHEAT_LOG: Record<Weekday, number> = {
-  monday: 0, tuesday: 0, wednesday: 0, thursday: 0,
-  friday: 0, saturday: 0, sunday: 0,
-};
+import { balancedBudget } from './lib/profile';
+import { generateBalancedWeek } from './lib/plan';
+import { loadPlannerState, saveState } from './lib/storage';
+import type { PlannerState } from './lib/storage';
+import type { HealthProfile } from './lib/types';
 
 export default function App() {
-  const [state, setState] = useState<AppState | null>(() => loadState());
-  // Settings regenerates the whole week; bumping this (with the cheat day in
-  // the key) remounts WeekPlanView so its locally seeded log cannot go stale.
-  const [planVersion, setPlanVersion] = useState(0);
-  const [saveError, setSaveError] = useState<string | null>(null);
-  // Ephemeral store selection: React state only, never part of the saved AppState (D-04).
-  const [selectedCodes, setSelectedCodes] = useState<number[]>([]);
-
-  // All hooks run unconditionally. The rendered basket is derived at render
-  // time, so a selection change recomputes ONLY the basket and never reads a
-  // stale `selectedCodes` from a submit handler (D-07, research Pitfall 2).
-  const areaShops = useMemo(
-    () => (state ? shopsForArea(state.profile.area) : []),
-    [state?.profile.area],
-  );
-  const catalog = useMemo(
-    () => districtCatalog(priceData, state?.profile.state ?? '', state?.profile.district ?? ''),
-    [state?.profile.state, state?.profile.district],
-  );
-  const selectedShops = useMemo(
-    () => shopsForCodes(selectedCodes)
-      .filter(shop => areaShops.some(a => a.premiseCode === shop.premiseCode)),
-    [selectedCodes, areaShops],
-  );
-  const basket = useMemo<Basket | null>(() => {
-    if (!state) return null;
-    try {
-      return buildBasket(state.plan, catalog, selectedCodes, areaShops);
-    } catch {
-      return null; // -> ShoppingList role="alert"; never raw exception text
-    }
-  }, [state?.plan, catalog, selectedCodes, areaShops]);
-  const planEmpty = !state ||
-    !state.plan.days.some(day => day.meals.some(meal => meal.ingredients.length > 0));
-
-  const persist = (next: AppState): void => {
-    // Keep the in-memory plan usable even when the browser refuses to store it.
+  const [state, setState] = useState(loadPlannerState);
+  const [screen, setScreen] = useState<'planner' | 'shopping' | 'profile'>('planner');
+  const [pending, setPending] = useState<HealthProfile | null>(null);
+  const [error, setError] = useState('');
+  const persist = (next: PlannerState) => {
     setState(next);
+    try { saveState(next); setError(''); }
+    catch (cause) { setError(cause instanceof Error ? cause.message : String(cause)); }
+  };
+  const generate = (profile: HealthProfile) => {
     try {
-      saveState(next);
-      setSaveError(null);
-    } catch (cause) {
-      setSaveError(cause instanceof Error ? cause.message : String(cause));
-    }
+      const seed = (state?.seed ?? -1) + 1;
+      const plan = generateBalancedWeek(profile, balancedBudget(profile), RECIPES, seed);
+      persist({ version: 3, model: 'balanced', profile, plan, seed, cheatLog: {},
+        shopping: state?.shopping ?? { area: null, selectedCodes: [] } });
+      setScreen('planner');
+    } catch (cause) { setError(cause instanceof Error ? cause.message : String(cause)); }
+    setPending(null);
   };
-
-  const start = (profile: Profile): void => {
-    const budget = calculateBudget(profile);
-    const localCatalog = districtCatalog(priceData, profile.state, profile.district);
-    const plan = generateWeekPlan(profile, budget, localCatalog, RECIPES);
-    // Persisted basket is schema-compat only; the rendered basket is derived above.
-    const persisted = safeBasket(plan, localCatalog, selectedCodes, shopsForArea(profile.area));
-    persist({
-      version: STATE_VERSION, profile, budget, plan, basket: persisted,
-      cheatLog: { ...EMPTY_CHEAT_LOG },
-    });
+  const updateLog = (kcal: number) => {
+    if (!state || state.model !== 'legacy') return;
+    const { plan } = state;
+    const cheatDay = plan.days.find(d => d.isCheat)?.day ?? state.profile.cheatDay;
+    const weeklyActualKcal = plan.days.reduce((n, d) => n + (d.isCheat ? 0 : d.totalKcal), kcal);
+    const delta = weeklyActualKcal - plan.budget.weeklyBudget;
+    persist({ ...state, cheatLog: { ...state.cheatLog, [cheatDay]: kcal },
+      plan: { ...plan, cheatLogKcal: kcal, weeklyActualKcal,
+        status: Math.abs(delta) <= plan.budget.weeklyBudget * 0.01 ? 'met' : delta > 0 ? 'over' : 'under' } });
   };
-
-  const handlePlanChange = (plan: WeekPlan, cheatLog: Record<Weekday, number>): void => {
-    if (!state) return;
-    const localCatalog = districtCatalog(priceData, state.profile.state, state.profile.district);
-    const persisted = safeBasket(
-      plan, localCatalog, selectedCodes, shopsForArea(state.profile.area),
-    );
-    const movedDay = plan.days.find(day => day.isCheat)?.day;
-    const cheatDayChanged = movedDay !== undefined && movedDay !== state.profile.cheatDay;
-    const profile = cheatDayChanged
-      ? { ...state.profile, cheatDay: movedDay as Weekday }
-      : state.profile;
-    // Only a real cheat-day move remounts WeekPlanView; logging must not reset
-    // its locally held kcal input on every keystroke.
-    if (cheatDayChanged) setPlanVersion(version => version + 1);
-    persist({ ...state, profile, plan, basket: persisted, cheatLog });
-  };
-
-  const handleSettingsChange = (profile: Profile): void => {
-    if (!state) return;
-    const budget = calculateBudget(profile);
-    const localCatalog = districtCatalog(priceData, profile.state, profile.district);
-    const plan = generateWeekPlan(profile, budget, localCatalog, RECIPES);
-    // Settings.selectArea clears the ticked set then calls onChange in one
-    // submit: reading that set here would be stale. The persisted value
-    // is unused for rendering, so an empty-ticked schema-compat basket is safe.
-    const persisted = safeBasket(plan, localCatalog, [], shopsForArea(profile.area));
-    // The dialog promises a log reset only for cheat-day/location changes.
-    const regenerates =
-      profile.cheatDay !== state.profile.cheatDay ||
-      profile.area.key !== state.profile.area.key ||
-      profile.state !== state.profile.state ||
-      profile.district !== state.profile.district;
-    if (regenerates) setPlanVersion(version => version + 1);
-    persist({
-      version: STATE_VERSION, profile, budget, plan, basket: persisted,
-      cheatLog: regenerates ? { ...EMPTY_CHEAT_LOG } : state.cheatLog,
-    });
-  };
-
-  if (!state) {
-    return (
-      <Onboarding
-        onComplete={start}
-        selectedCodes={selectedCodes}
-        onSelectionChange={setSelectedCodes}
-      />
-    );
-  }
-
-  return (
-    <>
-      {saveError !== null && <p className="storage-error" role="alert">{saveError}</p>}
-      <Dashboard budget={state.budget} plan={state.plan} />
-      <WeekPlanView
-        key={`${state.profile.cheatDay}-${planVersion}`}
-        plan={state.plan}
-        profile={state.profile}
-        budget={state.budget}
-        catalog={catalog}
-        onChange={handlePlanChange}
-      />
-      <ShoppingList
-        basket={basket}
-        hasArea={!!state.profile.area}
-        areaShopCount={areaShops.length}
-        selectedCount={selectedShops.length}
-        planEmpty={planEmpty}
-      />
-      <Settings
-        profile={state.profile}
-        catalog={catalog}
-        onChange={handleSettingsChange}
-        selectedCodes={selectedCodes}
-        onSelectionChange={setSelectedCodes}
-      />
-    </>
-  );
+  return <>
+    {state && <header className="app-header"><strong>Halal Meal Planner</strong><nav aria-label="Main navigation">
+      {screen !== 'planner' && <Button variant="outline" size="sm" onClick={() => setScreen('planner')}>Back to planner</Button>}
+      {screen !== 'profile' && <Button variant="ghost" size="sm" onClick={() => setScreen('profile')}>Health profile</Button>}
+      {state.shopping.area && <Button variant="outline" size="icon" aria-label="Shopping cart" title="Shopping list" onClick={() => setScreen('shopping')}>🛒</Button>}
+    </nav></header>}
+    {error && <p role="alert" className="storage-error">{error}</p>}
+    {!state || screen === 'profile' ? <Onboarding initial={state?.profile} onComplete={profile => {
+      if (!state) generate(profile);
+      else if (JSON.stringify(profile) === JSON.stringify(state.profile)) setScreen('planner');
+      else setPending(profile);
+    }}/> : screen === 'shopping' ? <ShoppingScreen plan={state.plan} shopping={state.shopping}
+      onChange={shopping => persist({ ...state, shopping })}/> : <main>
+      <MealPlanner plan={state.plan} legacy={state.model === 'legacy'} onLog={updateLog}/>
+      <div className="plan-actions"><Button onClick={() => setScreen('shopping')}>Build shopping list</Button>
+        <Button data-replace-trigger variant="outline" onClick={() => setPending(state.profile)}>Generate a new week</Button></div>
+    </main>}
+    {pending && <Dialog titleId="replace-title" descriptionId="replace-description" title="Replace this week?"
+      description="Your saved meals and any manual cheat-day log will be replaced. Your grocery preferences stay the same."
+      confirmLabel="Replace week" onConfirm={() => generate(pending)} onCancel={() => setPending(null)}/>}
+  </>;
 }
