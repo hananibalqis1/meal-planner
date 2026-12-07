@@ -13,7 +13,7 @@ type RecipeTemplate = Omit<Recipe, 'kcalPerServing'>;
 const templates: RecipeTemplate[] = [
   {
     id: 'oats-banana-egg',
-    name: 'Oat Pisang Telur / Banana oat porridge with egg',
+    name: 'Banana oat with boiled egg',
     slots: ['breakfast'],
     proteinFamily: 'egg',
     ingredients: [
@@ -27,7 +27,7 @@ const templates: RecipeTemplate[] = [
   },
   {
     id: 'yogurt-buah-oats',
-    name: 'Yogurt Buah Oat / Fruit yogurt with oats',
+    name: 'Fruit yogurt with oats',
     slots: ['breakfast'],
     proteinFamily: 'egg',
     ingredients: [
@@ -41,7 +41,7 @@ const templates: RecipeTemplate[] = [
   },
   {
     id: 'nasi-ayam-kangkung',
-    name: 'Nasi Ayam Kangkung / Chicken rice with water spinach',
+    name: 'Chicken rice with water spinach',
     slots: ['breakfast'],
     proteinFamily: 'chicken',
     ingredients: [
@@ -57,7 +57,7 @@ const templates: RecipeTemplate[] = [
   },
   {
     id: 'oatmeal-susu-pisang',
-    name: 'Oatmeal Susu Pisang / Milk oatmeal with banana',
+    name: 'Milk oatmeal with banana',
     slots: ['breakfast'],
     proteinFamily: 'egg',
     ingredients: [
@@ -71,7 +71,7 @@ const templates: RecipeTemplate[] = [
 
   {
     id: 'yogurt-betik',
-    name: 'Yogurt Betik / Papaya yogurt bowl',
+    name: 'Papaya yogurt bowl',
     slots: ['supper'],
     proteinFamily: 'egg',
     ingredients: [
@@ -84,7 +84,7 @@ const templates: RecipeTemplate[] = [
   },
   {
     id: 'pisang-susu',
-    name: 'Pisang Susu / Banana milk',
+    name: 'Banana milk',
     slots: ['supper'],
     proteinFamily: 'egg',
     ingredients: [
@@ -97,7 +97,7 @@ const templates: RecipeTemplate[] = [
   },
   {
     id: 'telur-rebus-nasi',
-    name: 'Yogurt Tembikai / Watermelon yogurt cup',
+    name: 'Watermelon yogurt cup',
     slots: ['supper'],
     proteinFamily: 'egg',
     ingredients: [
@@ -109,7 +109,7 @@ const templates: RecipeTemplate[] = [
   },
   {
     id: 'bihun-sup-udang',
-    name: 'Yogurt Susu / Yogurt milk cup',
+    name: 'Yogurt and milk cup',
     slots: ['supper'],
     proteinFamily: 'seafood',
     ingredients: [
@@ -121,7 +121,7 @@ const templates: RecipeTemplate[] = [
   },
   {
     id: 'oats-yogurt-anggur',
-    name: 'Oat Yogurt Anggur / Grape yogurt oats',
+    name: 'Grape yogurt with oats',
     slots: ['supper'],
     proteinFamily: 'egg',
     ingredients: [
@@ -134,7 +134,7 @@ const templates: RecipeTemplate[] = [
   },
   {
     id: 'nasi-sardin-simple',
-    name: 'Nanas Jambu / Pineapple guava cup',
+    name: 'Pineapple and guava cup',
     slots: ['supper'],
     proteinFamily: 'fish',
     ingredients: [
@@ -146,7 +146,7 @@ const templates: RecipeTemplate[] = [
   },
   {
     id: 'sup-ayam-kentang',
-    name: 'Yogurt Buah Naga / Dragon fruit yogurt bowl',
+    name: 'Dragon fruit yogurt bowl',
     slots: ['supper'],
     proteinFamily: 'chicken',
     ingredients: [
@@ -160,7 +160,7 @@ const templates: RecipeTemplate[] = [
 
   {
     id: 'telur-rebus-betik',
-    name: 'Telur Rebus Betik / Boiled egg with papaya',
+    name: 'Boiled egg with papaya',
     slots: ['breakfast'],
     proteinFamily: 'egg',
     ingredients: [
@@ -173,7 +173,7 @@ const templates: RecipeTemplate[] = [
   },
   {
     id: 'omelet-bayam-tomato',
-    name: 'Omelet Bayam Tomato / Spinach tomato omelette',
+    name: 'Spinach and tomato omelette',
     slots: ['breakfast'],
     proteinFamily: 'egg',
     ingredients: [
@@ -187,7 +187,7 @@ const templates: RecipeTemplate[] = [
   },
   {
     id: 'oat-yogurt-guava',
-    name: 'Oat Yogurt Jambu / Guava yogurt oats',
+    name: 'Guava yogurt with oats',
     slots: ['breakfast'],
     proteinFamily: 'egg',
     ingredients: [
@@ -200,7 +200,7 @@ const templates: RecipeTemplate[] = [
   },
   {
     id: 'bubur-ayam-ringan',
-    name: 'Bubur Ayam Ringan / Light chicken rice porridge',
+    name: 'Light chicken rice porridge',
     slots: ['breakfast'],
     proteinFamily: 'chicken',
     ingredients: [
@@ -214,7 +214,7 @@ const templates: RecipeTemplate[] = [
   },
   {
     id: 'bihun-telur-sayur',
-    name: 'Bihun Telur Sayur / Vermicelli with egg and vegetables',
+    name: 'Vermicelli with egg and vegetables',
     slots: ['breakfast'],
     proteinFamily: 'egg',
     ingredients: [
@@ -229,7 +229,7 @@ const templates: RecipeTemplate[] = [
   },
   {
     id: 'yogurt-pisang-bayam',
-    name: 'Yogurt Pisang Oat / Banana yogurt oat bowl',
+    name: 'Banana yogurt oat bowl',
     slots: ['breakfast'],
     proteinFamily: 'egg',
     ingredients: [
@@ -242,7 +242,7 @@ const templates: RecipeTemplate[] = [
   },
   {
     id: 'nasi-telur-brokoli',
-    name: 'Nasi Telur Brokoli / Egg and broccoli rice',
+    name: 'Egg and broccoli rice',
     slots: ['breakfast'],
     proteinFamily: 'egg',
     ingredients: [
@@ -257,7 +257,7 @@ const templates: RecipeTemplate[] = [
   },
   {
     id: 'suku-separuh-ayam',
-    name: 'Suku Suku Separuh Ayam / Half-plate chicken rice',
+    name: 'Chicken rice with broccoli, carrot, and cabbage',
     slots: ['lunch'],
     proteinFamily: 'chicken',
     ingredients: [
@@ -273,7 +273,7 @@ const templates: RecipeTemplate[] = [
   },
   {
     id: 'sup-ayam-nasi',
-    name: 'Sup Ayam Nasi / Chicken soup with rice',
+    name: 'Chicken soup with rice',
     slots: ['lunch'],
     proteinFamily: 'chicken',
     ingredients: [
@@ -288,7 +288,7 @@ const templates: RecipeTemplate[] = [
   },
   {
     id: 'nasi-ikan-merah-bendi',
-    name: 'Nasi Ikan Merah Bendi / Red snapper and okra rice',
+    name: 'Red snapper and okra rice',
     slots: ['lunch'],
     proteinFamily: 'fish',
     ingredients: [
@@ -304,7 +304,7 @@ const templates: RecipeTemplate[] = [
   },
   {
     id: 'salad-ayam-kubis',
-    name: 'Salad Ayam Kubis / Chicken cabbage salad',
+    name: 'Chicken and cabbage salad',
     slots: ['lunch'],
     proteinFamily: 'chicken',
     ingredients: [
@@ -319,7 +319,7 @@ const templates: RecipeTemplate[] = [
   },
   {
     id: 'nasi-udang-kubis',
-    name: 'Nasi Udang Kubis / Prawn and cabbage rice',
+    name: 'Prawn and cabbage rice',
     slots: ['lunch'],
     proteinFamily: 'seafood',
     ingredients: [
@@ -335,7 +335,7 @@ const templates: RecipeTemplate[] = [
   },
   {
     id: 'nasi-telur-bayam-ringan',
-    name: 'Nasi Telur Bayam Ringan / Light egg spinach rice',
+    name: 'Light egg and spinach rice',
     slots: ['lunch'],
     proteinFamily: 'egg',
     ingredients: [
@@ -350,7 +350,7 @@ const templates: RecipeTemplate[] = [
   },
   {
     id: 'nasi-kacang-buncis-ringan',
-    name: 'Nasi Kacang Buncis Ringan / Light green bean rice',
+    name: 'Light green bean rice',
     slots: ['lunch'],
     proteinFamily: 'legume',
     ingredients: [
@@ -365,7 +365,7 @@ const templates: RecipeTemplate[] = [
   },
   {
     id: 'nasi-ikan-cencaru-kangkung',
-    name: 'Nasi Ikan Cencaru Kangkung / Scad and water spinach rice',
+    name: 'Scad and water spinach rice',
     slots: ['lunch'],
     proteinFamily: 'fish',
     ingredients: [
@@ -381,7 +381,7 @@ const templates: RecipeTemplate[] = [
   },
   {
     id: 'sup-ayam-brokoli',
-    name: 'Sup Ayam Brokoli / Chicken broccoli soup',
+    name: 'Chicken and broccoli soup',
     slots: ['dinner'],
     proteinFamily: 'chicken',
     ingredients: [
@@ -395,7 +395,7 @@ const templates: RecipeTemplate[] = [
   },
   {
     id: 'ayam-bakar-kangkung',
-    name: 'Ayam Bakar Kangkung / Grilled chicken with water spinach',
+    name: 'Grilled chicken with water spinach',
     slots: ['dinner'],
     proteinFamily: 'chicken',
     ingredients: [
@@ -410,7 +410,7 @@ const templates: RecipeTemplate[] = [
   },
   {
     id: 'ikan-kembung-kembang-kol',
-    name: 'Ikan Kembung Kembang Kol / Mackerel with cauliflower',
+    name: 'Mackerel with cauliflower',
     slots: ['dinner'],
     proteinFamily: 'fish',
     ingredients: [
@@ -426,7 +426,7 @@ const templates: RecipeTemplate[] = [
   },
   {
     id: 'udang-brokoli-tomato',
-    name: 'Udang Brokoli Tomato / Prawn broccoli tomato plate',
+    name: 'Prawn, broccoli, and tomato plate',
     slots: ['dinner'],
     proteinFamily: 'seafood',
     ingredients: [
@@ -441,7 +441,7 @@ const templates: RecipeTemplate[] = [
   },
   {
     id: 'salad-telur-bayam',
-    name: 'Salad Telur Bayam / Egg spinach salad',
+    name: 'Egg and spinach salad',
     slots: ['dinner'],
     proteinFamily: 'egg',
     ingredients: [
@@ -456,7 +456,7 @@ const templates: RecipeTemplate[] = [
   },
   {
     id: 'ayam-kentang-sayur',
-    name: 'Ayam Kentang Sayur / Chicken potato vegetable plate',
+    name: 'Chicken, potato, and vegetable plate',
     slots: ['dinner'],
     proteinFamily: 'chicken',
     ingredients: [
@@ -472,7 +472,7 @@ const templates: RecipeTemplate[] = [
   },
   {
     id: 'ikan-selayang-kubis',
-    name: 'Ikan Selayang Kubis / Scad with cabbage',
+    name: 'Scad with cabbage',
     slots: ['dinner'],
     proteinFamily: 'fish',
     ingredients: [
@@ -488,7 +488,7 @@ const templates: RecipeTemplate[] = [
   },
   {
     id: 'mangkuk-betik-yogurt',
-    name: 'Mangkuk Betik Yogurt / Papaya yogurt bowl',
+    name: 'Papaya yogurt bowl',
     slots: ['supper'],
     proteinFamily: 'egg',
     ingredients: [
@@ -500,7 +500,7 @@ const templates: RecipeTemplate[] = [
   },
   {
     id: 'tembikai-anggur',
-    name: 'Tembikai Anggur / Watermelon grape cup',
+    name: 'Watermelon and grape cup',
     slots: ['supper'],
     proteinFamily: 'egg',
     ingredients: [
@@ -512,7 +512,7 @@ const templates: RecipeTemplate[] = [
   },
   {
     id: 'nanas-betik',
-    name: 'Nanas Betik / Pineapple papaya cup',
+    name: 'Pineapple and papaya cup',
     slots: ['supper'],
     proteinFamily: 'egg',
     ingredients: [
@@ -524,7 +524,7 @@ const templates: RecipeTemplate[] = [
   },
   {
     id: 'jambu-buah-naga',
-    name: 'Jambu Buah Naga / Guava dragon fruit cup',
+    name: 'Guava and dragon fruit cup',
     slots: ['supper'],
     proteinFamily: 'egg',
     ingredients: [
@@ -536,7 +536,7 @@ const templates: RecipeTemplate[] = [
   },
   {
     id: 'yogurt-nanas',
-    name: 'Yogurt Nanas / Pineapple yogurt cup',
+    name: 'Pineapple yogurt cup',
     slots: ['supper'],
     proteinFamily: 'egg',
     ingredients: [
@@ -548,7 +548,7 @@ const templates: RecipeTemplate[] = [
   },
   {
     id: 'yogurt-jambu',
-    name: 'Yogurt Jambu / Guava yogurt cup',
+    name: 'Guava yogurt cup',
     slots: ['supper'],
     proteinFamily: 'egg',
     ingredients: [
@@ -560,7 +560,7 @@ const templates: RecipeTemplate[] = [
   },
   {
     id: 'pisang-betik-yogurt',
-    name: 'Pisang Betik Yogurt / Banana papaya yogurt cup',
+    name: 'Banana and papaya yogurt cup',
     slots: ['supper'],
     proteinFamily: 'egg',
     ingredients: [
