@@ -42,7 +42,7 @@ export default function App() {
         status: Math.abs(delta) <= plan.budget.weeklyBudget * 0.01 ? 'met' : delta > 0 ? 'over' : 'under' } });
   };
   return <>
-    {state && <header className="app-header"><strong>Halal Meal Planner</strong><nav aria-label="Main navigation">
+    {state && <header className="app-header"><strong>Healthy Meal Planner</strong><nav aria-label="Main navigation">
       {screen !== 'planner' && <Button variant="outline" size="sm" onClick={() => setScreen('planner')}>Back to planner</Button>}
       {screen !== 'profile' && <Button variant="ghost" size="sm" onClick={() => setScreen('profile')}>Health profile</Button>}
       {state.shopping.area && <Button variant="outline" size="icon" aria-label="Shopping cart" title="Shopping list" onClick={() => setScreen('shopping')}>🛒</Button>}
