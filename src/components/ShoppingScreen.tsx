@@ -6,6 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
 import { compareBaskets, safeBasket } from '../lib/basket';
 import { districtCatalog } from '../lib/catalog';
 import { priceData } from '../lib/price-data';
+import { titleCaseLabel } from '../lib/display';
 import { aggregateWeekIngredients } from '../lib/ingredients';
 import { shopsForArea } from '../lib/shops';
 import type { ShoppingPreferences } from '../lib/storage';
@@ -145,7 +146,7 @@ export default function ShoppingScreen({ plan, shopping, onChange }: {
                 >
                   <CardHeader className="basket-store-header">
                     <CardTitle>{sentenceCaseLabel(shop.premise)}</CardTitle>
-                    <p className="basket-store-meta">{sentenceCaseLabel(shop.address)} · {shop.asOf}</p>
+                    <p className="basket-store-meta">{titleCaseLabel(shop.address)} · {shop.asOf}</p>
                   </CardHeader>
                   <CardContent>
                     <BasketItemRows lines={lines}/>
@@ -178,7 +179,7 @@ export default function ShoppingScreen({ plan, shopping, onChange }: {
                 >
                   <CardHeader className="basket-store-header">
                     <CardTitle>{sentenceCaseLabel(shop.premise)}</CardTitle>
-                    <p className="basket-store-meta">{sentenceCaseLabel(shop.address)} · {shop.asOf}</p>
+                    <p className="basket-store-meta">{titleCaseLabel(shop.address)} · {shop.asOf}</p>
                   </CardHeader>
                   <CardContent>
                     <BasketItemRows lines={lines}/>

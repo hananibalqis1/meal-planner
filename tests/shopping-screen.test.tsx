@@ -8,7 +8,7 @@ const shops: PremisePrice[] = [
   {
     premiseCode: 1,
     premise: 'MYDIN USJ',
-    address: 'NO. 1 JALAN UTAMA',
+    address: "LOTUS'S STORES (MALAYSIA) SDN. BHD. LOT 37820 & 11196, MUKIM KAJANG, SAUJANA IMPIAN, 43000 KAJANG, SELANGOR DARUL EHSAN.",
     premiseType: 'Hypermarket',
     asOf: '2026-11-29',
     items: [{ itemCode: ITEM_ALIASES.oats[0], item: 'QUAKER OATS', unit: '250 G', price: 3 }],
@@ -72,6 +72,9 @@ it('uses the same sentence-case row and total hierarchy in both basket tabs', ()
   };
 
   assertRows(screen.getByRole('tabpanel', { name: 'One trip' }));
+  expect(document.querySelector('.basket-store-meta')).toHaveTextContent(
+    "Lotus'S Stores (Malaysia) Sdn. Bhd. Lot 37820 & 11196, Mukim Kajang, Saujana Impian, 43000 Kajang, Selangor Darul Ehsan.",
+  );
   fireEvent.click(screen.getByRole('tab', { name: 'Split basket' }));
   assertRows(screen.getByRole('tabpanel', { name: 'Split basket' }));
   expect(document.querySelector('.basket-tradeoff')).toHaveTextContent(/No savings from splitting|Save RM/);
