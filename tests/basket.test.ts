@@ -130,6 +130,21 @@ it('recomputes aggregated weekly quantities when the plan changes', () => {
   expect(second.splitTotal).toBe(6);
 });
 
+it('uses stable premise and item-code tie-breakers for equal prices', () => {
+  const riceCode = ITEM_ALIASES.rice[0];
+  const alternateRiceCode = ITEM_ALIASES.rice[1];
+  const first = premise(2, 'B', [
+    item(riceCode, 'Rice', '1 kg', 5),
+    item(alternateRiceCode, 'Rice alternate', '1 kg', 5),
+  ]);
+  const second = premise(1, 'A', [item(riceCode, 'Rice', '1 kg', 5)]);
+  const result = compareBaskets(planWith([[ing('rice', 500)]]), [first, second]);
+
+  expect(result.split[0].shop.premiseCode).toBe(1);
+  expect(result.split[0].lines[0].itemCode).toBe(riceCode);
+  expect(result.cheapest?.shop.premiseCode).toBe(1);
+});
+
 it('retains an unknown legacy ingredient without pricing it or dropping it from coverage', () => {
   const result = compareBaskets(planWith([[ing('retired ingredient', 123)]]), []);
   expect(result.missing).toEqual(['retired ingredient']);

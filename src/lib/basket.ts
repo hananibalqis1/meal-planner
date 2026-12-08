@@ -125,7 +125,12 @@ function compareAggregatedBaskets(
       if (!choice) { store.missing.push(name); continue; }
       store.lines.push(...choice.lines);
       store.subtotal = round2(store.subtotal + choice.total);
-      if (!best || choice.total < best.choice.total) best = { storeIndex: i, choice };
+      if (!best ||
+          choice.total < best.choice.total - EPSILON ||
+          (Math.abs(choice.total - best.choice.total) <= EPSILON &&
+            store.shop.premiseCode < singles[best.storeIndex].shop.premiseCode)) {
+        best = { storeIndex: i, choice };
+      }
     }
     if (best) {
       const store = split[best.storeIndex];
@@ -137,7 +142,7 @@ function compareAggregatedBaskets(
     }
   }
   const cheapest = singles.filter(s => needs.size && !s.missing.length)
-    .sort((a, b) => a.subtotal - b.subtotal)[0] ?? null;
+    .sort((a, b) => a.subtotal - b.subtotal || a.shop.premiseCode - b.shop.premiseCode)[0] ?? null;
   const splitTotal = round2(split.reduce((n, s) => n + s.subtotal, 0));
   return { needs, unknown, unmapped: [...unmapped].sort(), singles,
     split: split.filter(s => s.lines.length), missing, splitTotal, cheapest,
@@ -219,6 +224,9 @@ function collectOffers(premises: PremisePrice[], needs: Map<string, number>): Ma
         });
         offers.set(name, list);
       }
+    }
+    for (const list of offers.values()) {
+      list.sort((a, b) => a.price - b.price || a.grams - b.grams || a.code - b.code);
     }
     return offers;
   });

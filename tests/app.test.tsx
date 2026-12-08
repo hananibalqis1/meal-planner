@@ -91,6 +91,11 @@ it('separates selected-store comparisons into one-trip and split-basket tabs', (
   expect(screen.getByRole('tabpanel', { name: 'One trip' }).querySelectorAll('.basket-store'))
     .toHaveLength(2);
 
+  const oneTripTab = screen.getByRole('tab', { name: 'One trip' });
+  oneTripTab.focus();
+  fireEvent.keyDown(oneTripTab, { key: 'ArrowRight' });
+  expect(screen.getByRole('tab', { name: 'Split basket' })).toHaveAttribute('aria-selected', 'true');
+
   fireEvent.click(screen.getByRole('tab', { name: 'Split basket' }));
   expect(screen.getByRole('tabpanel', { name: 'Split basket' })).toBeVisible();
   expect(screen.queryByRole('tabpanel', { name: 'One trip' })).toBeNull();

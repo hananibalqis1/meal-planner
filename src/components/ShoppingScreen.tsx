@@ -1,4 +1,5 @@
 import { useMemo, useRef, useState } from 'react';
+import type { KeyboardEvent } from 'react';
 import { Badge } from './ui/badge';
 import { Button } from './ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
@@ -42,7 +43,21 @@ export default function ShoppingScreen({ plan, shopping, onChange }: {
     try {
       await navigator.clipboard.writeText(result.current!.innerText);
       setStatus('Shopping list copied.');
-    } catch { setStatus('Copy unavailable. Select the list and copy it manually.'); }
+  } catch { setStatus('Copy unavailable. Select the list and copy it manually.'); }
+  };
+  const handleTabKeyDown = (event: KeyboardEvent<HTMLButtonElement>): void => {
+    const tabs = [...(event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('[role="tab"]') ?? [])];
+    const current = tabs.indexOf(event.currentTarget);
+    let next = -1;
+    if (event.key === 'ArrowRight') next = (current + 1) % tabs.length;
+    if (event.key === 'ArrowLeft') next = (current - 1 + tabs.length) % tabs.length;
+    if (event.key === 'Home') next = 0;
+    if (event.key === 'End') next = tabs.length - 1;
+    if (next < 0) return;
+    event.preventDefault();
+    const nextTab = tabs[next];
+    nextTab.focus();
+    setActiveTab(nextTab.id === 'split-basket-tab' ? 'split-basket' : 'one-trip');
   };
   return <section className="shopping-list" aria-label="Shopping list">
     <h1>Shopping list</h1>
@@ -82,6 +97,7 @@ export default function ShoppingScreen({ plan, shopping, onChange }: {
                 aria-controls="one-trip-panel"
                 tabIndex={activeTab === 'one-trip' ? 0 : -1}
                 onClick={() => setActiveTab('one-trip')}
+                onKeyDown={handleTabKeyDown}
               >
                 One trip
               </button>
@@ -93,6 +109,7 @@ export default function ShoppingScreen({ plan, shopping, onChange }: {
                 aria-controls="split-basket-panel"
                 tabIndex={activeTab === 'split-basket' ? 0 : -1}
                 onClick={() => setActiveTab('split-basket')}
+                onKeyDown={handleTabKeyDown}
               >
                 Split basket
               </button>
