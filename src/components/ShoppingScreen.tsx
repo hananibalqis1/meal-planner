@@ -23,14 +23,19 @@ const displayUnit = (value: string): string => value.trim().toLowerCase();
 
 function BasketItemRows({ lines }: { lines: BasketLine[] }) {
   return <ul className="basket-item-list">
-    {lines.map(line => <li className="basket-item-row" key={`${line.ingredient}:${line.itemCode}:${line.unit}`}>
-      <span className="basket-item-name">
-        {sentenceCaseLabel(line.ingredient)}
-        <small className="basket-item-product">{sentenceCaseLabel(line.item)}</small>
-      </span>
-      <span className="basket-item-quantity">{line.qty} × {displayUnit(line.unit)}</span>
-      <span className="basket-item-price">{money(line.lineTotal)}</span>
-    </li>)}
+    {lines.map(line => {
+      const ingredient = sentenceCaseLabel(line.ingredient);
+      const product = sentenceCaseLabel(line.item);
+      return <li className="basket-item-row" key={`${line.ingredient}:${line.itemCode}:${line.unit}`}>
+        <span className="basket-item-name">
+          {ingredient}
+          {ingredient.toLowerCase() !== product.toLowerCase() &&
+            <small className="basket-item-product">{product}</small>}
+        </span>
+        <span className="basket-item-quantity">{line.qty} × {displayUnit(line.unit)}</span>
+        <span className="basket-item-price">{money(line.lineTotal)}</span>
+      </li>;
+    })}
   </ul>;
 }
 
@@ -40,6 +45,10 @@ export default function ShoppingScreen({ plan, shopping, onChange }: {
   const { area, selectedCodes } = shopping;
   const shops = useMemo(() => area ? shopsForArea(area) : [], [area]);
   const selected = useMemo(() => shops.filter(s => selectedCodes.includes(s.premiseCode)), [shops, selectedCodes]);
+  const priceDates = useMemo(
+    () => [...new Set(selected.map(shop => shop.asOf))].sort().reverse(),
+    [selected],
+  );
   const ingredients = useMemo(() => aggregateWeekIngredients(plan), [plan]);
   const comparison = useMemo(() => compareBaskets(plan, selected), [plan, selected]);
   const unknownIngredients = useMemo(
@@ -146,7 +155,7 @@ export default function ShoppingScreen({ plan, shopping, onChange }: {
                 >
                   <CardHeader className="basket-store-header">
                     <CardTitle>{sentenceCaseLabel(shop.premise)}</CardTitle>
-                    <p className="basket-store-meta">{titleCaseLabel(shop.address)} · {shop.asOf}</p>
+                    <p className="basket-store-meta">{titleCaseLabel(shop.address)}</p>
                   </CardHeader>
                   <CardContent>
                     <BasketItemRows lines={lines}/>
@@ -179,7 +188,7 @@ export default function ShoppingScreen({ plan, shopping, onChange }: {
                 >
                   <CardHeader className="basket-store-header">
                     <CardTitle>{sentenceCaseLabel(shop.premise)}</CardTitle>
-                    <p className="basket-store-meta">{titleCaseLabel(shop.address)} · {shop.asOf}</p>
+                    <p className="basket-store-meta">{titleCaseLabel(shop.address)}</p>
                   </CardHeader>
                   <CardContent>
                     <BasketItemRows lines={lines}/>
@@ -211,7 +220,12 @@ export default function ShoppingScreen({ plan, shopping, onChange }: {
               : <p>No additional area estimate available.</p>}
           </details>}
         </>}
-      <footer>PriceCatcher · {priceData.meta.license}
+      <footer>
+        <p className="price-provenance">
+          <span>PriceCatcher · </span>
+          <span>{priceDates.length ? `Prices as of ${priceDates.join(', ')}` : 'Price date unavailable'}</span>
+          <span> · {priceData.meta.license}</span>
+        </p>
         <ul className="source-urls">{priceData.meta.sourceUrls.map(url => <li key={url}><a href={url}>{url}</a></li>)}</ul>
       </footer>
     </div>

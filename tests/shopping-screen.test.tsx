@@ -11,7 +11,7 @@ const shops: PremisePrice[] = [
     address: "LOTUS'S STORES (MALAYSIA) SDN. BHD. LOT 37820 & 11196, MUKIM KAJANG, SAUJANA IMPIAN, 43000 KAJANG, SELANGOR DARUL EHSAN.",
     premiseType: 'Hypermarket',
     asOf: '2026-11-29',
-    items: [{ itemCode: ITEM_ALIASES.oats[0], item: 'QUAKER OATS', unit: '250 G', price: 3 }],
+    items: [{ itemCode: ITEM_ALIASES.oats[0], item: 'OATS', unit: '250 G', price: 3 }],
   },
 ];
 
@@ -66,6 +66,7 @@ it('uses the same sentence-case row and total hierarchy in both basket tabs', ()
     expect(rows).toHaveLength(1);
     expect(rows[0].querySelector('.basket-item-name')).toHaveTextContent('Oats');
     expect(rows[0].querySelector('.basket-item-name')).not.toHaveTextContent('OATS');
+    expect(rows[0].querySelector('.basket-item-product')).toBeNull();
     expect(rows[0].querySelector('.basket-item-quantity')).toHaveTextContent('1 × 250 g');
     expect(rows[0].querySelector('.basket-item-price')).toHaveTextContent('RM 3.00');
     expect(panel.querySelector('.basket-subtotal')).toBeTruthy();
@@ -75,6 +76,8 @@ it('uses the same sentence-case row and total hierarchy in both basket tabs', ()
   expect(document.querySelector('.basket-store-meta')).toHaveTextContent(
     "Lotus'S Stores (Malaysia) Sdn. Bhd. Lot 37820 & 11196, Mukim Kajang, Saujana Impian, 43000 Kajang, Selangor Darul Ehsan.",
   );
+  expect(document.querySelector('.basket-store-meta')).not.toHaveTextContent('2026-11-29');
+  expect(screen.getByText('Prices as of 2026-11-29')).toBeInTheDocument();
   fireEvent.click(screen.getByRole('tab', { name: 'Split basket' }));
   assertRows(screen.getByRole('tabpanel', { name: 'Split basket' }));
   expect(document.querySelector('.basket-tradeoff')).toHaveTextContent(/No savings from splitting|Save RM/);
