@@ -54,12 +54,20 @@ export default function ShoppingScreen({ plan, shopping, onChange }: {
     </div>
     <div ref={result}>
       <h2>Ingredients for this week</h2>
+      <p className="weekly-needs-note">Weekly totals</p>
       <ul className="weekly-needs">{ingredients.map((ingredient, index) => <li key={`${ingredient.name}:${ingredient.unit}:${index}`}>
-         <strong>{ingredient.name}</strong>: {ingredient.quantity} {ingredient.unit}
-         {ingredient.unitConflict
-           ? ` · unit not reconciled (also ${ingredient.incompatibleUnits.join(', ')})`
-           : unknownIngredients.has(ingredient.name.toLowerCase()) ? ' · in recipe · purchase quantity unknown' : ' · to buy'}
-       </li>)}</ul>
+        <div className="ingredient-row">
+          <strong>{ingredient.name}</strong>
+          <span className="ingredient-quantity">{ingredient.quantity} {ingredient.unit}</span>
+        </div>
+        {ingredient.unitConflict
+          ? <span className="ingredient-warning">
+            Units not reconciled: also {ingredient.incompatibleUnits.join(', ')}
+          </span>
+          : unknownIngredients.has(ingredient.name.toLowerCase()) && (
+            <span className="ingredient-note">Purchase quantity unknown</span>
+          )}
+      </li>)}</ul>
       {!ingredients.length ? <p>No ingredients in this saved week. Generate a new week to build a grocery list.</p> :
         !singles.length ? <p>{area ? 'Select shops above to compare prices.' : 'Choose a grocery area to price these ingredients.'}</p> :
         <>

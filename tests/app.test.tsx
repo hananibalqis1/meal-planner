@@ -64,6 +64,18 @@ it('moves area and stores into Shopping, persists selection and never changes th
   click('Back to planner'); expect(loadPlannerState()!.plan).toEqual(original);
 });
 
+it('presents weekly ingredients as a compact scan list without repeated status copy', () => {
+  start();
+  click('Build shopping list');
+
+  const list = document.querySelector('.weekly-needs')!;
+  expect(list.querySelectorAll('strong').length).toBeGreaterThan(0);
+  expect(list.querySelectorAll('.ingredient-quantity').length)
+    .toBe(list.querySelectorAll('li').length);
+  expect(list).not.toHaveTextContent('to buy');
+  expect(screen.getByText('Weekly totals')).toBeInTheDocument();
+});
+
 it('shows the original log until explicitly replacing a legacy week', () => {
   start(); const state = loadPlannerState()!;
   const area = { kind: 'district', state: 'Johor', district: 'Batu Pahat', key: 'Johor|Batu Pahat', label: 'Batu Pahat' };
