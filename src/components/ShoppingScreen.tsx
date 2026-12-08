@@ -162,7 +162,7 @@ export default function ShoppingScreen({ plan, shopping, onChange }: {
                 </Card>)}
               </div>
               {!!missing.length && <p className="basket-unmapped">
-                Unmapped or unavailable in the selected stores: {comparison.unmapped.join(', ')}
+                Unmapped or unavailable in the selected stores: {comparison.unmapped.map(sentenceCaseLabel).join(', ')}
               </p>}
             </section> : <section
               id="split-basket-panel"
@@ -194,7 +194,7 @@ export default function ShoppingScreen({ plan, shopping, onChange }: {
                 <span>{money(splitTotal)}</span>
               </div>
               {!!missing.length && <p className="basket-unmapped">
-                Unmapped or unavailable: {comparison.unmapped.join(', ')}
+                Unmapped or unavailable: {comparison.unmapped.map(sentenceCaseLabel).join(', ')}
               </p>}
             </section>}
           </div>
@@ -204,7 +204,9 @@ export default function ShoppingScreen({ plan, shopping, onChange }: {
             : <p className="basket-tradeoff basket-tradeoff--plain">No selected store prices every ingredient. A full one-trip savings comparison is unavailable.</p>}
           {!!missing.length && <details open={showEstimates} onToggle={e => setEstimates(e.currentTarget.open)}>
             <summary>Area estimates (excluded from comparison)</summary>
-            {estimates.length ? estimates.map(l => <p key={`${l.ingredient}:${l.itemCode}:${l.unit}`}>{l.ingredient}: {l.qty} × {l.unit} — {money(l.lineTotal)} estimated</p>)
+            {estimates.length ? estimates.map(l => <p key={`${l.ingredient}:${l.itemCode}:${l.unit}`}>
+              {sentenceCaseLabel(l.ingredient)}: {l.qty} × {displayUnit(l.unit)} — {money(l.lineTotal)} estimated
+            </p>)
               : <p>No additional area estimate available.</p>}
           </details>}
         </>}

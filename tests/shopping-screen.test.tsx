@@ -76,3 +76,24 @@ it('uses the same sentence-case row and total hierarchy in both basket tabs', ()
   assertRows(screen.getByRole('tabpanel', { name: 'Split basket' }));
   expect(document.querySelector('.basket-tradeoff')).toHaveTextContent(/No savings from splitting|Save RM/);
 });
+
+it('sentence-cases unmapped basket labels at the display boundary', () => {
+  const unmappedPlan: WeekPlan = {
+    ...plan,
+    days: [{
+      ...plan.days[0],
+      meals: [{
+        ...plan.days[0].meals[0],
+        ingredients: [
+          { name: 'oats', grams: 100 },
+          { name: 'TOFU', grams: 100 },
+        ],
+      }],
+    }],
+  };
+  render(<ShoppingScreen plan={unmappedPlan} shopping={shopping} onChange={vi.fn()} />);
+
+  const warning = document.querySelector('.basket-unmapped');
+  expect(warning).toHaveTextContent('Tofu');
+  expect(warning).not.toHaveTextContent('TOFU');
+});
