@@ -837,6 +837,35 @@ a {
 .meal-days [data-cheat], .meal-matrix [data-cheat] { background: #fff8e1; }
 .basket-comparison { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
 .basket-comparison article { overflow-wrap: anywhere; }
+.basket-tab-list {
+  display: flex;
+  gap: 0.5rem;
+  margin: 1rem 0;
+  border-bottom: 1px solid #c8e6c9;
+}
+.basket-tab {
+  padding: 0.5rem 0.75rem;
+  border: 0;
+  border-bottom: 0.25rem solid transparent;
+  background: transparent;
+  color: #52605a;
+  cursor: pointer;
+  font-weight: 700;
+}
+.basket-tab:focus-visible {
+  outline: 2px solid #1b5e20;
+  outline-offset: 2px;
+}
+.basket-tab--active {
+  border-bottom-color: #1b5e20;
+  color: #1b5e20;
+}
+.basket-panel > h2 { margin-top: 0; }
+.basket-store { min-width: 0; }
+.basket-unmapped {
+  margin-top: 0.75rem;
+  color: #6b4f00;
+}
 .weekly-needs-note {
   margin: 0 0 0.75rem;
   color: #52605a;

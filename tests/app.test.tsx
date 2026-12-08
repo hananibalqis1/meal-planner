@@ -76,6 +76,26 @@ it('presents weekly ingredients as a compact scan list without repeated status c
   expect(screen.getByText('Weekly totals')).toBeInTheDocument();
 });
 
+it('separates selected-store comparisons into one-trip and split-basket tabs', () => {
+  start();
+  click('Build shopping list');
+  fireEvent.change(screen.getByLabelText(/search area by postcode/i), { target: { value: 'Batu Pahat' } });
+  fireEvent.click(screen.getByRole('option', { name: /Batu Pahat.*Johor.*District area/ }));
+  const stores = screen.getAllByRole('checkbox');
+  fireEvent.click(stores[0]);
+  fireEvent.click(stores[1]);
+
+  expect(screen.getAllByRole('tab')).toHaveLength(2);
+  expect(screen.getByRole('tab', { name: 'One trip' })).toHaveAttribute('aria-selected', 'true');
+  expect(screen.getByRole('tabpanel', { name: 'One trip' })).toBeVisible();
+  expect(screen.getByRole('tabpanel', { name: 'One trip' }).querySelectorAll('.basket-store'))
+    .toHaveLength(2);
+
+  fireEvent.click(screen.getByRole('tab', { name: 'Split basket' }));
+  expect(screen.getByRole('tabpanel', { name: 'Split basket' })).toBeVisible();
+  expect(screen.queryByRole('tabpanel', { name: 'One trip' })).toBeNull();
+});
+
 it('shows the original log until explicitly replacing a legacy week', () => {
   start(); const state = loadPlannerState()!;
   const area = { kind: 'district', state: 'Johor', district: 'Batu Pahat', key: 'Johor|Batu Pahat', label: 'Batu Pahat' };
