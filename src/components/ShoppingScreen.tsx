@@ -6,6 +6,7 @@ import { compareBaskets, safeBasket } from '../lib/basket';
 import { districtCatalog } from '../lib/catalog';
 import { priceData } from '../lib/price-data';
 import { titleCaseLabel } from '../lib/display';
+import { aggregateWeekIngredients } from '../lib/ingredients';
 import { shopsForArea } from '../lib/shops';
 import type { ShoppingPreferences } from '../lib/storage';
 import type { WeekPlan } from '../lib/types';
@@ -20,8 +21,13 @@ export default function ShoppingScreen({ plan, shopping, onChange }: {
   const { area, selectedCodes } = shopping;
   const shops = useMemo(() => area ? shopsForArea(area) : [], [area]);
   const selected = useMemo(() => shops.filter(s => selectedCodes.includes(s.premiseCode)), [shops, selectedCodes]);
+  const ingredients = useMemo(() => aggregateWeekIngredients(plan), [plan]);
   const comparison = useMemo(() => compareBaskets(plan, selected), [plan, selected]);
-  const { needs, singles, split, splitTotal, cheapest, savings, missing } = comparison;
+  const unknownIngredients = useMemo(
+    () => new Set([...comparison.unknown].map(name => name.trim().toLowerCase())),
+    [comparison.unknown],
+  );
+  const { singles, split, splitTotal, cheapest, savings, missing } = comparison;
   const [showEstimates, setEstimates] = useState(false);
   const estimates = useMemo(() => {
     if (!area || !showEstimates || !missing.length || !selectedCodes.length) return [];
@@ -48,8 +54,13 @@ export default function ShoppingScreen({ plan, shopping, onChange }: {
     </div>
     <div ref={result}>
       <h2>Ingredients for this week</h2>
-      <ul className="weekly-needs">{[...needs].map(([name, grams]) => <li key={name}>{name}: {grams} g {comparison.unknown.has(name) ? 'in recipe · purchase quantity unknown' : 'to buy'}</li>)}</ul>
-      {!needs.size ? <p>No ingredients in this saved week. Generate a new week to build a grocery list.</p> :
+      <ul className="weekly-needs">{ingredients.map((ingredient, index) => <li key={`${ingredient.name}:${ingredient.unit}:${index}`}>
+         <strong>{ingredient.name}</strong>: {ingredient.quantity} {ingredient.unit}
+         {ingredient.unitConflict
+           ? ` · unit not reconciled (also ${ingredient.incompatibleUnits.join(', ')})`
+           : unknownIngredients.has(ingredient.name.toLowerCase()) ? ' · in recipe · purchase quantity unknown' : ' · to buy'}
+       </li>)}</ul>
+      {!ingredients.length ? <p>No ingredients in this saved week. Generate a new week to build a grocery list.</p> :
         !singles.length ? <p>{area ? 'Select shops above to compare prices.' : 'Choose a grocery area to price these ingredients.'}</p> :
         <>
           <div className="basket-comparison">
