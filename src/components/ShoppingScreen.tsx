@@ -6,15 +6,32 @@ import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
 import { compareBaskets, safeBasket } from '../lib/basket';
 import { districtCatalog } from '../lib/catalog';
 import { priceData } from '../lib/price-data';
-import { titleCaseLabel } from '../lib/display';
 import { aggregateWeekIngredients } from '../lib/ingredients';
 import { shopsForArea } from '../lib/shops';
 import type { ShoppingPreferences } from '../lib/storage';
-import type { WeekPlan } from '../lib/types';
+import type { BasketLine, WeekPlan } from '../lib/types';
 import AreaPicker from './AreaPicker';
 import StoreChooser from './StoreChooser';
 
 const money = (n: number) => `RM ${n.toFixed(2)}`;
+const sentenceCaseLabel = (value: string): string => {
+  const normalized = value.trim().toLowerCase();
+  return normalized ? normalized[0].toUpperCase() + normalized.slice(1) : normalized;
+};
+const displayUnit = (value: string): string => value.trim().toLowerCase();
+
+function BasketItemRows({ lines }: { lines: BasketLine[] }) {
+  return <ul className="basket-item-list">
+    {lines.map(line => <li className="basket-item-row" key={`${line.ingredient}:${line.itemCode}:${line.unit}`}>
+      <span className="basket-item-name">
+        {sentenceCaseLabel(line.ingredient)}
+        <small className="basket-item-product">{sentenceCaseLabel(line.item)}</small>
+      </span>
+      <span className="basket-item-quantity">{line.qty} × {displayUnit(line.unit)}</span>
+      <span className="basket-item-price">{money(line.lineTotal)}</span>
+    </li>)}
+  </ul>;
+}
 
 export default function ShoppingScreen({ plan, shopping, onChange }: {
   plan: WeekPlan; shopping: ShoppingPreferences; onChange: (prefs: ShoppingPreferences) => void;
@@ -122,16 +139,26 @@ export default function ShoppingScreen({ plan, shopping, onChange }: {
             >
               <h2>One trip · single-store baskets</h2>
               <div className="basket-comparison">
-                {singles.map(({ shop, missing: gaps, subtotal }) => <Card
+                {singles.map(({ shop, lines, missing: gaps, subtotal }) => <Card
                   className="basket-store"
                   key={shop.premiseCode}
                 >
-                  <CardTitle>{titleCaseLabel(shop.premise)}</CardTitle>
-                  <p>{shop.address} · {shop.asOf}</p>
+                  <CardHeader className="basket-store-header">
+                    <CardTitle>{sentenceCaseLabel(shop.premise)}</CardTitle>
+                    <p className="basket-store-meta">{sentenceCaseLabel(shop.address)} · {shop.asOf}</p>
+                  </CardHeader>
+                  <CardContent>
+                    <BasketItemRows lines={lines}/>
+                    <div className="basket-subtotal">
+                      <span>Subtotal</span>
+                      <span className="basket-subtotal-value">{money(subtotal)}</span>
+                    </div>
                   {cheapest?.shop.premiseCode === shop.premiseCode && !gaps.length &&
-                    <strong>Cheapest complete basket</strong>}
-                  <p>{gaps.length ? 'Priced items only' : 'Total'}: {money(subtotal)}</p>
-                  {!!gaps.length && <p>Missing or unmapped: {gaps.join(', ')}</p>}
+                    <span className="basket-store-badge">Cheapest complete basket</span>}
+                  {!!gaps.length && <p className="basket-store-note">
+                    Missing or unmapped: {gaps.map(sentenceCaseLabel).join(', ')}
+                  </p>}
+                  </CardContent>
                 </Card>)}
               </div>
               {!!missing.length && <p className="basket-unmapped">
@@ -149,24 +176,32 @@ export default function ShoppingScreen({ plan, shopping, onChange }: {
                   className="basket-store"
                   key={shop.premiseCode}
                 >
-                  <CardTitle>{titleCaseLabel(shop.premise)}</CardTitle>
-                  <p>{shop.address} · {shop.asOf}</p>
-                  <ul>{lines.map(line => <li key={`${line.ingredient}:${line.itemCode}:${line.unit}`}>
-                    <strong>{line.ingredient}</strong>: {line.qty} × {line.item} ({line.unit}) at {money(line.unitPrice)} = {money(line.lineTotal)}
-                  </li>)}</ul>
-                  <p>Subtotal: {money(subtotal)}</p>
+                  <CardHeader className="basket-store-header">
+                    <CardTitle>{sentenceCaseLabel(shop.premise)}</CardTitle>
+                    <p className="basket-store-meta">{sentenceCaseLabel(shop.address)} · {shop.asOf}</p>
+                  </CardHeader>
+                  <CardContent>
+                    <BasketItemRows lines={lines}/>
+                    <div className="basket-subtotal">
+                      <span>Subtotal</span>
+                      <span className="basket-subtotal-value">{money(subtotal)}</span>
+                    </div>
+                  </CardContent>
                 </Card>)}
               </div>
-              <p>{missing.length ? 'Priced items only' : 'Split total'}: {money(splitTotal)}</p>
+              <div className="basket-panel-total">
+                <span>{missing.length ? 'Priced items only' : 'Split total'}</span>
+                <span>{money(splitTotal)}</span>
+              </div>
               {!!missing.length && <p className="basket-unmapped">
                 Unmapped or unavailable: {comparison.unmapped.join(', ')}
               </p>}
             </section>}
           </div>
-          {cheapest && savings !== null ? <Card className="p-4"><strong>{savings > 0
-            ? `Save ${money(savings)} by splitting across ${split.length} stores vs. one trip to ${titleCaseLabel(cheapest.shop.premise)}.`
-            : `No savings from splitting. One trip to ${titleCaseLabel(cheapest.shop.premise)} costs the same.`}</strong></Card>
-            : <p>No selected store prices every ingredient. A full one-trip savings comparison is unavailable.</p>}
+          {cheapest && savings !== null ? <Card className="basket-tradeoff"><CardContent><p>{savings > 0
+            ? `Save ${money(savings)} by splitting across ${split.length} stores vs. one trip to ${sentenceCaseLabel(cheapest.shop.premise)}.`
+            : `No savings from splitting. One trip to ${sentenceCaseLabel(cheapest.shop.premise)} costs the same.`}</p></CardContent></Card>
+            : <p className="basket-tradeoff basket-tradeoff--plain">No selected store prices every ingredient. A full one-trip savings comparison is unavailable.</p>}
           {!!missing.length && <details open={showEstimates} onToggle={e => setEstimates(e.currentTarget.open)}>
             <summary>Area estimates (excluded from comparison)</summary>
             {estimates.length ? estimates.map(l => <p key={`${l.ingredient}:${l.itemCode}:${l.unit}`}>{l.ingredient}: {l.qty} × {l.unit} — {money(l.lineTotal)} estimated</p>)
