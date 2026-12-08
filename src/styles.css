@@ -837,7 +837,41 @@ a {
 .meal-days [data-cheat], .meal-matrix [data-cheat] { background: #fff8e1; }
 .basket-comparison { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
 .basket-comparison article { overflow-wrap: anywhere; }
-.weekly-needs { columns: 2; }
+.weekly-needs-note {
+  margin: 0 0 0.75rem;
+  color: #52605a;
+  font-size: 0.9rem;
+}
+.weekly-needs {
+  columns: 2;
+  column-gap: 2rem;
+  padding-left: 1.25rem;
+}
+.weekly-needs li {
+  break-inside: avoid;
+  margin-bottom: 0.5rem;
+  padding: 0.25rem 0 0.75rem;
+  border-bottom: 1px solid #e3eee6;
+}
+.ingredient-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.ingredient-quantity {
+  color: #26352d;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.ingredient-warning,
+.ingredient-note {
+  display: block;
+  margin-top: 0.25rem;
+  color: #6b4f00;
+  font-size: 0.85rem;
+}
+.ingredient-note { color: #52605a; }
 @media screen and (max-width: 48rem) {
   .meal-matrix { display: none; }
   .meal-days { display: grid; }
