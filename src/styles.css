@@ -837,6 +837,136 @@ a {
 .meal-days [data-cheat], .meal-matrix [data-cheat] { background: #fff8e1; }
 .basket-comparison { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
 .basket-comparison article { overflow-wrap: anywhere; }
+.basket-tab-list {
+  display: flex;
+  gap: 0.5rem;
+  margin: 1rem 0;
+  border-bottom: 1px solid #c8e6c9;
+}
+.basket-tab {
+  padding: 0.5rem 0.75rem;
+  border: 0;
+  border-bottom: 0.25rem solid transparent;
+  background: transparent;
+  color: #52605a;
+  cursor: pointer;
+  font-weight: 700;
+}
+.basket-tab:focus-visible {
+  outline: 2px solid #1b5e20;
+  outline-offset: 2px;
+}
+.basket-tab--active {
+  border-bottom-color: #1b5e20;
+  color: #1b5e20;
+}
+.basket-panel > h2 { margin-top: 0; }
+.basket-store {
+  min-width: 0;
+  overflow: hidden;
+}
+.basket-store-header {
+  gap: 0.25rem;
+  border-bottom: 1px solid #e3eee6;
+}
+.basket-store-meta {
+  margin: 0;
+  color: #52605a;
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+.basket-item-list {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.basket-item-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: start;
+  gap: 0.75rem;
+  min-width: 0;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid #e3eee6;
+}
+.basket-item-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.basket-item-product {
+  display: block;
+  margin-top: 0.25rem;
+  color: #52605a;
+  font-size: 0.8125rem;
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+.basket-item-quantity {
+  color: #52605a;
+  white-space: nowrap;
+}
+.basket-item-price {
+  color: #26352d;
+  text-align: right;
+  white-space: nowrap;
+}
+.basket-subtotal,
+.basket-panel-total {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.basket-subtotal {
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 2px solid #c8e6c9;
+  font-size: 1.05rem;
+  color: #26352d;
+}
+.basket-subtotal-value,
+.basket-panel-total > span:last-child {
+  color: #1b5e20;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.basket-store-badge {
+  display: inline-block;
+  margin-top: 0.75rem;
+  padding: 0.25rem 0.5rem;
+  border-radius: 999px;
+  background: #e8f5e9;
+  color: #1b5e20;
+  font-size: 0.8125rem;
+}
+.basket-store-note {
+  margin: 0.75rem 0 0;
+  color: #6b4f00;
+  overflow-wrap: anywhere;
+}
+.basket-panel-total {
+  margin-top: 1rem;
+  padding: 0.75rem 0;
+  border-top: 2px solid #c8e6c9;
+  font-size: 1.1rem;
+  color: #26352d;
+}
+.basket-unmapped {
+  margin-top: 0.75rem;
+  color: #6b4f00;
+}
+.basket-tradeoff {
+  margin-top: 1rem;
+  border-left: 4px solid #1b5e20;
+  background: #f1f8e9;
+}
+.basket-tradeoff p { margin: 0; }
+.basket-tradeoff--plain {
+  padding: 0.75rem 1rem;
+  overflow-wrap: anywhere;
+}
 .weekly-needs-note {
   margin: 0 0 0.75rem;
   color: #52605a;
@@ -876,6 +1006,15 @@ a {
   .meal-matrix { display: none; }
   .meal-days { display: grid; }
   .basket-comparison { grid-template-columns: minmax(0, 1fr); }
+  .basket-item-row {
+    grid-template-columns: 1fr;
+    gap: 0.25rem;
+  }
+  .basket-item-name { white-space: normal; }
+  .basket-item-price {
+    text-align: left;
+    white-space: normal;
+  }
   .weekly-needs { columns: 1; }
 }
 @media print {

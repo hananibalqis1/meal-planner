@@ -110,9 +110,45 @@ it('compares actual pack cost and never ranks an incomplete single store', () =>
   expect(noStores.savings).toBeNull();
 });
 
+it('reports every unmapped ingredient once and excludes it from both totals', () => {
+  const plan = planWith([[ing('not-in-the-nutrition-table', 100), ing('tofu', 100), ing('oats', 100)]]);
+  const shop = premise(1, 'A', [item(ITEM_ALIASES.oats[0], 'Oats', '1 kg', 10)]);
+  const result = compareBaskets(plan, [shop]);
+
+  expect(result.unmapped).toEqual(['not-in-the-nutrition-table', 'tofu']);
+  expect(result.splitTotal).toBe(10);
+  expect(result.singles[0].subtotal).toBe(10);
+  expect(result.singles[0].lines.map(line => line.ingredient)).toEqual(['oats']);
+});
+
+it('recomputes aggregated weekly quantities when the plan changes', () => {
+  const shop = premise(1, 'A', [item(ITEM_ALIASES.oats[0], 'Oats', '250 g', 3)]);
+  const first = compareBaskets(planWith([[ing('oats', 100)]]), [shop]);
+  const second = compareBaskets(planWith([[ing('oats', 400)]]), [shop]);
+
+  expect(first.splitTotal).toBe(3);
+  expect(second.splitTotal).toBe(6);
+});
+
+it('uses stable premise and item-code tie-breakers for equal prices', () => {
+  const riceCode = ITEM_ALIASES.rice[0];
+  const alternateRiceCode = ITEM_ALIASES.rice[1];
+  const first = premise(2, 'B', [
+    item(riceCode, 'Rice', '1 kg', 5),
+    item(alternateRiceCode, 'Rice alternate', '1 kg', 5),
+  ]);
+  const second = premise(1, 'A', [item(riceCode, 'Rice', '1 kg', 5)]);
+  const result = compareBaskets(planWith([[ing('rice', 500)]]), [first, second]);
+
+  expect(result.split[0].shop.premiseCode).toBe(1);
+  expect(result.split[0].lines[0].itemCode).toBe(riceCode);
+  expect(result.cheapest?.shop.premiseCode).toBe(1);
+});
+
 it('retains an unknown legacy ingredient without pricing it or dropping it from coverage', () => {
   const result = compareBaskets(planWith([[ing('retired ingredient', 123)]]), []);
   expect(result.missing).toEqual(['retired ingredient']);
+  expect(result.unmapped).toEqual(['retired ingredient']);
   expect(result.savings).toBeNull();
 });
 

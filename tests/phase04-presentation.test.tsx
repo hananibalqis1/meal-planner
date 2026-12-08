@@ -165,4 +165,22 @@ describe('04-04-02 presentation and long-text backstop', () => {
     expect(mobile).toMatch(/th\[scope='row'\][^{]*\{[^}]*position: static/);
     expect(mobile).toMatch(/td::before\s*\{[^}]*content: attr\(data-label\)/);
   });
+
+  it('keeps comparison rows aligned and totals visually separated', () => {
+    expect(ruleBody('.basket-item-row')).toContain('grid-template-columns: minmax(0, 1fr) auto auto');
+    expect(ruleBody('.basket-item-row')).toContain('min-width: 0');
+    expect(ruleBody('.basket-item-price')).toContain('text-align: right');
+    expect(ruleBody('.basket-item-name')).toContain('overflow-wrap: anywhere');
+    expect(ruleBody('.basket-store')).toContain('overflow: hidden');
+    expect(ruleBody('.basket-subtotal')).toContain('border-top: 2px solid');
+    expect(ruleBody('.basket-subtotal')).toContain('font-size: 1.05rem');
+    expect(ruleBody('.basket-tradeoff')).toContain('border-left: 4px solid');
+  });
+
+  it('stacks basket rows and keeps long values wrapping on narrow screens', () => {
+    const mobile = css.slice(css.lastIndexOf('@media screen and (max-width: 48rem)'));
+    expect(mobile).toMatch(/\.basket-item-row\s*\{[^}]*grid-template-columns:\s*1fr/);
+    expect(mobile).toMatch(/\.basket-item-price\s*\{[^}]*text-align:\s*left/);
+    expect(mobile).toMatch(/\.basket-item-name\s*\{[^}]*white-space:\s*normal/);
+  });
 });

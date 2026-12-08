@@ -1,7 +1,11 @@
 import { ITEM_ALIASES } from '../data/item-aliases';
 import { nutrition } from '../data/nutrition';
+import { aggregateWeekIngredients } from './ingredients';
 import { purchaseGrams } from './nutrition';
 import { packGrams } from './packs';
+import type {
+  AggregatedIngredient,
+} from './ingredients';
 import type {
   Basket, BasketLine, DistrictCatalog, EstimateSource, PremisePrice, StoreBasket, WeekPlan,
 } from './types';
@@ -61,19 +65,59 @@ function lowestSpend(name: string, offers: Offer[], need: number): Choice | null
   return null;
 }
 
-export function compareBaskets(plan: WeekPlan, selected: PremisePrice[]) {
-  const needs = recipeAmounts(plan);
+export interface BasketComparison {
+  needs: Map<string, number>;
+  unknown: Set<string>;
+  unmapped: string[];
+  singles: {
+    shop: PremisePrice;
+    lines: BasketLine[];
+    missing: string[];
+    subtotal: number;
+  }[];
+  split: { shop: PremisePrice; lines: BasketLine[]; subtotal: number }[];
+  missing: string[];
+  splitTotal: number;
+  cheapest: {
+    shop: PremisePrice;
+    lines: BasketLine[];
+    missing: string[];
+    subtotal: number;
+  } | null;
+  savings: number | null;
+}
+
+const aggregateGrams = (ingredient: AggregatedIngredient): number | null => {
+  if (ingredient.unitConflict) return null;
+  if (ingredient.unit === 'g') return ingredient.quantity;
+  if (ingredient.unit === 'kg') return ingredient.quantity * 1000;
+  return null;
+};
+
+function compareAggregatedBaskets(
+  ingredients: readonly AggregatedIngredient[],
+  selected: PremisePrice[],
+): BasketComparison {
+  const needs = new Map<string, number>();
   const unknown = new Set<string>();
-  for (const [name, grams] of needs) {
-    if (Object.hasOwn(nutrition, name)) needs.set(name, purchaseGrams(name, grams));
-    else unknown.add(name);
+  const unmapped = new Set<string>();
+  for (const ingredient of ingredients) {
+    const name = ingredient.name.trim().toLowerCase();
+    const grams = aggregateGrams(ingredient);
+    if (grams === null || !Object.hasOwn(nutrition, name)) {
+      unknown.add(name);
+      unmapped.add(name);
+      continue;
+    }
+    needs.set(name, (needs.get(name) ?? 0) + purchaseGrams(name, grams));
   }
   const offers = collectOffers(selected, needs);
   const singles = selected.map(shop => ({
     shop, lines: [] as BasketLine[], missing: [] as string[], subtotal: 0,
   }));
   const split = selected.map(shop => ({ shop, lines: [] as BasketLine[], subtotal: 0 }));
-  const missing: string[] = [];
+  const missing: string[] = [...unknown];
+  for (const store of singles) store.missing.push(...unknown);
   for (const [name, grams] of needs) {
     let best: Assignment | null = null;
     for (const [i, store] of singles.entries()) {
@@ -81,18 +125,27 @@ export function compareBaskets(plan: WeekPlan, selected: PremisePrice[]) {
       if (!choice) { store.missing.push(name); continue; }
       store.lines.push(...choice.lines);
       store.subtotal = round2(store.subtotal + choice.total);
-      if (!best || choice.total < best.choice.total) best = { storeIndex: i, choice };
+      if (!best ||
+          choice.total < best.choice.total - EPSILON ||
+          (Math.abs(choice.total - best.choice.total) <= EPSILON &&
+            store.shop.premiseCode < singles[best.storeIndex].shop.premiseCode)) {
+        best = { storeIndex: i, choice };
+      }
     }
     if (best) {
       const store = split[best.storeIndex];
       store.lines.push(...best.choice.lines);
       store.subtotal = round2(store.subtotal + best.choice.total);
-    } else missing.push(name);
+    } else {
+      missing.push(name);
+      unmapped.add(name);
+    }
   }
   const cheapest = singles.filter(s => needs.size && !s.missing.length)
-    .sort((a, b) => a.subtotal - b.subtotal)[0] ?? null;
+    .sort((a, b) => a.subtotal - b.subtotal || a.shop.premiseCode - b.shop.premiseCode)[0] ?? null;
   const splitTotal = round2(split.reduce((n, s) => n + s.subtotal, 0));
-  return { needs, unknown, singles, split: split.filter(s => s.lines.length), missing, splitTotal, cheapest,
+  return { needs, unknown, unmapped: [...unmapped].sort(), singles,
+    split: split.filter(s => s.lines.length), missing, splitTotal, cheapest,
     savings: cheapest && !missing.length ? round2(cheapest.subtotal - splitTotal) : null };
 }
 
@@ -112,7 +165,11 @@ function emptyBasket(sourceNote: string): Basket {
   };
 }
 
-/** Ingredient grams summed over the whole week, converted to purchase grams. */
+export function compareBaskets(plan: WeekPlan, selected: PremisePrice[]): BasketComparison {
+  return compareAggregatedBaskets(aggregateWeekIngredients(plan), selected);
+}
+
+/** Ingredient grams summed over the whole week for the persisted basket flow. */
 function recipeAmounts(plan: WeekPlan): Map<string, number> {
   const needs = new Map<string, number>();
   for (const day of plan.days) {
@@ -167,6 +224,9 @@ function collectOffers(premises: PremisePrice[], needs: Map<string, number>): Ma
         });
         offers.set(name, list);
       }
+    }
+    for (const list of offers.values()) {
+      list.sort((a, b) => a.price - b.price || a.grams - b.grams || a.code - b.code);
     }
     return offers;
   });
