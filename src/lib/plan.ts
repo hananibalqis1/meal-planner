@@ -215,7 +215,12 @@ function scaleDay(
     for (const breakfast of breakfasts) {
       for (const lunch of lunches) {
         for (const dinner of dinners) {
-          for (const supper of suppers) {
+          const mainTotal = breakfast.kcal + lunch.kcal + dinner.kcal;
+          const noSupper = template[3] !== null && mainTotal >= target;
+          const supperOptions = noSupper
+            ? [{ factor: 0, ingredients: [], kcal: 0 }]
+            : suppers;
+          for (const supper of supperOptions) {
             const total = breakfast.kcal + lunch.kcal + dinner.kcal + supper.kcal;
             if (cap && supper.kcal > Math.floor(total * SUPPER_CAP)) continue;
             const deviation = Math.abs(total - target);
@@ -240,8 +245,10 @@ function scaleDay(
                   { slot: 'dinner', recipeId: template[2]?.id ?? 'unavailable',
                     name: template[2]?.name ?? 'No priced recipe available',
                     kcal: dinner.kcal, ingredients: dinner.ingredients },
-                  { slot: 'supper', recipeId: template[3]?.id ?? 'unavailable',
-                    name: template[3]?.name ?? 'No priced recipe available',
+                  { slot: 'supper',
+                    recipeId: supper.factor === 0 ? 'no-supper' : template[3]?.id ?? 'unavailable',
+                    name: supper.factor === 0 ? 'No supper planned'
+                      : template[3]?.name ?? 'No priced recipe available',
                     kcal: supper.kcal, ingredients: supper.ingredients },
                 ],
                 total,

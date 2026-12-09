@@ -1,6 +1,6 @@
 /**
  * Canonical recipe ingredient -> priced item codes. Every code below is taken
- * verbatim from src/data/generated/prices.json (the 132-code snapshot); no
+ * verbatim from src/data/generated/prices.json; no
  * unpriced catalogue item is referenced. One ingredient has several codes
  * because each item code carries exactly one pack size.
  */
@@ -18,6 +18,7 @@ export const ITEM_ALIASES: Record<string, number[]> = {
   'mutton': [9, 10, 11, 1367, 1369],
   'milk': [224, 1960],
   'low-fat yogurt': [1955, 2020],
+  'peanut butter': [1144, 1606],
 
   'rice': [904, 992, 1445, 1491, 1492, 1582, 1583, 1825, 1826, 1832, 2068],
   'rice vermicelli': [1584, 1585, 2003],

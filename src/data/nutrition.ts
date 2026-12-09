@@ -47,6 +47,9 @@ export const nutrition: Record<string, NutritionEntry> = {
   'low-fat yogurt': { kcalPer100g: 60, source: `${STANDARD}; low-fat flavoured yogurt` },
   'tofu': { kcalPer100g: 80, source: `${STANDARD}; plain tofu (no priced item code in snapshot)` },
   'tempeh': { kcalPer100g: 193, source: `${STANDARD}; tempeh (no priced item code in snapshot)` },
+  'wholemeal bread': { kcalPer100g: 247, source: `${STANDARD}; wholemeal sandwich bread` },
+  'peanut butter': { kcalPer100g: 588, source: `${STANDARD}; smooth peanut butter` },
+  'capati': { kcalPer100g: 300, source: `${STANDARD}; plain chapati/capati` },
 
   // Carbohydrates and fats
   'rice': {

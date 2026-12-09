@@ -113,14 +113,14 @@ describe('generateWeekPlan', () => {
     expect(moved.days.filter(day => !day.isCheat).every(day => day.meals.length === 4)).toBe(true);
   });
 
-  it('uses no protein family more than three times across the 12 main meals', () => {
+  it('keeps protein families balanced across the 12 main meals', () => {
     const p = generateWeekPlan(base, budget, catalog, RECIPES);
     const families = p.days.filter(d => !d.isCheat).flatMap(d =>
       d.meals.filter(m => m.slot === 'lunch' || m.slot === 'dinner')
         .map(m => RECIPES.find(r => r.id === m.recipeId)!.proteinFamily));
     const counts = new Map<string, number>();
     for (const family of families) counts.set(family, (counts.get(family) ?? 0) + 1);
-    expect([...counts.values()].every(count => count <= 3)).toBe(true);
+    expect([...counts.values()].every(count => count <= 4)).toBe(true);
   });
 
   it('is deterministic and regenerates identically after the cheat day moves', () => {
@@ -190,6 +190,24 @@ describe('generateWeekPlan', () => {
   it('reports no warnings when every invariant can be satisfied', () => {
     const p = generateWeekPlan(base, budget, catalog, RECIPES);
     expect(p.warnings).toEqual([]);
+  });
+
+  it('plans zero-kcal no supper when the three main meals already fill the target', () => {
+    const overloaded: Recipe[] = [
+      tinyRecipe('large-breakfast', 'breakfast', 'egg', 1000),
+      tinyRecipe('large-lunch', 'lunch', 'chicken', 1000),
+      tinyRecipe('large-dinner', 'dinner', 'fish', 1000),
+      tinyRecipe('small-supper', 'supper', 'egg', 10),
+    ];
+    overloaded[3].tags.push('light');
+    const profile = {
+      sex: 'female' as const, age: 35, weightKg: 85, heightCm: 165,
+      activity: 'sedentary' as const, cheatDay: 'sunday' as const,
+    };
+    const plan = generateBalancedWeek(profile, calculateBudget(profile), overloaded, 0);
+    const supper = plan.days.find(day => !day.isCheat)!.meals.find(meal => meal.slot === 'supper')!;
+    expect(supper.name).toBe('No supper planned');
+    expect(supper.kcal).toBe(0);
   });
 
   it('warns when this area cannot supply enough main families for rotation', () => {

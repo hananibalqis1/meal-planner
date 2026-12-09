@@ -41,6 +41,7 @@ const RECIPE_ITEM_PATTERNS = [
   'SUSU SEGAR', 'YOGURT',
   'BERAS (?:SUPER|CAP|BASMATHI|PULUT)',
   'BIHUN KERING', 'MEE KUNING', 'ROTI SANDWICH',
+  'ROTI WHOLEMEAL', 'MENTEGA KACANG', 'CAPATI',
   'UBI KENTANG', 'QUAKER OATS',
   'MINYAK (?:JAGUNG|MASAK|TULEN)',
   'KANGKUNG', 'BAYAM', 'BROKOLI', 'KUBIS', 'LOBAK',
@@ -144,7 +145,10 @@ function buildSnapshot({ inputDir, windowDays }) {
       continue;
     }
     if (DENIED_ITEM.test(name)) { stats.deniedItems += 1; continue; }
-    if (SERVING_UNIT.test(unit)) { stats.servingItems += 1; continue; }
+    if (SERVING_UNIT.test(unit) && !/^CAPATI$/i.test(name)) {
+      stats.servingItems += 1;
+      continue;
+    }
     if (!RECIPE_ITEM.test(name)) { stats.nonRecipeItems += 1; continue; }
     items.set(code, { itemCode: Number(code), item: name, unit });
   }
