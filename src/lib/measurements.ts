@@ -42,6 +42,21 @@ const HOUSEHOLD_MEASURES: Record<string, HouseholdMeasure[]> = {
   'dragon fruit': [{ grams: 150, singular: 'cup dragon fruit', plural: 'cups dragon fruit' }],
 };
 
+const IRREGULAR_PORTIONS: Record<string, (grams: number) => string> = {
+  'chicken breast': grams => `${Math.max(1, Math.round(grams / 150))} palm-sized ` +
+    `piece${grams > 225 ? 's' : ''}`,
+  'chicken thigh': grams => `${Math.max(1, Math.round(grams / 100))} chicken thigh` +
+    `${grams > 150 ? 's' : ''}`,
+  'ikan bawal': () => '1 fish fillet',
+  'ikan kembung': () => '1 fish fillet',
+  'ikan cencaru': () => '1 fish fillet',
+  'ikan selayang': () => '1 fish fillet',
+  'ikan merah': () => '1 fish fillet',
+  prawn: grams => grams > 120 ? '2 handfuls of prawns' : 'a handful of prawns',
+  tofu: grams => grams > 120 ? '4–6 slices tofu' : '2–3 slices tofu',
+  tempeh: grams => grams > 120 ? '4–6 slices tempeh' : '2–3 slices tempeh',
+};
+
 const FRACTIONS: Array<{ value: number; label: string }> = [
   { value: 0.25, label: '¼' },
   { value: 1 / 3, label: '⅓' },
@@ -74,8 +89,11 @@ function closestFraction(
 }
 
 export function formatIngredientMeasure(name: string, grams: number): string {
+  const irregular = IRREGULAR_PORTIONS[name];
+  if (irregular) return irregular(grams);
+
   const measures = HOUSEHOLD_MEASURES[name];
-  if (!measures || grams <= 0) return `a small portion of ${name}`;
+  if (!measures || grams <= 0) return `a palm-sized portion of ${name}`;
 
   const candidates = measures
     .map(measure => ({ measure, quantity: grams / measure.grams }))
@@ -96,7 +114,7 @@ export function formatIngredientMeasure(name: string, grams: number): string {
     );
 
   const best = candidates[0];
-  if (!best) return `a small portion of ${name}`;
+  if (!best) return `a palm-sized portion of ${name}`;
 
   const unit = best.fraction.value <= 1 ? best.measure.singular : best.measure.plural;
   return `${best.fraction.label} ${unit}`;
