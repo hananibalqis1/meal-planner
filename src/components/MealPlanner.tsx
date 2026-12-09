@@ -24,8 +24,8 @@ function Meal({
   return meal ? <>
     <span>{meal.name}</span>
     <small className="text-muted-foreground">{meal.kcal} kcal</small>
-    <Button type="button" variant="ghost" size="sm"
-      className="mt-1 h-auto px-0 text-left text-xs text-primary"
+    <Button type="button" variant="tertiary" size="sm"
+      className="mt-1 h-auto px-0 text-left text-xs"
       onClick={event => onViewIngredients(meal, event.currentTarget)}>
       View ingredients
     </Button>

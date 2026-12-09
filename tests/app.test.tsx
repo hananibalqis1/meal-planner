@@ -50,6 +50,8 @@ it('opens a meal ingredient panel with amounts and calories', async () => {
   start();
   const meal = loadPlannerState()!.plan.days[0].meals[0];
   const trigger = screen.getAllByRole('button', { name: 'View ingredients' })[0];
+  expect(trigger).toHaveClass('hover:underline');
+  expect(trigger).not.toHaveClass('hover:bg-secondary');
 
   await user.click(trigger);
 
