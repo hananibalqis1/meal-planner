@@ -45,6 +45,29 @@ it('leaves the balanced cheat-day column empty', () => {
   expect(cheatRow).toHaveTextContent('Cheat day');
 });
 
+it('opens a meal ingredient panel with amounts and calories', async () => {
+  const user = userEvent.setup();
+  start();
+  const meal = loadPlannerState()!.plan.days[0].meals[0];
+  const trigger = screen.getAllByRole('button', { name: 'View ingredients' })[0];
+
+  await user.click(trigger);
+
+  const panel = screen.getByRole('dialog', { name: meal.name });
+  expect(panel).toHaveTextContent(`${meal.kcal} kcal`);
+  expect(panel).toHaveTextContent(meal.ingredients[0].name);
+  expect(panel).toHaveTextContent(`${meal.ingredients[0].grams} g`);
+  expect(screen.getByRole('button', { name: 'Close ingredients' })).toBeInTheDocument();
+
+  await user.click(screen.getByRole('button', { name: 'Close ingredients' }));
+  expect(screen.queryByRole('dialog', { name: meal.name })).toBeNull();
+
+  await user.click(trigger);
+  await user.keyboard('{Escape}');
+  expect(screen.queryByRole('dialog', { name: meal.name })).toBeNull();
+  expect(trigger).toHaveFocus();
+});
+
 it('moves area and stores into Shopping, persists selection and never changes the week', () => {
   start(); const original = loadPlannerState()!.plan;
   click('Build shopping list');
