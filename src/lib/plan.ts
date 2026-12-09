@@ -61,6 +61,14 @@ function eligible(recipes: Recipe[], slot: MealSlot, catalog: DistrictCatalog): 
   );
 }
 
+function isNoodleRecipe(recipe: Recipe): boolean {
+  return recipe.ingredients.some(ingredient => /noodles|vermicelli/i.test(ingredient.name));
+}
+
+function isRiceBased(recipe: Recipe | null): boolean {
+  return recipe?.ingredients.some(ingredient => ingredient.name === 'rice') ?? false;
+}
+
 /**
  * Backtracking keeps the 12 lunches/dinners rotation-safe: no family adjacent
  * to itself and no family used more than three times, when the catalogue can
@@ -72,6 +80,7 @@ function chooseMains(
   offset: number,
   warnings: string[],
   days = 6,
+  avoidRiceDouble = false,
 ): (Recipe | null)[] {
   const slots: MealSlot[] = Array.from(
     { length: days * 2 },
@@ -99,10 +108,14 @@ function chooseMains(
     }
 
     const ordered = pool.map((_, i) => pool[wrap(offset + index * 3 + i, pool.length)]);
-    const different = ordered.filter(recipe => recipe.proteinFamily !== last);
+    const allowed = avoidRiceDouble && index % 2 === 1 && isRiceBased(picked[index - 1]!)
+      ? ordered.filter(recipe => !isRiceBased(recipe))
+      : ordered;
+    const candidates = allowed.length ? allowed : ordered;
+    const different = candidates.filter(recipe => recipe.proteinFamily !== last);
     const withinCap = different.filter(recipe => (counts.get(recipe.proteinFamily) ?? 0) < 3);
     const overCap = different.filter(recipe => (counts.get(recipe.proteinFamily) ?? 0) >= 3);
-    const adjacent = ordered.filter(recipe => recipe.proteinFamily === last);
+    const adjacent = candidates.filter(recipe => recipe.proteinFamily === last);
 
     for (const recipe of [...withinCap, ...overCap, ...adjacent]) {
       const family = recipe.proteinFamily;
@@ -146,13 +159,17 @@ function chooseMains(
         continue;
       }
       const ordered = pool.map((_, i) => pool[wrap(offset + index * 3 + i, pool.length)]);
+      const allowed = avoidRiceDouble && index % 2 === 1 && isRiceBased(picked[index - 1]!)
+        ? ordered.filter(recipe => !isRiceBased(recipe))
+        : ordered;
+      const candidates = allowed.length ? allowed : ordered;
       // Keep the 3-use cap wherever the catalogue can actually support it.
       const recipe =
-        ordered.find(candidate =>
+        candidates.find(candidate =>
           candidate.proteinFamily !== last && (counts.get(candidate.proteinFamily) ?? 0) < 3,
         ) ??
-        ordered.find(candidate => candidate.proteinFamily !== last) ??
-        ordered[0];
+        candidates.find(candidate => candidate.proteinFamily !== last) ??
+        candidates[0];
       picked.push(recipe);
       last = recipe.proteinFamily;
       counts.set(recipe.proteinFamily, (counts.get(recipe.proteinFamily) ?? 0) + 1);
@@ -274,7 +291,8 @@ export function generateBalancedWeek(
   profile: HealthProfile, budget: Budget, recipes: Recipe[], seed: number,
 ): WeekPlan {
   const pools = Object.fromEntries(SLOTS.map(slot => [slot, recipes.filter(r =>
-    r.ingredients.length && r.slots.includes(slot) && (slot !== 'supper' || r.tags.includes('light')),
+    r.ingredients.length && !isNoodleRecipe(r) && r.slots.includes(slot) &&
+      (slot !== 'supper' || r.tags.includes('light')),
   )])) as Record<MealSlot, Recipe[]>;
   const warnings = SLOTS.filter(slot => !pools[slot].length).map(slot => `No eligible ${slot} recipe.`);
   const remaining = budget.weeklyBudget - budget.cheatLimit;
@@ -282,9 +300,10 @@ export function generateBalancedWeek(
   const variation = Math.min(average * 0.016, Math.max(0, (average - budget.floor - 3) / 3));
   let best: PlannedDay[] = [];
   let bestScore = Infinity;
+  let bestReuseScore = Infinity;
   for (let variant = 0; variant < MAX_VARIANTS; variant++) {
     const offset = seed + variant;
-    const mains = chooseMains(pools, offset, [], 7);
+    const mains = chooseMains(pools, offset, [], 7, true);
     const templates = buildVariants(pools, mains, offset, 7);
     let regularCount = 0;
     let residual = 0;
@@ -321,8 +340,15 @@ export function generateBalancedWeek(
     const score = misses.filter(e => e > 0.01).length * 100 +
       regular.filter(v => v < budget.floor).length * 10 +
       Number(spread < average * 0.05) + Math.max(...misses);
-    if (score < bestScore) { best = days; bestScore = score; }
-    if (score <= 0.01) break;
+    const reuseScore = ingredientReuseScore(days);
+    if (
+      score < bestScore - 1e-9 ||
+      (Math.abs(score - bestScore) <= 1e-9 && reuseScore < bestReuseScore)
+    ) {
+      best = days;
+      bestScore = score;
+      bestReuseScore = reuseScore;
+    }
   }
   const regular = best.filter(d => !d.isCheat);
   const hasMeals = regular.some(day => day.meals.length > 0);

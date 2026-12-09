@@ -230,6 +230,15 @@ describe('generateWeekPlan', () => {
     expect(expanded.targetMiss).toBeNull();
   });
 
+  it('does not plan noodles or more than one rice-based main meal per day', () => {
+    const expanded = generateBalancedWeek(base, calculateBudget(base), RECIPES, 17);
+    for (const day of expanded.days.filter(candidate => !candidate.isCheat)) {
+      const names = day.meals.flatMap(meal => meal.ingredients.map(ingredient => ingredient.name));
+      expect(names.some(name => /noodles|vermicelli/i.test(name))).toBe(false);
+      expect(names.filter(name => name === 'rice').length).toBeLessThanOrEqual(1);
+    }
+  });
+
   it('never plans a deficit when maintenance applies', () => {
     const profile = { ...base, weightKg: 22 * 1.75 * 1.75 };
     const maintenanceBudget = calculateBudget(profile);
