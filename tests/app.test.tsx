@@ -45,7 +45,8 @@ it('leaves the balanced cheat-day column empty', () => {
   expect(cheatRow).toHaveTextContent('Cheat day');
   expect(cheatRow).toHaveTextContent('Eat whatever you want, but please control your portion.');
   expect(cheatRow).not.toHaveTextContent('no meals planned');
-  expect(screen.getAllByText(/You may not need supper today/i).length).toBeGreaterThan(0);
+  expect(screen.getAllByText('Supper optional if you’re full.').length).toBeGreaterThan(0);
+  expect(screen.queryByText(/You may not need supper today/i)).toBeNull();
 });
 
 it('opens a meal ingredient panel with amounts and calories', async () => {

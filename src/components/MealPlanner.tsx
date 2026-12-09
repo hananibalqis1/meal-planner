@@ -34,7 +34,7 @@ function Meal({
         View ingredients
       </Button>}
     {slot === 'supper' && supperOptional && !noSupper &&
-      <small className="text-muted-foreground">You may not need supper today if you are satisfied after your main meals.</small>}
+      <small className="text-muted-foreground">Supper optional if you’re full.</small>}
   </> : <>—</>;
 }
 
