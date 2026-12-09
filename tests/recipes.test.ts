@@ -60,10 +60,10 @@ describe('light supper template data', () => {
 
 describe('approved meal catalogue', () => {
   it('contains the agreed breakfast, lunch, dinner and supper counts', () => {
-    expect(RECIPES.filter(recipe => recipe.slots.includes('breakfast'))).toHaveLength(12);
-    expect(RECIPES.filter(recipe => recipe.slots.includes('lunch'))).toHaveLength(10);
+    expect(RECIPES.filter(recipe => recipe.slots.includes('breakfast'))).toHaveLength(10);
+    expect(RECIPES.filter(recipe => recipe.slots.includes('lunch'))).toHaveLength(9);
     expect(RECIPES.filter(recipe => recipe.slots.includes('dinner'))).toHaveLength(16);
-    expect(RECIPES.filter(recipe => recipe.slots.includes('supper'))).toHaveLength(12);
+    expect(RECIPES.filter(recipe => recipe.slots.includes('supper'))).toHaveLength(15);
   });
 
   it('includes the approved named meals and avoids the removed noodle meals', () => {
@@ -84,6 +84,23 @@ describe('approved meal catalogue', () => {
     }
     expect([...names].some(name => /bihun|noodle/i.test(name) && /breakfast|lunch/i.test(name)))
       .toBe(false);
+  });
+
+  it('removes near-duplicate meal templates', () => {
+    const ids = new Set(RECIPES.map(recipe => recipe.id));
+    expect(ids).not.toContain('sardine-tomato-potato-breakfast');
+    expect(ids).not.toContain('potato-egg-vegetable-bowl');
+    expect(ids).not.toContain('lunch-chicken-rice-bowl');
+  });
+
+  it('offers at least two fruit-only supper choices', () => {
+    const fruitOnly = suppers.filter(recipe =>
+      recipe.ingredients.every(ingredient =>
+        ['banana', 'papaya', 'watermelon', 'pineapple', 'grapes', 'guava', 'dragon fruit']
+          .includes(ingredient.name),
+      ),
+    );
+    expect(fruitOnly.length).toBeGreaterThanOrEqual(2);
   });
 
   it('derives every meal calorie value from its ingredient quantities', () => {
