@@ -3,7 +3,7 @@ import { Badge } from './ui/badge';
 import { Card } from './ui/card';
 import { Input } from './ui/input';
 import { Label } from './ui/label';
-import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from './ui/table';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './ui/table';
 
 const slots: MealSlot[] = ['breakfast', 'lunch', 'dinner', 'supper'];
 const titleCaseLabel = (word: string) => word[0].toUpperCase() + word.slice(1);
@@ -28,11 +28,19 @@ export default function MealPlanner({ plan, legacy, onLog }: {
     </Card>
     <details className="text-sm"><summary>How cheat day works</summary><p>{explanation}</p></details>
     <div className="meal-matrix"><Table aria-label="Weekly meal plan">
-      <TableHeader><TableRow><TableHead scope="col">Meal</TableHead>{days.map(d => <TableHead key={d.day} scope="col" data-cheat={d.isCheat || undefined}>
-        {titleCaseLabel(d.day)}{d.isCheat && <Badge variant="warning" className="ml-1" title={explanation}>Cheat day</Badge>}</TableHead>)}</TableRow></TableHeader>
-      <TableBody>{slots.map(slot => <TableRow key={slot}><TableHead scope="row">{titleCaseLabel(slot)}</TableHead>
-        {days.map(d => <TableCell key={d.day} data-cheat={d.isCheat || undefined}><Meal day={d} slot={slot}/></TableCell>)}</TableRow>)}</TableBody>
-      <TableFooter><TableRow><TableHead scope="row">Daily kcal</TableHead>{days.map(d => <TableCell key={d.day} data-cheat={d.isCheat || undefined}>{actual(d)}</TableCell>)}</TableRow></TableFooter>
+      <TableHeader><TableRow><TableHead scope="col">Day</TableHead>{slots.map(slot => (
+        <TableHead key={slot} scope="col">{titleCaseLabel(slot)}</TableHead>
+      ))}<TableHead scope="col">Daily kcal</TableHead></TableRow></TableHeader>
+      <TableBody>{days.map(day => <TableRow key={day.day} data-cheat={day.isCheat || undefined}>
+        <TableHead scope="row">
+          {titleCaseLabel(day.day)}
+          {day.isCheat && <Badge variant="warning" className="ml-1" title={explanation}>Cheat day</Badge>}
+        </TableHead>
+        {day.isCheat
+          ? <TableCell colSpan={5} data-cheat="true">Cheat day · no meals planned</TableCell>
+          : <>{slots.map(slot => <TableCell key={slot}><Meal day={day} slot={slot}/></TableCell>)}
+            <TableCell>{actual(day)}</TableCell></>}
+      </TableRow>)}</TableBody>
     </Table></div>
     <div className="meal-days grid gap-4">{days.map(d => <Card key={d.day} data-cheat={d.isCheat || undefined} className="p-4">
       <h2 className="font-semibold">{titleCaseLabel(d.day)} {d.isCheat && <Badge variant="warning">Cheat day</Badge>}</h2>

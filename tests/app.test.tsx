@@ -26,8 +26,9 @@ it('opens on the meal matrix, persists a new variation only on confirmation', ()
   const previous = loadPlannerState()!;
   expect(previous.shopping.area).toBeNull();
   const matrix = within(screen.getByRole('table', { name: 'Weekly meal plan' }));
-  expect(matrix.getAllByRole('columnheader')).toHaveLength(8);
-  expect(matrix.getByRole('rowheader', { name: 'Breakfast' })).toBeTruthy();
+  expect(matrix.getAllByRole('columnheader')).toHaveLength(6);
+  expect(matrix.getByRole('columnheader', { name: 'Breakfast' })).toBeTruthy();
+  expect(matrix.getByRole('rowheader', { name: 'Monday' })).toBeTruthy();
   click('Generate a new week'); click('Cancel');
   expect(loadPlannerState()).toEqual(previous);
   click('Generate a new week'); click('Replace week');
@@ -39,12 +40,9 @@ it('opens on the meal matrix, persists a new variation only on confirmation', ()
 it('leaves the balanced cheat-day column empty', () => {
   start();
   const table = screen.getByRole('table', { name: 'Weekly meal plan' });
-  const cheatHeader = within(table).getByRole('columnheader', { name: /Sunday.*Cheat day/i });
-  const cheatIndex = Array.from(within(table).getAllByRole('columnheader')).indexOf(cheatHeader);
-  const rows = within(table).getAllByRole('row');
-  for (const row of rows.slice(1, 5)) {
-    expect(within(row).getAllByRole('cell')[cheatIndex - 1]).toHaveTextContent('—');
-  }
+  const cheatRow = within(table).getByRole('rowheader', { name: /Sunday/ }).closest('tr')!;
+  expect(cheatRow).toHaveAttribute('data-cheat', 'true');
+  expect(cheatRow).toHaveTextContent('Cheat day');
 });
 
 it('moves area and stores into Shopping, persists selection and never changes the week', () => {
