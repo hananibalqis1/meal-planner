@@ -43,6 +43,9 @@ it('leaves the balanced cheat-day column empty', () => {
   const cheatRow = within(table).getByRole('rowheader', { name: /Sunday/ }).closest('tr')!;
   expect(cheatRow).toHaveAttribute('data-cheat', 'true');
   expect(cheatRow).toHaveTextContent('Cheat day');
+  expect(cheatRow).toHaveTextContent('Eat whatever you want, but please control your portion.');
+  expect(cheatRow).not.toHaveTextContent('no meals planned');
+  expect(screen.getAllByText(/You may not need supper today/i).length).toBeGreaterThan(0);
 });
 
 it('opens a meal ingredient panel with amounts and calories', async () => {
@@ -55,18 +58,21 @@ it('opens a meal ingredient panel with amounts and calories', async () => {
 
   await user.click(trigger);
 
-  const panel = screen.getByRole('dialog', { name: meal.name });
+  const sentenceCase = (value: string) => value.charAt(0).toUpperCase() + value.slice(1).toLowerCase();
+  const panel = screen.getByRole('dialog', { name: sentenceCase(meal.name) });
+  expect(panel).toHaveTextContent('Total calories');
+  expect(panel).toHaveTextContent('Ingredients');
   expect(panel).toHaveTextContent(`${meal.kcal} kcal`);
-  expect(panel).toHaveTextContent(meal.ingredients[0].name);
+  expect(panel).toHaveTextContent(sentenceCase(meal.ingredients[0].name));
   expect(panel).toHaveTextContent(`${meal.ingredients[0].grams} g`);
   expect(screen.getByRole('button', { name: 'Close ingredients' })).toBeInTheDocument();
 
   await user.click(screen.getByRole('button', { name: 'Close ingredients' }));
-  expect(screen.queryByRole('dialog', { name: meal.name })).toBeNull();
+  expect(screen.queryByRole('dialog', { name: sentenceCase(meal.name) })).toBeNull();
 
   await user.click(trigger);
   await user.keyboard('{Escape}');
-  expect(screen.queryByRole('dialog', { name: meal.name })).toBeNull();
+  expect(screen.queryByRole('dialog', { name: sentenceCase(meal.name) })).toBeNull();
   expect(trigger).toHaveFocus();
 });
 

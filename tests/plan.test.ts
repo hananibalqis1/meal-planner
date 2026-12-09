@@ -170,7 +170,8 @@ describe('generateWeekPlan', () => {
     expect(cheat.totalKcal).toBe(0);
     expect(expanded.days.every(day => {
       const supper = day.meals.find(meal => meal.slot === 'supper');
-      return !supper || RECIPES.find(recipe => recipe.id === supper.recipeId)?.tags.includes('light');
+      return !supper || supper.recipeId === 'no-supper' ||
+        RECIPES.find(recipe => recipe.id === supper.recipeId)?.tags.includes('light');
     })).toBe(true);
     expect(Math.abs(expanded.weeklyActualKcal - expanded.budget.weeklyBudget))
       .toBeLessThanOrEqual(expanded.budget.weeklyBudget * 0.01);

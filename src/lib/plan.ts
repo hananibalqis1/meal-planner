@@ -216,7 +216,7 @@ function scaleDay(
       for (const lunch of lunches) {
         for (const dinner of dinners) {
           const mainTotal = breakfast.kcal + lunch.kcal + dinner.kcal;
-          const noSupper = template[3] !== null && mainTotal >= target;
+            const noSupper = template[3] !== null && mainTotal >= target;
           const supperOptions = noSupper
             ? [{ factor: 0, ingredients: [], kcal: 0 }]
             : suppers;

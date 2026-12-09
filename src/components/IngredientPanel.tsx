@@ -9,6 +9,9 @@ import {
 } from './ui/dialog';
 import { Button } from './ui/button';
 
+const sentenceCase = (value: string): string =>
+  value ? value.charAt(0).toUpperCase() + value.slice(1).toLowerCase() : value;
+
 interface IngredientPanelProps {
   meal: PlannedMeal;
   trigger: HTMLButtonElement;
@@ -26,20 +29,26 @@ export default function IngredientPanel({ meal, trigger, onClose }: IngredientPa
         }}
       >
         <DialogHeader>
-          <DialogTitle>{meal.name}</DialogTitle>
+          <DialogTitle>{sentenceCase(meal.name)}</DialogTitle>
           <DialogDescription id="ingredient-panel-description">
             Ingredients and nutrition for this meal.
           </DialogDescription>
         </DialogHeader>
-        <p className="mt-6 text-lg font-semibold">{meal.kcal} kcal</p>
-        <ul className="mt-4 divide-y rounded-md border">
-          {meal.ingredients.map(ingredient => (
-            <li key={`${ingredient.name}-${ingredient.grams}`} className="flex justify-between gap-4 p-3">
-              <span>{ingredient.name}</span>
-              <span className="font-medium">{ingredient.grams} g</span>
-            </li>
-          ))}
-        </ul>
+        <section className="mt-6 space-y-1" aria-labelledby="ingredient-panel-calories">
+          <h3 id="ingredient-panel-calories" className="text-sm font-medium text-muted-foreground">Total calories</h3>
+          <p className="text-lg font-semibold">{meal.kcal} kcal</p>
+        </section>
+        <section className="mt-6" aria-labelledby="ingredient-panel-ingredients">
+          <h3 id="ingredient-panel-ingredients" className="text-sm font-medium text-muted-foreground">Ingredients</h3>
+          <ul className="mt-2 divide-y rounded-md border">
+            {meal.ingredients.map(ingredient => (
+              <li key={`${ingredient.name}-${ingredient.grams}`} className="flex justify-between gap-4 p-3">
+                <span>{sentenceCase(ingredient.name)}</span>
+                <span className="font-medium">{ingredient.grams} g</span>
+              </li>
+            ))}
+          </ul>
+        </section>
         <DialogClose asChild>
           <Button type="button" variant="outline" className="mt-6" onClick={onClose}>
             Close ingredients
