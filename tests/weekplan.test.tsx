@@ -46,6 +46,26 @@ describe('WeekPlanView', () => {
     expect(within(cheatRow).getByLabelText(/cheat kcal/i)).toBeInTheDocument();
   });
 
+  it('explains the zero-kcal no-supper choice in the meal table', () => {
+    const day = plan.days.find(item => !item.isCheat)!;
+    const noSupperPlan: WeekPlan = {
+      ...plan,
+      days: plan.days.map(item => item.day === day.day
+        ? {
+          ...item,
+          meals: item.meals.map(meal => meal.slot === 'supper'
+            ? { ...meal, recipeId: 'no-supper', name: 'No supper planned', kcal: 0 }
+            : meal),
+        }
+        : item),
+    };
+    render(
+      <WeekPlanView plan={noSupperPlan} profile={profile} budget={budget}
+        catalog={catalog} onChange={vi.fn()} />,
+    );
+    expect(screen.getByText('No supper planned — plain water')).toBeInTheDocument();
+  });
+
   it('aligns all four meal slots in scannable columns', () => {
     render(<WeekPlanView plan={plan} profile={profile} budget={budget} catalog={catalog} onChange={vi.fn()} />);
     const table = screen.getByRole('table', { name: 'Weekly meal plan' });

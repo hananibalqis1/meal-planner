@@ -7,7 +7,8 @@ import type { PriceData, PremisePrice, PriceRecord } from '../src/lib/types';
 
 /** One simple priced template per slot, derived from the recipe/alias tables. */
 const COVERAGE_IDS = [
-  'oatmeal-susu-pisang', 'suku-separuh-ayam', 'salad-telur-bayam', 'telur-rebus-nasi',
+  'oats-banana-egg', 'lunch-grilled-chicken-rice',
+  'dinner-grilled-chicken-rice', 'supper-banana-milk-oats',
 ];
 
 function codesFor(ids: string[]): number[] {
@@ -127,8 +128,12 @@ describe('thin price coverage', () => {
     const split: PriceData = {
       meta: data.meta,
       states: { Sabah: {
-        BreakfastTown: premiseWithCodes(codesFor(COVERAGE_IDS.slice(0, 2))),
-        MainMealTown: premiseWithCodes(codesFor(COVERAGE_IDS.slice(2))),
+        BreakfastTown: premiseWithCodes(codesFor([
+          'oats-banana-egg', 'supper-banana-milk-oats',
+        ])),
+        MainMealTown: premiseWithCodes(codesFor([
+          'lunch-grilled-chicken-rice', 'dinner-grilled-chicken-rice',
+        ])),
       } },
     };
     const c = districtCatalog(split, 'Sabah', 'BreakfastTown');

@@ -195,7 +195,9 @@ export function WeekPlanView({ plan, profile, budget, catalog, onChange }: WeekP
                           <td key={slot} data-label={SLOT_TIME[slot]}>
                             {meal ? (
                               <>
-                                {meal.name}
+                                {meal.recipeId === 'no-supper'
+                                  ? 'No supper planned — plain water'
+                                  : meal.name}
                                 <span className="meal-kcal">{meal.kcal} kcal</span>
                               </>
                             ) : (

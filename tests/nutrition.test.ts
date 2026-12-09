@@ -19,7 +19,7 @@ describe('nutrition data', () => {
     expect(ingredientKcal('chicken breast', 200)).toBe(240); // 120 kcal/100g
   });
   it('derives recipe kcal from its ingredients', () => {
-    const r = RECIPES.find(r => r.id === 'omelet-bayam-tomato')!;
+    const r = RECIPES.find(r => r.id === 'veggie-omelette')!;
     expect(r.kcalPerServing).toBe(recipeKcal(r));
     expect(r.kcalPerServing).toBeGreaterThan(0);
   });
@@ -70,13 +70,13 @@ describe('nutrition and alias integrity', () => {
     const slots = new Set<MealSlot>(RECIPES.flatMap(r => r.slots));
     expect([...slots].sort()).toEqual(['breakfast', 'dinner', 'lunch', 'supper']);
     const families = new Set<ProteinFamily>(RECIPES.map(r => r.proteinFamily));
-    expect([...families].sort()).toEqual([
-      'chicken', 'egg', 'fish', 'legume', 'seafood',
-    ]);
-    for (const family of families) {
-      const mains = RECIPES.filter(r => r.proteinFamily === family &&
-        r.slots.some(s => s === 'lunch' || s === 'dinner'));
-      expect(mains.length, String(family)).toBeGreaterThanOrEqual(family === 'legume' ? 1 : 2);
+     expect([...families].sort()).toEqual([
+       'chicken', 'egg', 'fish', 'seafood',
+     ]);
+     for (const family of families) {
+       const mains = RECIPES.filter(r => r.proteinFamily === family &&
+         r.slots.some(s => s === 'lunch' || s === 'dinner'));
+       expect(mains.length, String(family)).toBeGreaterThanOrEqual(2);
     }
   });
 

@@ -57,3 +57,46 @@ describe('light supper template data', () => {
     }
   });
 });
+
+describe('approved meal catalogue', () => {
+  it('contains the agreed breakfast, lunch, dinner and supper counts', () => {
+    expect(RECIPES.filter(recipe => recipe.slots.includes('breakfast'))).toHaveLength(12);
+    expect(RECIPES.filter(recipe => recipe.slots.includes('lunch'))).toHaveLength(10);
+    expect(RECIPES.filter(recipe => recipe.slots.includes('dinner'))).toHaveLength(16);
+    expect(RECIPES.filter(recipe => recipe.slots.includes('supper'))).toHaveLength(12);
+  });
+
+  it('includes the approved named meals and avoids the removed noodle meals', () => {
+    const names = new Set(RECIPES.map(recipe => recipe.name));
+    for (const name of [
+      'Banana Kurma Milkshake',
+      'Banana Oat with Peanut Butter',
+      'Boiled or Half-Boiled Eggs',
+      'Quarter-Quarter-Half Chicken Plate',
+      'Grilled Chicken Salad',
+      'Healthy Chicken Soup with Mixed Vegetables',
+      'Potato Bowl',
+      'Steamed Egg with Chicken',
+      'Chicken with Potato Gravy',
+      'Egg Salad',
+    ]) {
+      expect(names, `missing approved meal: ${name}`).toContain(name);
+    }
+    expect([...names].some(name => /bihun|noodle/i.test(name) && /breakfast|lunch/i.test(name)))
+      .toBe(false);
+  });
+
+  it('derives every meal calorie value from its ingredient quantities', () => {
+    for (const recipe of RECIPES) {
+      expect(recipe.kcalPerServing, recipe.id).toBe(recipeKcal(recipe));
+      expect(recipe.ingredients.every(ingredient => ingredient.grams > 0), recipe.id).toBe(true);
+    }
+  });
+
+  it('does not offer rice as a breakfast ingredient', () => {
+    for (const recipe of RECIPES.filter(candidate => candidate.slots.includes('breakfast'))) {
+      expect(recipe.ingredients.map(ingredient => ingredient.name), recipe.id)
+        .not.toContain('rice');
+    }
+  });
+});

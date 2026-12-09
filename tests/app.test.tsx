@@ -2,6 +2,7 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import App from '../src/App';
+import { formatIngredientMeasure } from '../src/lib/measurements';
 import { loadPlannerState, STORAGE_KEY } from '../src/lib/storage';
 
 afterEach(() => { cleanup(); localStorage.clear(); vi.restoreAllMocks(); });
@@ -26,8 +27,9 @@ it('opens on the meal matrix, persists a new variation only on confirmation', ()
   const previous = loadPlannerState()!;
   expect(previous.shopping.area).toBeNull();
   const matrix = within(screen.getByRole('table', { name: 'Weekly meal plan' }));
-  expect(matrix.getAllByRole('columnheader')).toHaveLength(8);
-  expect(matrix.getByRole('rowheader', { name: 'Breakfast' })).toBeTruthy();
+  expect(matrix.getAllByRole('columnheader')).toHaveLength(6);
+  expect(matrix.getByRole('columnheader', { name: 'Breakfast' })).toBeTruthy();
+  expect(matrix.getByRole('rowheader', { name: 'Monday' })).toBeTruthy();
   click('Generate a new week'); click('Cancel');
   expect(loadPlannerState()).toEqual(previous);
   click('Generate a new week'); click('Replace week');
@@ -39,12 +41,44 @@ it('opens on the meal matrix, persists a new variation only on confirmation', ()
 it('leaves the balanced cheat-day column empty', () => {
   start();
   const table = screen.getByRole('table', { name: 'Weekly meal plan' });
-  const cheatHeader = within(table).getByRole('columnheader', { name: /Sunday.*Cheat day/i });
-  const cheatIndex = Array.from(within(table).getAllByRole('columnheader')).indexOf(cheatHeader);
-  const rows = within(table).getAllByRole('row');
-  for (const row of rows.slice(1, 5)) {
-    expect(within(row).getAllByRole('cell')[cheatIndex - 1]).toHaveTextContent('—');
-  }
+  const cheatRow = within(table).getByRole('rowheader', { name: /Sunday/ }).closest('tr')!;
+  expect(cheatRow).toHaveAttribute('data-cheat', 'true');
+  expect(cheatRow).toHaveTextContent('Cheat day');
+  expect(cheatRow).toHaveTextContent('Eat whatever you want, but please control your portion.');
+  expect(cheatRow).not.toHaveTextContent('no meals planned');
+  expect(screen.getAllByText('Supper optional if you’re full.').length).toBeGreaterThan(0);
+  expect(screen.queryByText(/You may not need supper today/i)).toBeNull();
+});
+
+it('opens a meal ingredient panel with amounts and calories', async () => {
+  const user = userEvent.setup();
+  start();
+  const meal = loadPlannerState()!.plan.days[0].meals[0];
+  const trigger = screen.getAllByRole('button', { name: 'View ingredients' })[0];
+  expect(trigger).toHaveClass('hover:underline');
+  expect(trigger).not.toHaveClass('hover:bg-secondary');
+
+  await user.click(trigger);
+
+  const sentenceCase = (value: string) => value.charAt(0).toUpperCase() + value.slice(1).toLowerCase();
+  const panel = screen.getByRole('dialog', { name: sentenceCase(meal.name) });
+  expect(panel).toHaveTextContent('Total calories');
+  expect(panel).toHaveTextContent('Ingredients');
+  expect(panel).toHaveTextContent(`${meal.kcal} kcal`);
+  expect(panel).toHaveTextContent(sentenceCase(meal.ingredients[0].name));
+  expect(panel).toHaveTextContent(`${meal.ingredients[0].grams} g`);
+  expect(panel).toHaveTextContent(formatIngredientMeasure(
+    meal.ingredients[0].name, meal.ingredients[0].grams,
+  ));
+  expect(screen.getByRole('button', { name: 'Close ingredients' })).toBeInTheDocument();
+
+  await user.click(screen.getByRole('button', { name: 'Close ingredients' }));
+  expect(screen.queryByRole('dialog', { name: sentenceCase(meal.name) })).toBeNull();
+
+  await user.click(trigger);
+  await user.keyboard('{Escape}');
+  expect(screen.queryByRole('dialog', { name: sentenceCase(meal.name) })).toBeNull();
+  expect(trigger).toHaveFocus();
 });
 
 it('moves area and stores into Shopping, persists selection and never changes the week', () => {
