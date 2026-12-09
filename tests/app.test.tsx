@@ -2,6 +2,7 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import App from '../src/App';
+import { formatIngredientMeasure } from '../src/lib/measurements';
 import { loadPlannerState, STORAGE_KEY } from '../src/lib/storage';
 
 afterEach(() => { cleanup(); localStorage.clear(); vi.restoreAllMocks(); });
@@ -66,6 +67,9 @@ it('opens a meal ingredient panel with amounts and calories', async () => {
   expect(panel).toHaveTextContent(`${meal.kcal} kcal`);
   expect(panel).toHaveTextContent(sentenceCase(meal.ingredients[0].name));
   expect(panel).toHaveTextContent(`${meal.ingredients[0].grams} g`);
+  expect(panel).toHaveTextContent(formatIngredientMeasure(
+    meal.ingredients[0].name, meal.ingredients[0].grams,
+  ));
   expect(screen.getByRole('button', { name: 'Close ingredients' })).toBeInTheDocument();
 
   await user.click(screen.getByRole('button', { name: 'Close ingredients' }));

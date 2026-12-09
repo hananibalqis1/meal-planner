@@ -1,4 +1,5 @@
 import type { PlannedMeal } from '../lib/types';
+import { formatIngredientMeasure } from '../lib/measurements';
 import {
   Dialog,
   DialogClose,
@@ -44,7 +45,7 @@ export default function IngredientPanel({ meal, trigger, onClose }: IngredientPa
             {meal.ingredients.map(ingredient => (
               <li key={`${ingredient.name}-${ingredient.grams}`} className="flex justify-between gap-4 p-3">
                 <span>{sentenceCase(ingredient.name)}</span>
-                <span className="font-medium">{ingredient.grams} g</span>
+                <span className="font-medium">{formatIngredientMeasure(ingredient.name, ingredient.grams)}</span>
               </li>
             ))}
           </ul>
