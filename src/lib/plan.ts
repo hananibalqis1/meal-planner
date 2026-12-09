@@ -46,6 +46,7 @@ interface WeekResult {
   totalDeviation: number;
   misses: number;
   capRelaxed: boolean;
+  reuseScore: number;
 }
 
 function wrap(index: number, length: number): number {
@@ -341,6 +342,28 @@ export function generateBalancedWeek(
     targetMiss: missed ? `Closest portions: ${weeklyActualKcal} of ${budget.weeklyBudget} kcal this week; ${cheat} of ${budget.cheatLimit} kcal on cheat day.` : null };
 }
 
+/**
+ * Lower scores mean a smaller, more reusable grocery list. Unique ingredients
+ * dominate the score, while repeated appearances provide a small bonus.
+ * Unavailable and zero-calorie placeholder meals never affect the score.
+ */
+export function ingredientReuseScore(
+  days: Array<Pick<PlannedDay, 'meals'>>,
+): number {
+  const counts = new Map<string, number>();
+  for (const day of days) {
+    for (const meal of day.meals) {
+      if (meal.recipeId === 'unavailable' || meal.recipeId === 'no-supper' || meal.kcal <= 0) continue;
+      for (const ingredient of meal.ingredients) {
+        const name = ingredient.name.trim().toLowerCase();
+        if (name) counts.set(name, (counts.get(name) ?? 0) + 1);
+      }
+    }
+  }
+  const appearances = [...counts.values()].reduce((sum, count) => sum + count, 0);
+  return counts.size * 100 - appearances;
+}
+
 function scoreWeek(
   templates: Template[],
   target: number,
@@ -353,7 +376,20 @@ function scoreWeek(
     totalDeviation: results.reduce((sum, result) => sum + result.deviation, 0),
     misses: results.filter(result => result.deviation >= target * TOLERANCE).length,
     capRelaxed: results.some(result => result.capRelaxed),
+    reuseScore: ingredientReuseScore(results),
   };
+}
+
+function betterWeek(candidate: WeekResult, current: WeekResult | null): boolean {
+  if (!current) return true;
+  if (candidate.misses !== current.misses) return candidate.misses < current.misses;
+  if (candidate.reuseScore !== current.reuseScore) {
+    return candidate.reuseScore < current.reuseScore;
+  }
+  if (Math.abs(candidate.totalDeviation - current.totalDeviation) > 1e-9) {
+    return candidate.totalDeviation < current.totalDeviation;
+  }
+  return Number(candidate.capRelaxed) < Number(current.capRelaxed);
 }
 
 /**
@@ -388,24 +424,23 @@ export function generateWeekPlan(
     [BASE_FACTORS, baseCache, false],
     [WIDE_FACTORS, wideCache, true],
   ] as [number[], Map<Recipe, MealOption[]>, boolean][]) {
+    let bestForBounds: WeekResult | null = null;
     for (const variant of variants) {
       const candidate = scoreWeek(variant, dayTarget, factors, cache);
-      if (candidate.misses === 0) {
-        chosen = candidate;
-        usedWide = wide;
-        break;
-      }
+      if (betterWeek(candidate, bestForBounds)) bestForBounds = candidate;
     }
-    if (chosen) break;
+    if (bestForBounds?.misses === 0) {
+      chosen = bestForBounds;
+      usedWide = wide;
+      break;
+    }
   }
 
   if (!chosen) {
     // No combination reached tolerance: keep the closest wide-bound result.
     chosen = variants
       .map(variant => scoreWeek(variant, dayTarget, WIDE_FACTORS, wideCache))
-      .reduce((best, candidate) =>
-        candidate.totalDeviation < best.totalDeviation ? candidate : best,
-      );
+      .reduce((best, candidate) => betterWeek(candidate, best) ? candidate : best);
     usedWide = true;
   }
 

@@ -1,6 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { calculateBudget } from '../src/lib/profile';
-import { generateBalancedWeek, generateWeekPlan } from '../src/lib/plan';
+import {
+  generateBalancedWeek, generateWeekPlan, ingredientReuseScore,
+} from '../src/lib/plan';
 import { districtCatalog } from '../src/lib/catalog';
 import { recipeKcal } from '../src/lib/nutrition';
 import { RECIPES } from '../src/data/recipes';
@@ -34,6 +36,56 @@ function tinyRecipe(id: string, slot: MealSlot, proteinFamily: ProteinFamily, gr
 }
 
 describe('generateWeekPlan', () => {
+  it('scores shared ingredients better than fragmented ingredients', () => {
+    const shared = ingredientReuseScore([
+      {
+        meals: [{
+          slot: 'lunch', recipeId: 'shared-1', name: 'Shared 1', kcal: 100,
+          ingredients: [{ name: 'Onion', grams: 50 }, { name: 'Chicken', grams: 100 }],
+        }],
+      },
+      {
+        meals: [{
+          slot: 'dinner', recipeId: 'shared-2', name: 'Shared 2', kcal: 100,
+          ingredients: [{ name: 'onion', grams: 30 }, { name: 'Chicken', grams: 80 }],
+        }],
+      },
+    ]);
+    const fragmented = ingredientReuseScore([
+      {
+        meals: [{
+          slot: 'lunch', recipeId: 'fragmented-1', name: 'Fragmented 1', kcal: 100,
+          ingredients: [{ name: 'onion', grams: 50 }, { name: 'chicken', grams: 100 }],
+        }],
+      },
+      {
+        meals: [{
+          slot: 'dinner', recipeId: 'fragmented-2', name: 'Fragmented 2', kcal: 100,
+          ingredients: [{ name: 'tomato', grams: 30 }, { name: 'rice', grams: 80 }],
+        }],
+      },
+    ]);
+
+    expect(shared).toBeLessThan(fragmented);
+  });
+
+  it('does not count no-supper or unavailable meals as grocery ingredients', () => {
+    expect(ingredientReuseScore([
+      {
+        meals: [{
+          slot: 'supper', recipeId: 'no-supper', name: 'No supper planned', kcal: 0,
+          ingredients: [],
+        }],
+      },
+      {
+        meals: [{
+          slot: 'lunch', recipeId: 'unavailable', name: 'No priced recipe available',
+          kcal: 0, ingredients: [{ name: 'not-a-real-item', grams: 100 }],
+        }],
+      },
+    ])).toBe(0);
+  });
+
   it('produces 6 planned days of 4 meals plus one cheat day', () => {
     const p = generateWeekPlan(base, budget, catalog, RECIPES);
     expect(p.days.filter(d => !d.isCheat)).toHaveLength(6);
