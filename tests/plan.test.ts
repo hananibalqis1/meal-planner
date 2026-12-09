@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { calculateBudget } from '../src/lib/profile';
 import {
-  generateBalancedWeek, generateWeekPlan, ingredientReuseScore,
+  generateBalancedWeek, generateWeekPlan, ingredientReuseScore, mealSimilarityScore,
 } from '../src/lib/plan';
 import { districtCatalog } from '../src/lib/catalog';
 import { recipeKcal } from '../src/lib/nutrition';
@@ -36,6 +36,45 @@ function tinyRecipe(id: string, slot: MealSlot, proteinFamily: ProteinFamily, gr
 }
 
 describe('generateWeekPlan', () => {
+  it('scores near-duplicate meal signatures worse than varied meals', () => {
+    const similar = mealSimilarityScore([
+      {
+        meals: [{
+          slot: 'breakfast', recipeId: 'similar-1', name: 'Similar 1', kcal: 200,
+          ingredients: [
+            { name: 'egg', grams: 130 }, { name: 'potato', grams: 120 },
+            { name: 'cabbage', grams: 40 }, { name: 'tomato', grams: 50 },
+          ],
+        }],
+      },
+      {
+        meals: [{
+          slot: 'breakfast', recipeId: 'similar-2', name: 'Similar 2', kcal: 200,
+          ingredients: [
+            { name: 'potato', grams: 180 }, { name: 'egg', grams: 65 },
+            { name: 'cabbage', grams: 80 }, { name: 'carrot', grams: 40 },
+          ],
+        }],
+      },
+    ]);
+    const varied = mealSimilarityScore([
+      {
+        meals: [{
+          slot: 'breakfast', recipeId: 'varied-1', name: 'Varied 1', kcal: 200,
+          ingredients: [{ name: 'egg', grams: 130 }, { name: 'oats', grams: 40 }],
+        }],
+      },
+      {
+        meals: [{
+          slot: 'breakfast', recipeId: 'varied-2', name: 'Varied 2', kcal: 200,
+          ingredients: [{ name: 'banana', grams: 100 }, { name: 'milk', grams: 150 }],
+        }],
+      },
+    ]);
+
+    expect(similar).toBeGreaterThan(varied);
+  });
+
   it('scores shared ingredients better than fragmented ingredients', () => {
     const shared = ingredientReuseScore([
       {

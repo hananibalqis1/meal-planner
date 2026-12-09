@@ -47,6 +47,7 @@ interface WeekResult {
   misses: number;
   capRelaxed: boolean;
   reuseScore: number;
+  similarityScore: number;
 }
 
 function wrap(index: number, length: number): number {
@@ -301,6 +302,7 @@ export function generateBalancedWeek(
   let best: PlannedDay[] = [];
   let bestScore = Infinity;
   let bestReuseScore = Infinity;
+  let bestSimilarityScore = Infinity;
   for (let variant = 0; variant < MAX_VARIANTS; variant++) {
     const offset = seed + variant;
     const mains = chooseMains(pools, offset, [], 7, true);
@@ -341,13 +343,18 @@ export function generateBalancedWeek(
       regular.filter(v => v < budget.floor).length * 10 +
       Number(spread < average * 0.05) + Math.max(...misses);
     const reuseScore = ingredientReuseScore(days);
+    const similarityScore = mealSimilarityScore(days);
     if (
       score < bestScore - 1e-9 ||
-      (Math.abs(score - bestScore) <= 1e-9 && reuseScore < bestReuseScore)
+      (Math.abs(score - bestScore) <= 1e-9 && (
+        reuseScore < bestReuseScore ||
+        (reuseScore === bestReuseScore && similarityScore < bestSimilarityScore)
+      ))
     ) {
       best = days;
       bestScore = score;
       bestReuseScore = reuseScore;
+      bestSimilarityScore = similarityScore;
     }
   }
   const regular = best.filter(d => !d.isCheat);
@@ -390,6 +397,32 @@ export function ingredientReuseScore(
   return counts.size * 100 - appearances;
 }
 
+/**
+ * Higher overlap between two meal ingredient signatures means more repetition.
+ * Pantry quantities are excluded so small seasoning changes do not create a
+ * false variety signal.
+ */
+export function mealSimilarityScore(
+  days: Array<Pick<PlannedDay, 'meals'>>,
+): number {
+  const signatures = days.flatMap(day => day.meals)
+    .filter(meal => meal.recipeId !== 'unavailable' && meal.recipeId !== 'no-supper' && meal.kcal > 0)
+    .map(meal => new Set(
+      meal.ingredients
+        .map(ingredient => ingredient.name.trim().toLowerCase())
+        .filter(name => name !== 'cooking oil' && name !== 'salt'),
+    ));
+  let score = 0;
+  for (let i = 0; i < signatures.length; i++) {
+    for (let j = i + 1; j < signatures.length; j++) {
+      const intersection = [...signatures[i]].filter(name => signatures[j].has(name)).length;
+      const union = new Set([...signatures[i], ...signatures[j]]).size;
+      if (union > 0 && intersection / union >= 0.6) score += intersection;
+    }
+  }
+  return score;
+}
+
 function scoreWeek(
   templates: Template[],
   target: number,
@@ -403,6 +436,7 @@ function scoreWeek(
     misses: results.filter(result => result.deviation >= target * TOLERANCE).length,
     capRelaxed: results.some(result => result.capRelaxed),
     reuseScore: ingredientReuseScore(results),
+    similarityScore: mealSimilarityScore(results),
   };
 }
 
@@ -411,6 +445,9 @@ function betterWeek(candidate: WeekResult, current: WeekResult | null): boolean 
   if (candidate.misses !== current.misses) return candidate.misses < current.misses;
   if (candidate.reuseScore !== current.reuseScore) {
     return candidate.reuseScore < current.reuseScore;
+  }
+  if (candidate.similarityScore !== current.similarityScore) {
+    return candidate.similarityScore < current.similarityScore;
   }
   if (Math.abs(candidate.totalDeviation - current.totalDeviation) > 1e-9) {
     return candidate.totalDeviation < current.totalDeviation;
