@@ -92,4 +92,11 @@ describe('approved meal catalogue', () => {
       expect(recipe.ingredients.every(ingredient => ingredient.grams > 0), recipe.id).toBe(true);
     }
   });
+
+  it('does not offer rice as a breakfast ingredient', () => {
+    for (const recipe of RECIPES.filter(candidate => candidate.slots.includes('breakfast'))) {
+      expect(recipe.ingredients.map(ingredient => ingredient.name), recipe.id)
+        .not.toContain('rice');
+    }
+  });
 });
