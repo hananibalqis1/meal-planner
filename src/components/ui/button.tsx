@@ -8,14 +8,14 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: 'bg-primary text-primary-foreground hover:bg-primary/90',
-        primary: 'bg-primary text-primary-foreground hover:bg-primary/90',
-        secondary: 'bg-secondary text-secondary-foreground hover:bg-secondary/80',
+        default: 'border-0 bg-primary text-primary-foreground hover:bg-primary/90',
+        primary: 'border-0 bg-primary text-primary-foreground hover:bg-primary/90',
+        secondary: 'border-0 bg-secondary text-secondary-foreground hover:bg-secondary/80',
         outline: 'border border-input bg-background text-foreground hover:bg-secondary',
-        tertiary: 'bg-transparent text-primary hover:bg-transparent hover:underline',
-        link: 'bg-transparent text-primary underline-offset-4 hover:bg-transparent hover:underline',
-        ghost: 'bg-transparent text-foreground hover:bg-secondary',
-        destructive: 'bg-destructive text-destructive-foreground hover:bg-destructive/90',
+        tertiary: 'border-0 bg-transparent text-primary hover:bg-transparent hover:underline',
+        link: 'border-0 bg-transparent text-primary underline-offset-4 hover:bg-transparent hover:underline',
+        ghost: 'border-0 bg-transparent text-foreground hover:bg-secondary',
+        destructive: 'border-0 bg-destructive text-destructive-foreground hover:bg-destructive/90',
       },
       size: {
         default: 'min-h-11 px-4 py-2',
@@ -35,7 +35,7 @@ export interface ButtonProps
 export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   ({ className, variant, size, asChild = false, ...props }, ref) => {
     const Component = asChild ? Slot : 'button';
-    return <Component ref={ref} className={cn(buttonVariants({ variant, size, className }))} {...props} />;
+    return <Component ref={ref} data-ui-button className={cn(buttonVariants({ variant, size, className }))} {...props} />;
   },
 );
 Button.displayName = 'Button';

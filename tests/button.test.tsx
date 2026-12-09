@@ -11,6 +11,7 @@ it('defines accessible semantic button treatments', () => {
   expect(primary).toContain('text-primary-foreground');
   expect(secondary).toContain('bg-secondary');
   expect(secondary).toContain('text-secondary-foreground');
+  expect(tertiary).toContain('border-0');
   expect(tertiary).toContain('text-primary');
   expect(tertiary).toContain('hover:underline');
   expect(tertiary).not.toContain('hover:bg-secondary');
