@@ -38,15 +38,41 @@ describe('AreaPicker', () => {
     expect(screen.getByText(/Try a 5-digit postcode such as 01000/)).toBeInTheDocument();
     expect(screen.queryByRole('option')).not.toBeInTheDocument();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
-    expect(container).toHaveTextContent(/Prices as of/);
-    expect(container).toHaveTextContent(/CC BY 4\.0/i);
+    expect(container, 'no price or attribution text inside the area search').not.toHaveTextContent(/Prices as of/);
+    expect(container, 'no price or attribution text inside the area search').not.toHaveTextContent(/CC BY 4\.0/i);
   });
 
   it('hides the empty state in the default state before any query is typed', () => {
     render(<AreaPicker value={null} onSelect={vi.fn()} />);
     expect(input()).toHaveValue('');
     expect(screen.queryByText('No areas found')).not.toBeInTheDocument();
+    expect(screen.queryByText('0 areas found')).not.toBeInTheDocument();
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
     expect(screen.queryByRole('option')).not.toBeInTheDocument();
+  });
+
+  it('clears the query and hides results after picking an area', async () => {
+    const user = userEvent.setup();
+    const onSelect = vi.fn();
+    render(<AreaPicker value={null} onSelect={onSelect} />);
+    await user.type(input(), '01000');
+    expect(screen.getByRole('listbox')).toBeInTheDocument();
+    await user.click(screen.getByRole('option', { name: /01000.*Perlis.*Kangar/i }));
+    expect(onSelect).toHaveBeenCalledTimes(1);
+    expect(input(), 'typed query is cleared after picking').toHaveValue('');
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+    expect(screen.queryByRole('option')).not.toBeInTheDocument();
+    expect(screen.queryByText(/areas found/)).not.toBeInTheDocument();
+  });
+
+  it('reports searching state changes so siblings can hide stale results', async () => {
+    const user = userEvent.setup();
+    const onSearchChange = vi.fn();
+    render(<AreaPicker value={null} onSelect={vi.fn()} onSearchChange={onSearchChange} />);
+    await user.type(input(), '01000');
+    expect(onSearchChange).toHaveBeenLastCalledWith(true);
+    await user.clear(input());
+    expect(onSearchChange).toHaveBeenLastCalledWith(false);
   });
 
   it('shows the field title and a single-result header for one match', async () => {
@@ -56,8 +82,8 @@ describe('AreaPicker', () => {
     await user.type(input(), '01000');
     expect(screen.getByText('1 area found')).toBeInTheDocument();
     expect(screen.getByRole('option', { name: /01000.*Perlis.*Kangar/i })).toBeInTheDocument();
-    expect(container).toHaveTextContent(/Prices as of/);
-    expect(container).toHaveTextContent(/CC BY 4\.0/i);
+    expect(container, 'no price or attribution text inside the area search').not.toHaveTextContent(/Prices as of/);
+    expect(container, 'no price or attribution text inside the area search').not.toHaveTextContent(/CC BY 4\.0/i);
   });
 
   it('keeps the capability and examples in the placeholder only', () => {

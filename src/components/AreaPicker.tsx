@@ -1,15 +1,16 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
 import { searchAreas } from '../lib/areas';
 import { Input } from './ui/input';
 import { Label } from './ui/label';
 import { titleCaseLabel } from '../lib/display';
-import { priceData } from '../lib/price-data';
 import type { AreaSearchResult, SelectedArea } from '../lib/types';
 
 export interface AreaPickerProps {
   value: SelectedArea | null;
   onSelect: (area: SelectedArea) => void;
+  /** True while the user has a non-empty query; lets hosts hide stale results. */
+  onSearchChange?: (searching: boolean) => void;
 }
 
 const EMPTY_HEADING = 'No areas found';
@@ -38,11 +39,17 @@ function safeSearch(query: string): { results: AreaSearchResult[]; error: boolea
  * Labelled area search over the bundled index. Every row emits a selection
  * upward and nothing here saves, persists or regenerates (D-03).
  */
-export function AreaPicker({ value, onSelect }: AreaPickerProps) {
+export function AreaPicker({ value, onSelect, onSearchChange }: AreaPickerProps) {
   const [query, setQuery] = useState('');
   const [active, setActive] = useState(-1);
+  const inputRef = useRef<HTMLInputElement>(null);
   const { results, error } = safeSearch(query);
-  const latestDate = [...priceData.meta.sourceDates].sort().reverse()[0] ?? 'unknown';
+  const searching = query.trim().length > 0;
+
+  const updateQuery = (next: string): void => {
+    setQuery(next);
+    onSearchChange?.(next.trim().length > 0);
+  };
 
   const choose = (result: AreaSearchResult): void => {
     onSelect({
@@ -52,6 +59,9 @@ export function AreaPicker({ value, onSelect }: AreaPickerProps) {
       state: result.state,
       district: result.district,
     });
+    updateQuery('');
+    setActive(-1);
+    inputRef.current?.focus();
   };
 
   const onRowKeyDown = (
@@ -70,7 +80,7 @@ export function AreaPicker({ value, onSelect }: AreaPickerProps) {
    */
   const onSearchKeyDown = (event: KeyboardEvent<HTMLInputElement>): void => {
     if (event.key === 'Escape') {
-      setQuery('');
+      updateQuery('');
       return;
     }
     if (event.key === 'Enter') {
@@ -93,10 +103,11 @@ export function AreaPicker({ value, onSelect }: AreaPickerProps) {
         <Label htmlFor="area-search">Search your grocery area</Label>
         <Input
           id="area-search"
+          ref={inputRef}
           className="area-picker__input"
           aria-label="Search area by postcode or town"
           value={query}
-          onChange={event => setQuery(event.target.value)}
+          onChange={event => updateQuery(event.target.value)}
           onKeyDown={onSearchKeyDown}
           placeholder={PLACEHOLDER_COPY}
         />
@@ -104,12 +115,12 @@ export function AreaPicker({ value, onSelect }: AreaPickerProps) {
 
       {error ? (
         <p className="area-picker__empty" role="alert">{ERROR_COPY}</p>
-      ) : query.trim().length > 0 && results.length === 0 ? (
+      ) : searching && results.length === 0 ? (
         <div className="area-picker__empty">
           <h3>{EMPTY_HEADING}</h3>
           <p>{EMPTY_BODY}</p>
         </div>
-      ) : (
+      ) : searching ? (
         <>
           <p className="area-picker__count" role="status">
             {results.length === 1 ? '1 area found' : `${results.length} areas found`}
@@ -139,9 +150,7 @@ export function AreaPicker({ value, onSelect }: AreaPickerProps) {
             })}
           </div>
         </>
-      )}
-      <p className="as-of">Prices as of {latestDate}</p>
-      <footer className="attribution">Price data: {priceData.meta.license}</footer>
+      ) : null}
     </div>
   );
 }

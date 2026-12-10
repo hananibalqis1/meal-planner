@@ -52,6 +52,19 @@ function declaration(
   return matches[0][1];
 }
 
+describe('focus indicator contrast', () => {
+  it('keeps every focus outline token at or above 3:1 on white and on the selected-row tint', () => {
+    const tokens = [...new Set(
+      [...css.matchAll(/outline:\s*3px solid (#[0-9a-fA-F]{6})/g)].map(m => m[1].toLowerCase()),
+    )];
+    expect(tokens, 'a focus outline token exists').not.toHaveLength(0);
+    for (const token of tokens) {
+      expect(contrastRatio(token, '#ffffff'), `${token} on white`).toBeGreaterThanOrEqual(3);
+      expect(contrastRatio(token, '#f1f8e9'), `${token} on selected tint`).toBeGreaterThanOrEqual(3);
+    }
+  });
+});
+
 describe('pressed-state WCAG contrast', () => {
   for (const selector of PRESSED_SELECTORS) {
     it(`keeps ${selector} at or above WCAG AA ${MIN_RATIO}:1`, () => {

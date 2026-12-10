@@ -46,6 +46,12 @@ const renderChooser = (selectedCodes: number[] = [], onChange = vi.fn()) =>
   render(<StoreChooser area={area} selectedCodes={selectedCodes} onChange={onChange} />);
 
 describe('StoreChooser', () => {
+  it('defaults the shops heading to h2 for standalone use such as Settings', () => {
+    renderChooser();
+    expect(screen.getByRole('heading', { name: 'Shops in your area' }))
+      .toHaveProperty('tagName', 'H2');
+  });
+
   it('shows the documented empty state for zero valid shops, never a raw error', () => {
     render(<StoreChooser area={null} selectedCodes={[]} onChange={vi.fn()} />);
     expect(screen.getByRole('heading', { name: 'No shops found in this area' }))
@@ -56,8 +62,8 @@ describe('StoreChooser', () => {
     expect(screen.getByText(/Try a nearby town or district/i)).toBeInTheDocument();
     expect(screen.queryByRole('alert'), 'empty state is not an error').not.toBeInTheDocument();
     expect(screen.queryByRole('checkbox'), 'empty state has no shop rows').not.toBeInTheDocument();
-    expect(document.querySelector('.store-chooser')).toHaveTextContent(/Prices as of/);
-    expect(document.querySelector('.store-chooser')).toHaveTextContent(/CC BY 4\.0/i);
+    expect(document.querySelector('.store-chooser'), 'no price text inside shop chooser').not.toHaveTextContent(/Prices as of/);
+    expect(document.querySelector('.store-chooser'), 'no price-data text inside shop chooser').not.toHaveTextContent(/CC BY 4\.0/i);
   });
 
   it('shows the same empty state for an area whose premise codes all go unresolved', () => {
@@ -77,8 +83,8 @@ describe('StoreChooser', () => {
     expect(screen.getByText(/Try a nearby town or district/i)).toBeInTheDocument();
     expect(screen.queryByRole('alert'), 'empty state is not an error').not.toBeInTheDocument();
     expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
-    expect(document.querySelector('.store-chooser')).toHaveTextContent(/Prices as of/);
-    expect(document.querySelector('.store-chooser')).toHaveTextContent(/CC BY 4\.0/i);
+    expect(document.querySelector('.store-chooser'), 'no price text inside shop chooser').not.toHaveTextContent(/Prices as of/);
+    expect(document.querySelector('.store-chooser'), 'no price-data text inside shop chooser').not.toHaveTextContent(/CC BY 4\.0/i);
   });
 
   it('keeps the shadcn checkbox operable by its accessible name', async () => {
@@ -113,8 +119,8 @@ describe('StoreChooser', () => {
       expect(row?.querySelector('.store-chooser__meta'), 'no per-row district detail')
         .toBeNull();
     }
-    expect(document.querySelector('.store-chooser')).toHaveTextContent(/Prices as of/);
-    expect(document.querySelector('.store-chooser')).toHaveTextContent(/CC BY 4\.0/i);
+    expect(document.querySelector('.store-chooser'), 'no price text inside shop chooser').not.toHaveTextContent(/Prices as of/);
+    expect(document.querySelector('.store-chooser'), 'no price-data text inside shop chooser').not.toHaveTextContent(/CC BY 4\.0/i);
   });
 
   it('mirrors zero, one and many selections in the live role=status count', () => {
@@ -207,6 +213,54 @@ describe('StoreChooser', () => {
     expect(onChange, 'unchecking removes only that code').toHaveBeenCalledWith([]);
   });
 
+  it('toggles exactly once when the shop name, address, or whole row is tapped', async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    const { rerender } = renderChooser([], onChange);
+    const row = document.querySelector('.store-chooser__row') as HTMLElement;
+    expect(row).not.toBeNull();
+
+    await user.click(row.querySelector('.store-chooser__name') as HTMLElement);
+    expect(onChange, 'tapping the shop name toggles once').toHaveBeenCalledTimes(1);
+    expect(onChange).toHaveBeenLastCalledWith([first.premiseCode]);
+
+    onChange.mockClear();
+    rerender(<StoreChooser area={area} selectedCodes={[]} onChange={onChange} />);
+    await user.click(row.querySelector('.store-chooser__address') as HTMLElement);
+    expect(onChange, 'tapping the address toggles once').toHaveBeenCalledTimes(1);
+    expect(onChange).toHaveBeenLastCalledWith([first.premiseCode]);
+
+    onChange.mockClear();
+    rerender(<StoreChooser area={area} selectedCodes={[]} onChange={onChange} />);
+    await user.click(row);
+    expect(onChange, 'tapping the row padding toggles once').toHaveBeenCalledTimes(1);
+    expect(onChange).toHaveBeenLastCalledWith([first.premiseCode]);
+  });
+
+  it('toggles a focused shop checkbox with the Space key', async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    renderChooser([], onChange);
+    const box = screen.getAllByRole('checkbox')[0];
+    box.focus();
+    await user.keyboard(' ');
+    expect(onChange, 'Space toggles the focused checkbox').toHaveBeenCalledWith([first.premiseCode]);
+  });
+
+  it('keeps the shop checkbox a fixed square with a visible ticked state in CSS', () => {
+    const css = readFileSync('src/styles.css', 'utf8');
+    const box = css.match(/\.store-chooser__checkbox\s*\{([^}]*)\}/)?.[1] ?? '';
+    expect(box, 'checkbox rule exists').not.toBe('');
+    expect(box).toMatch(/width:\s*1\.75rem/);
+    expect(box).toMatch(/height:\s*1\.75rem/);
+    expect(box).toMatch(/flex:\s*none/);
+    expect(box).toMatch(/appearance:\s*none/);
+    expect(css, 'ticked state paints a filled box with a tick image')
+      .toMatch(/\.store-chooser__checkbox:checked\s*\{[^}]*background-color:\s*#1b5e20[^}]*background-image:/s);
+    expect(css, 'visible focus ring for keyboard users')
+      .toMatch(/\.store-chooser__checkbox:focus-visible\s*\{[^}]*outline:/);
+  });
+
   it('renders all surviving rows when referenced premise codes are missing', () => {
     const surviving = listed.slice(0, 1);
     vi.spyOn(shops, 'shopsForArea').mockReturnValue(surviving);
@@ -246,8 +300,8 @@ describe('StoreChooser', () => {
     expect(document.body, 'raw exception never reaches the UI').not.toHaveTextContent(raw);
     expect(screen.queryByRole('checkbox'), 'error state has no shop rows')
       .not.toBeInTheDocument();
-    expect(document.querySelector('.store-chooser')).toHaveTextContent(/Prices as of/);
-    expect(document.querySelector('.store-chooser')).toHaveTextContent(/CC BY 4\.0/i);
+    expect(document.querySelector('.store-chooser'), 'no price text inside shop chooser').not.toHaveTextContent(/Prices as of/);
+    expect(document.querySelector('.store-chooser'), 'no price-data text inside shop chooser').not.toHaveTextContent(/CC BY 4\.0/i);
   });
 
   it('never writes the ephemeral selection to localStorage', async () => {

@@ -1,7 +1,5 @@
 import { titleCaseLabel } from '../lib/display';
 import { Button } from './ui/button';
-import { Checkbox } from './ui/checkbox';
-import { priceData } from '../lib/price-data';
 import { shopsForArea } from '../lib/shops';
 import type { PremisePrice, SelectedArea } from '../lib/types';
 
@@ -9,6 +7,8 @@ export interface StoreChooserProps {
   area: SelectedArea | null;
   selectedCodes: number[];
   onChange: (codes: number[]) => void;
+  /** Heading level for "Shops in your area"; h3 when nested under a step heading. */
+  headingLevel?: 'h2' | 'h3';
 }
 
 const HEADING = 'Shops in your area';
@@ -31,13 +31,13 @@ function safeShops(area: SelectedArea | null): { shops: PremisePrice[]; error: b
 }
 
 /** Inline multi-select over the chosen area's shops. Nothing here persists (D-04). */
-export function StoreChooser({ area, selectedCodes, onChange }: StoreChooserProps) {
+export function StoreChooser({ area, selectedCodes, onChange, headingLevel = 'h2' }: StoreChooserProps) {
+  const Heading = headingLevel;
   const { shops, error } = safeShops(area);
   const count = selectedCodes.length;
   const allSelected = shops.length > 0
     && shops.every(shop => selectedCodes.includes(shop.premiseCode));
   const bulkLabel = allSelected ? 'Clear all selection' : 'Select all shops';
-  const latestDate = [...priceData.meta.sourceDates].sort().reverse()[0] ?? 'unknown';
 
   const toggle = (code: number): void => {
     onChange(
@@ -49,7 +49,7 @@ export function StoreChooser({ area, selectedCodes, onChange }: StoreChooserProp
 
   return (
     <section className="card store-chooser">
-      <h2>{HEADING}</h2>
+      <Heading>{HEADING}</Heading>
       <p className="store-chooser__count" role="status">
         {count === 0 ? '0 selected' : count === 1 ? '1 selected' : `${count} selected`}
       </p>
@@ -79,32 +79,33 @@ export function StoreChooser({ area, selectedCodes, onChange }: StoreChooserProp
               const id = `store-${shop.premiseCode}`;
               const checked = selectedCodes.includes(shop.premiseCode);
               return (
-                <div
+                <label
                   key={id}
+                  htmlFor={id}
                   className={
                     checked
                       ? 'area-picker__row store-chooser__row store-chooser__row--selected'
                       : 'area-picker__row store-chooser__row'
                   }
                 >
-                  <Checkbox
+                  <input
+                    type="checkbox"
                     id={id}
+                    className="store-chooser__checkbox"
                     aria-label={`Select ${titleCaseLabel(shop.premise)} — ${titleCaseLabel(shop.address)}`}
                     checked={checked}
-                    onCheckedChange={() => toggle(shop.premiseCode)}
+                    onChange={() => toggle(shop.premiseCode)}
                   />
-                  <label htmlFor={id}>
+                  <span className="store-chooser__text">
                     <span className="store-chooser__name">{titleCaseLabel(shop.premise)}</span>
                     <span className="store-chooser__address">{titleCaseLabel(shop.address)}</span>
-                  </label>
-                </div>
+                  </span>
+                </label>
               );
             })}
           </div>
         </>
       )}
-      <p className="as-of">Prices as of {latestDate}</p>
-      <footer className="attribution">Price data: {priceData.meta.license}</footer>
     </section>
   );
 }
