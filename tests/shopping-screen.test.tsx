@@ -69,18 +69,18 @@ it('uses the same sentence-case row and total hierarchy in both basket tabs', ()
     expect(rows[0].querySelector('.basket-item-product')).toBeNull();
     expect(rows[0].querySelector('.basket-item-quantity')).toHaveTextContent('1 × 250 g');
     expect(rows[0].querySelector('.basket-item-price')).toHaveTextContent('RM 3.00');
-    expect(panel.querySelector('.basket-subtotal')).toBeTruthy();
+    expect(panel.querySelector('.basket-store-total')).toBeTruthy();
   };
 
-  assertRows(screen.getByRole('tabpanel', { name: 'One trip' }));
+  assertRows(screen.getByRole('tabpanel', { name: 'Single basket' }));
   expect(document.querySelector('.basket-store-meta')).toHaveTextContent(
     "Lotus'S Stores (Malaysia) Sdn. Bhd. Lot 37820 & 11196, Mukim Kajang, Saujana Impian, 43000 Kajang, Selangor Darul Ehsan.",
   );
   expect(document.querySelector('.basket-store-meta')).not.toHaveTextContent('2026-11-29');
-  expect(screen.getByText('Prices as of 2026-11-29')).toBeInTheDocument();
+  expect(screen.getByText('Prices as of 29 Nov 2026')).toBeInTheDocument();
   fireEvent.click(screen.getByRole('tab', { name: 'Split basket' }));
   assertRows(screen.getByRole('tabpanel', { name: 'Split basket' }));
-  expect(document.querySelector('.basket-tradeoff')).toHaveTextContent(/No savings from splitting|Save RM/);
+  expect(document.querySelector('.basket-savings')).toHaveTextContent(/You save|more than one shop saves nothing/);
 });
 
 it('sentence-cases unmapped basket labels at the display boundary', () => {
@@ -99,7 +99,7 @@ it('sentence-cases unmapped basket labels at the display boundary', () => {
   };
   render(<ShoppingScreen plan={unmappedPlan} shopping={shopping} onChange={vi.fn()} />);
 
-  const warning = document.querySelector('.basket-unmapped');
+  const warning = document.querySelector('.basket-unpriced');
   expect(warning).toHaveTextContent('Tofu');
   expect(warning).not.toHaveTextContent('TOFU');
 });

@@ -119,12 +119,12 @@ it('separates selected-store comparisons into one-trip and split-basket tabs', (
   const selectedStoreCount = screen.getAllByRole('checkbox').length;
 
   expect(screen.getAllByRole('tab')).toHaveLength(2);
-  expect(screen.getByRole('tab', { name: 'One trip' })).toHaveAttribute('aria-selected', 'true');
-  expect(screen.getByRole('tabpanel', { name: 'One trip' })).toBeVisible();
-  expect(screen.getByRole('tabpanel', { name: 'One trip' }).querySelectorAll('.basket-store'))
+  expect(screen.getByRole('tab', { name: 'Single basket' })).toHaveAttribute('aria-selected', 'true');
+  expect(screen.getByRole('tabpanel', { name: 'Single basket' })).toBeVisible();
+  expect(screen.getByRole('tabpanel', { name: 'Single basket' }).querySelectorAll('.basket-store'))
     .toHaveLength(selectedStoreCount);
 
-  const oneTripTab = screen.getByRole('tab', { name: 'One trip' });
+  const oneTripTab = screen.getByRole('tab', { name: 'Single basket' });
   oneTripTab.focus();
   fireEvent.keyDown(oneTripTab, { key: 'ArrowRight' });
   expect(screen.getByRole('tab', { name: 'Split basket' })).toHaveAttribute('aria-selected', 'true');
@@ -132,8 +132,8 @@ it('separates selected-store comparisons into one-trip and split-basket tabs', (
   const splitPanel = screen.getByRole('tabpanel', { name: 'Split basket' });
   expect(splitPanel).toBeVisible();
 
-  fireEvent.click(screen.getByRole('tab', { name: 'One trip' }));
-  const oneTripPanel = screen.getByRole('tabpanel', { name: 'One trip' });
+  fireEvent.click(screen.getByRole('tab', { name: 'Single basket' }));
+  const oneTripPanel = screen.getByRole('tabpanel', { name: 'Single basket' });
   expect(screen.queryByRole('tabpanel', { name: 'Split basket' })).toBeNull();
   expect(oneTripPanel).toBeVisible();
 });

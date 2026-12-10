@@ -172,9 +172,9 @@ describe('04-04-02 presentation and long-text backstop', () => {
     expect(ruleBody('.basket-item-price')).toContain('text-align: right');
     expect(ruleBody('.basket-item-name')).toContain('overflow-wrap: anywhere');
     expect(ruleBody('.basket-store')).toContain('overflow: hidden');
-    expect(ruleBody('.basket-subtotal')).toContain('border-top: 2px solid');
-    expect(ruleBody('.basket-subtotal')).toContain('font-size: 1.05rem');
-    expect(ruleBody('.basket-tradeoff')).toContain('border-left: 4px solid');
+    expect(ruleBody('.basket-store-total-value')).toContain('font-size: 1.25rem');
+    expect(ruleBody('.basket-summary__row')).toContain('border-bottom: 1px solid');
+    expect(ruleBody('.basket-tab-list .basket-tab')).toContain('background: transparent');
   });
 
   it('stacks basket rows and keeps long values wrapping on narrow screens', () => {

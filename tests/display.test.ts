@@ -2,7 +2,7 @@
 // strings taken from the committed generated snapshots; nothing writes back.
 import { describe, expect, it } from 'vitest';
 import areas from '../src/data/generated/areas.json';
-import { titleCaseLabel } from '../src/lib/display';
+import { addressWithoutPremise, titleCaseLabel } from '../src/lib/display';
 import { priceData } from '../src/lib/price-data';
 import type { AreaIndex } from '../src/lib/types';
 
@@ -106,5 +106,44 @@ describe('titleCaseLabel', () => {
       .toBe(lowercaseAddress.replace(/,\s*/g, ', '));
     expect(titleCaseLabel(lowercaseAddress), 'no uppercase letter is introduced')
       .not.toMatch(/[A-Z]/);
+  });
+});
+
+describe('addressWithoutPremise', () => {
+  it('removes an exact repeated premise name at the start of the address', () => {
+    expect(addressWithoutPremise(
+      'PASAR AWAM BATU PAHAT',
+      'PASAR AWAM BATU PAHAT,JALAN IBRAHIM,83000 BATU PAHAT,JOHOR.',
+    )).toBe('JALAN IBRAHIM,83000 BATU PAHAT,JOHOR.');
+  });
+
+  it('matches case- and punctuation-insensitively', () => {
+    expect(addressWithoutPremise(
+      'Pasar Mini Kim Seng',
+      'PASAR MINI KIM SENG, NO 166 JALAN SEKOLAH, 84600 PAGOH',
+    )).toBe('NO 166 JALAN SEKOLAH, 84600 PAGOH');
+  });
+
+  it('returns empty when the whole address is just the premise name', () => {
+    expect(addressWithoutPremise('PASAR AWAM PERLING', 'Pasar Awam Perling')).toBe('');
+  });
+
+  it('keeps a non-matching legal/company name prefix exactly as-is', () => {
+    const address = "LOTUS'S STORES (MALAYSIA) SDN. BHD. LOT 37820, MUKIM KAJANG";
+    expect(addressWithoutPremise('MYDIN USJ', address)).toBe(address);
+  });
+
+  it('keeps an address with no comma and a different start unchanged', () => {
+    const address = 'NO. 1B JALAN PERSIARAN FLORA UTAMA';
+    expect(addressWithoutPremise('PASARAYA HYPERMARKET AEON BIG', address)).toBe(address);
+  });
+
+  it('strips a real snapshot premise whose address repeats it', () => {
+    const dup = premises.find(premise =>
+      premise.address.split(',')[0].trim().toUpperCase() === premise.premise.toUpperCase());
+    expect(dup, 'fixture is a real premise whose address starts with its name').toBeDefined();
+    const stripped = addressWithoutPremise(dup!.premise, dup!.address);
+    expect(stripped.toUpperCase().startsWith(dup!.premise.toUpperCase())).toBe(false);
+    expect(stripped.length).toBeLessThan(dup!.address.length);
   });
 });

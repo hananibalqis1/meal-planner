@@ -1,12 +1,11 @@
 import { useMemo, useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
-import { Badge } from './ui/badge';
 import { Button } from './ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
 import { compareBaskets, safeBasket } from '../lib/basket';
 import { districtCatalog } from '../lib/catalog';
 import { priceData } from '../lib/price-data';
-import { titleCaseLabel } from '../lib/display';
+import { addressWithoutPremise, titleCaseLabel } from '../lib/display';
 import { aggregateWeekIngredients } from '../lib/ingredients';
 import { shopsForArea } from '../lib/shops';
 import type { ShoppingPreferences } from '../lib/storage';
@@ -21,9 +20,27 @@ const sentenceCaseLabel = (value: string): string => {
 };
 const displayUnit = (value: string): string => value.trim().toLowerCase();
 
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+function humanDate(iso: string): string {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso.trim());
+  if (!match) return iso;
+  return `${Number(match[3])} ${MONTHS[Number(match[2]) - 1] ?? ''} ${match[1]}`.trim();
+}
+
+function byIngredient(a: BasketLine, b: BasketLine): number {
+  const ka = [a.ingredient, a.item, a.unit].map(v => v.trim().toLowerCase());
+  const kb = [b.ingredient, b.item, b.unit].map(v => v.trim().toLowerCase());
+  for (let i = 0; i < ka.length; i += 1) {
+    if (ka[i] < kb[i]) return -1;
+    if (ka[i] > kb[i]) return 1;
+  }
+  return 0;
+}
+
 function BasketItemRows({ lines }: { lines: BasketLine[] }) {
+  const sorted = [...lines].sort(byIngredient);
   return <ul className="basket-item-list">
-    {lines.map(line => {
+    {sorted.map(line => {
       const ingredient = sentenceCaseLabel(line.ingredient);
       const product = sentenceCaseLabel(line.item);
       return <li className="basket-item-row" key={`${line.ingredient}:${line.itemCode}:${line.unit}`}>
@@ -59,7 +76,24 @@ export default function ShoppingScreen({ plan, shopping, onChange }: {
     [comparison.unknown],
   );
   const { singles, split, splitTotal, cheapest, savings, missing } = comparison;
-  const [activeTab, setActiveTab] = useState<'one-trip' | 'split-basket'>('one-trip');
+  const pricedNeedsCount = comparison.needs.size;
+  const pricedGapsOf = (gaps: string[]): string[] =>
+    gaps.filter(gap => !unknownIngredients.has(gap.trim().toLowerCase()));
+  const pricedCountOf = (lines: BasketLine[]): number =>
+    new Set(lines.map(line => line.ingredient.trim().toLowerCase())).size;
+  const sortedSingles = [...singles].sort((a, b) => {
+    const aGaps = pricedGapsOf(a.missing).length;
+    const bGaps = pricedGapsOf(b.missing).length;
+    if (aGaps !== bGaps) return aGaps - bGaps;
+    if (a.subtotal !== b.subtotal) return a.subtotal - b.subtotal;
+    return a.shop.premiseCode - b.shop.premiseCode;
+  });
+  const savingsLine = cheapest && savings !== null
+    ? <p className="basket-savings">{savings > 0
+        ? `You save ${money(savings)} by buying from ${split.length} shops.`
+        : 'Buying from more than one shop saves nothing.'}</p>
+    : <p className="basket-savings">No shop covers your full list.</p>;
+  const [activeTab, setActiveTab] = useState<'single-basket' | 'split-basket'>('single-basket');
   const [showEstimates, setEstimates] = useState(false);
   const estimates = useMemo(() => {
     if (!area || !showEstimates || !missing.length || !selectedCodes.length) return [];
@@ -74,12 +108,12 @@ export default function ShoppingScreen({ plan, shopping, onChange }: {
     try {
       const text = copySections.current
         .filter((section): section is HTMLElement => section !== null)
-        .map(section => section.innerText)
+        .map(section => section.innerText || section.textContent || '')
         .filter(Boolean)
         .join('\n');
       await navigator.clipboard.writeText(text);
       setStatus('Shopping list copied.');
-  } catch { setStatus('Copy unavailable. Select the list and copy it manually.'); }
+  } catch { setStatus('Could not copy. Select the list and copy it manually.'); }
   };
   const handleTabKeyDown = (event: KeyboardEvent<HTMLButtonElement>): void => {
     const tabs = [...(event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('[role="tab"]') ?? [])];
@@ -93,7 +127,7 @@ export default function ShoppingScreen({ plan, shopping, onChange }: {
     event.preventDefault();
     const nextTab = tabs[next];
     nextTab.focus();
-    setActiveTab(nextTab.id === 'split-basket-tab' ? 'split-basket' : 'one-trip');
+    setActiveTab(nextTab.id === 'split-basket-tab' ? 'split-basket' : 'single-basket');
   };
   return <section className="shopping-list" aria-label="Shopping list">
     <h1>Shopping list</h1>
@@ -142,21 +176,22 @@ export default function ShoppingScreen({ plan, shopping, onChange }: {
         <span aria-hidden="true">3 · </span>Prices at your shops
       </h2>
       {!ingredients.length ? null :
-        !singles.length ? <p>{area ? 'Choose shops in step 2 to compare prices.' : 'Choose a grocery area in step 2 to price these ingredients.'}</p> :
+        !singles.length ? <p>{area ? 'Tick at least one shop in Step 2 to see prices.' : 'Choose your grocery area in Step 2.'}</p> :
         <>
           <div className="basket-tabs">
-            <div className="basket-tab-list" role="tablist" aria-label="Basket comparison">
+            <div className="basket-tab-list" role="tablist" aria-label="Single or split basket">
               <button
-                id="one-trip-tab"
-                className={`basket-tab ${activeTab === 'one-trip' ? 'basket-tab--active' : ''}`}
+                id="single-basket-tab"
+                className={`basket-tab ${activeTab === 'single-basket' ? 'basket-tab--active' : ''}`}
                 role="tab"
-                aria-selected={activeTab === 'one-trip'}
-                aria-controls="one-trip-panel"
-                tabIndex={activeTab === 'one-trip' ? 0 : -1}
-                onClick={() => setActiveTab('one-trip')}
+                aria-selected={activeTab === 'single-basket'}
+                aria-controls="single-basket-panel"
+                aria-describedby="basket-tab-helper"
+                tabIndex={activeTab === 'single-basket' ? 0 : -1}
+                onClick={() => setActiveTab('single-basket')}
                 onKeyDown={handleTabKeyDown}
               >
-                One trip
+                Single basket
               </button>
               <button
                 id="split-basket-tab"
@@ -164,6 +199,7 @@ export default function ShoppingScreen({ plan, shopping, onChange }: {
                 role="tab"
                 aria-selected={activeTab === 'split-basket'}
                 aria-controls="split-basket-panel"
+                aria-describedby="basket-tab-helper"
                 tabIndex={activeTab === 'split-basket' ? 0 : -1}
                 onClick={() => setActiveTab('split-basket')}
                 onKeyDown={handleTabKeyDown}
@@ -171,95 +207,145 @@ export default function ShoppingScreen({ plan, shopping, onChange }: {
                 Split basket
               </button>
             </div>
-            {activeTab === 'one-trip' ? <section
-              id="one-trip-panel"
+            <p id="basket-tab-helper" className="basket-tab-helper">
+              {activeTab === 'single-basket'
+                ? "Buy all items at one shop. See each shop's total."
+                : "Buy each item where it's cheapest. See the total for everything."}
+            </p>
+            {activeTab === 'single-basket' ? <section
+              id="single-basket-panel"
               className="basket-panel"
               role="tabpanel"
-              aria-labelledby="one-trip-tab"
+              aria-labelledby="single-basket-tab"
             >
-              <h3>One trip · single-store baskets</h3>
+              <h3>Prices at each shop</h3>
+              <ul className="basket-summary">
+                {sortedSingles.map(({ shop, lines, missing: gaps, subtotal }) => {
+                  const pricedGaps = pricedGapsOf(gaps);
+                  const incomplete = pricedGaps.length > 0;
+                  const isCheapest = cheapest?.shop.premiseCode === shop.premiseCode;
+                  return <li
+                    key={shop.premiseCode}
+                    className={`basket-summary__row${isCheapest ? ' basket-summary__row--cheapest' : ''}${incomplete ? ' basket-summary__row--incomplete' : ''}`}
+                  >
+                    <span className="basket-summary__main">
+                      <span className="basket-summary__shop">{sentenceCaseLabel(shop.premise)}</span>
+                      <span className={`basket-summary__sub${incomplete ? ' basket-summary__sub--warning' : ''}`}>
+                        {incomplete
+                          ? `Missing: ${pricedGaps.map(sentenceCaseLabel).join(', ')}`
+                          : pricedNeedsCount > 0 ? `All ${pricedNeedsCount} items` : 'All items'}
+                      </span>
+                    </span>
+                    <span className="basket-summary__total">
+                      <span className="basket-summary__amount">{money(subtotal)}{incomplete ? '*' : ''}</span>
+                      {isCheapest && <span className="basket-summary__tag">Cheapest shop with everything</span>}
+                    </span>
+                  </li>;
+                })}
+              </ul>
+              {sortedSingles
+                .filter(({ missing: gaps }) => pricedGapsOf(gaps).length > 0)
+                .map(({ shop, lines }) => (
+                  <p key={shop.premiseCode} className="basket-summary-footnote">
+                    {`${sentenceCaseLabel(shop.premise)} covers ${pricedCountOf(lines)} of ${pricedNeedsCount} items only.`}
+                  </p>
+                ))}
+              {savingsLine}
               <div className="basket-comparison">
-                {singles.map(({ shop, lines, missing: gaps, subtotal }) => <Card
-                  className="basket-store"
-                  key={shop.premiseCode}
-                >
-                  <CardHeader className="basket-store-header">
-                    <CardTitle as="h4">{sentenceCaseLabel(shop.premise)}</CardTitle>
-                    <p className="basket-store-meta">{titleCaseLabel(shop.address)}</p>
-                  </CardHeader>
-                  <CardContent>
-                    <BasketItemRows lines={lines}/>
-                    <div className="basket-subtotal">
-                      <span>Subtotal</span>
-                      <span className="basket-subtotal-value">{money(subtotal)}</span>
-                    </div>
-                  {cheapest?.shop.premiseCode === shop.premiseCode && !gaps.length &&
-                    <span className="basket-store-badge">Cheapest complete basket</span>}
-                  {!!gaps.length && <p className="basket-store-note">
-                    Missing or unmapped: {gaps.map(sentenceCaseLabel).join(', ')}
-                  </p>}
-                  </CardContent>
-                </Card>)}
+                {sortedSingles.map(({ shop, lines, missing: gaps, subtotal }) => {
+                  const pricedGaps = pricedGapsOf(gaps);
+                  const address = addressWithoutPremise(shop.premise, shop.address);
+                  return <Card
+                    className="basket-store"
+                    key={shop.premiseCode}
+                  >
+                    <CardHeader className="basket-store-header">
+                      <div className="basket-store-heading-row"><div>
+                        <CardTitle as="h4">{sentenceCaseLabel(shop.premise)}</CardTitle>
+                        {address && <p className="basket-store-meta">{titleCaseLabel(address)}</p>}
+                      </div>
+                      <div className="basket-store-total">
+                        <span className="basket-store-total-value">{money(subtotal)}</span>
+                        <span className="basket-store-total-label">Total</span>
+                      </div>
+                      </div>
+                    </CardHeader>
+                    <CardContent>
+                      <p className={`basket-completeness${pricedGaps.length ? ' basket-completeness--warning' : ''}`}>
+                        {pricedGaps.length
+                          ? `Missing ${pricedGaps.length} items: ${pricedGaps.map(sentenceCaseLabel).join(', ')}`
+                          : pricedNeedsCount > 0 ? `All ${pricedNeedsCount} items` : 'All items'}
+                      </p>
+                      <BasketItemRows lines={lines}/>
+                    </CardContent>
+                  </Card>;
+                })}
               </div>
-              {!!missing.length && <p className="basket-unmapped">
-                Unmapped or unavailable in the selected stores: {comparison.unmapped.map(sentenceCaseLabel).join(', ')}
-              </p>}
             </section> : <section
               id="split-basket-panel"
               className="basket-panel"
               role="tabpanel"
               aria-labelledby="split-basket-tab"
             >
-              <h3>Split basket · cheapest per ingredient</h3>
+              <h3>Cheapest shop for each item</h3>
+              {savingsLine}
               <div className="basket-comparison">
-                {split.map(({ shop, lines, subtotal }) => <Card
-                  className="basket-store"
-                  key={shop.premiseCode}
-                >
-                  <CardHeader className="basket-store-header">
-                    <CardTitle as="h4">{sentenceCaseLabel(shop.premise)}</CardTitle>
-                    <p className="basket-store-meta">{titleCaseLabel(shop.address)}</p>
-                  </CardHeader>
-                  <CardContent>
-                    <BasketItemRows lines={lines}/>
-                    <div className="basket-subtotal">
-                      <span>Subtotal</span>
-                      <span className="basket-subtotal-value">{money(subtotal)}</span>
-                    </div>
-                  </CardContent>
-                </Card>)}
+                {split.map(({ shop, lines, subtotal }) => {
+                  const address = addressWithoutPremise(shop.premise, shop.address);
+                  return <Card
+                    className="basket-store"
+                    key={shop.premiseCode}
+                  >
+                    <CardHeader className="basket-store-header">
+                      <div className="basket-store-heading-row"><div>
+                        <CardTitle as="h4">{`Buy at ${sentenceCaseLabel(shop.premise)}`}</CardTitle>
+                        {address && <p className="basket-store-meta">{titleCaseLabel(address)}</p>}
+                      </div>
+                      <div className="basket-store-total">
+                        <span className="basket-store-total-value">{money(subtotal)}</span>
+                        <span className="basket-store-total-label">Total at this shop</span>
+                      </div>
+                      </div>
+                    </CardHeader>
+                    <CardContent>
+                      <BasketItemRows lines={lines}/>
+                    </CardContent>
+                  </Card>;
+                })}
               </div>
               <div className="basket-panel-total">
-                <span>{missing.length ? 'Priced items only' : 'Split total'}</span>
+                <span>{missing.length ? 'Priced items only' : 'Total (split basket)'}</span>
                 <span>{money(splitTotal)}</span>
               </div>
-              {!!missing.length && <p className="basket-unmapped">
-                Unmapped or unavailable: {comparison.unmapped.map(sentenceCaseLabel).join(', ')}
-              </p>}
             </section>}
           </div>
-          {cheapest && savings !== null ? <Card className="basket-tradeoff"><CardContent><p>{savings > 0
-            ? `Save ${money(savings)} by splitting across ${split.length} stores vs. one trip to ${sentenceCaseLabel(cheapest.shop.premise)}.`
-            : `No savings from splitting. One trip to ${sentenceCaseLabel(cheapest.shop.premise)} costs the same.`}</p></CardContent></Card>
-            : <p className="basket-tradeoff basket-tradeoff--plain">No selected store prices every ingredient. A full one-trip savings comparison is unavailable.</p>}
-          {!!missing.length && <details open={showEstimates} onToggle={e => setEstimates(e.currentTarget.open)}>
-            <summary>Area estimates (excluded from comparison)</summary>
-            {estimates.length ? estimates.map(l => <p key={`${l.ingredient}:${l.itemCode}:${l.unit}`}>
-              {sentenceCaseLabel(l.ingredient)}: {l.qty} × {displayUnit(l.unit)} — {money(l.lineTotal)} estimated
-            </p>)
-              : <p>No additional area estimate available.</p>}
-          </details>}
+          {!!missing.length && <section className="basket-unpriced-group" aria-label="Items with no price at your selected shops">
+            <p className="basket-unpriced">
+              No price at your selected shops: {comparison.unmapped.map(name =>
+                `${sentenceCaseLabel(name)}${unknownIngredients.has(name.trim().toLowerCase()) ? ' (quantity unknown)' : ''}`).join(', ')}
+            </p>
+            <details className="basket-estimates" open={showEstimates} onToggle={e => setEstimates(e.currentTarget.open)}>
+              <summary>Nearby prices (not in totals)</summary>
+              {estimates.length ? estimates.map(l => <p key={`${l.ingredient}:${l.itemCode}:${l.unit}`}>
+                {sentenceCaseLabel(l.ingredient)}: {l.qty} × {displayUnit(l.unit)} — about {money(l.lineTotal)}
+              </p>)
+                : <p>None found nearby.</p>}
+            </details>
+          </section>}
         </>}
-      <footer>
-        <p className="price-provenance">
-          <span>PriceCatcher · </span>
-          <span>{priceDates.length ? `Prices as of ${priceDates.join(', ')}` : 'Price date unavailable'}</span>
-          <span> · {priceData.meta.license}</span>
-        </p>
-        <ul className="source-urls">{priceData.meta.sourceUrls.map(url => <li key={url}><a href={url}>{url}</a></li>)}</ul>
-      </footer>
     </section>
     <div className="list-actions"><Button onClick={copy}>Copy list</Button><Button variant="outline" onClick={() => window.print()}>Print list</Button></div>
     <p className="copy-status" role="status">{status}</p>
+    <footer
+      className="price-reference"
+      ref={el => { copySections.current[2] = el; }}
+    >
+      <p className="price-provenance">
+        <span>PriceCatcher · </span>
+        <span>{priceDates.length ? `Prices as of ${priceDates.map(humanDate).join(', ')}` : 'Price date unavailable'}</span>
+        <span> · {priceData.meta.license}</span>
+      </p>
+      <ul className="source-urls">{priceData.meta.sourceUrls.map(url => <li key={url}><a href={url}>{url}</a></li>)}</ul>
+    </footer>
   </section>;
 }

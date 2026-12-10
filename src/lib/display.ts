@@ -17,6 +17,29 @@
  */
 const normalizeCommaSpacing = (value: string): string => value.replace(/,\s*/g, ', ');
 
+const normalizeForMatch = (value: string): string =>
+  value.trim().toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim().replace(/\s+/g, ' ');
+
+/**
+ * Drops a leading address segment that repeats the premise name, so a card
+ * titled with the shop name does not show the same name again in the address
+ * line. Only an exact whole-segment match (case/punctuation-insensitive) is
+ * removed; anything else — including legal/company prefixes that are not the
+ * premise name — is returned unchanged. Returns '' when the address held
+ * nothing but the repeated name.
+ */
+export function addressWithoutPremise(premise: string, address: string): string {
+  const premiseKey = normalizeForMatch(premise);
+  if (!premiseKey) return address;
+  const firstComma = address.indexOf(',');
+  if (firstComma === -1) {
+    return normalizeForMatch(address) === premiseKey ? '' : address;
+  }
+  const firstSegment = address.slice(0, firstComma);
+  if (normalizeForMatch(firstSegment) !== premiseKey) return address;
+  return address.slice(firstComma + 1).trim();
+}
+
 export function titleCaseLabel(value: string): string {
   const normalized = normalizeCommaSpacing(value);
   if (normalized === '' || !/[A-Z]/.test(normalized)) return normalized;
