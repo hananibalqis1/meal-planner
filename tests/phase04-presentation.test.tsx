@@ -175,6 +175,12 @@ describe('04-04-02 presentation and long-text backstop', () => {
     expect(ruleBody('.basket-store-total-value')).toContain('font-size: 1.25rem');
     expect(ruleBody('.basket-summary__row')).toContain('border-bottom: 1px solid');
     expect(ruleBody('.basket-tab-list .basket-tab')).toContain('background: transparent');
+    expect(ruleBody('.basket-tab-list .basket-tab'), 'global button margin must not leak into tabs')
+      .toContain('margin: 0');
+    expect(ruleBody('.basket-tab-list .basket-tab'), 'global button radius must not leak into tabs')
+      .toContain('border-radius: 0');
+    expect(ruleBody('.shopping-list .list-actions'), 'Step 3 to actions gap stays 32px')
+      .toContain('margin-top: 2rem');
   });
 
   it('stacks basket rows and keeps long values wrapping on narrow screens', () => {

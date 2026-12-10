@@ -892,6 +892,8 @@ a {
 }
 .basket-tab-list .basket-tab {
   appearance: none;
+  margin: 0;
+  border-radius: 0;
   padding: 0.5rem 0.75rem;
   border: 0;
   border-bottom: 4px solid transparent;
@@ -1032,6 +1034,9 @@ a {
   font-weight: 600;
 }
 .basket-estimates p { margin: 0.5rem 0 0; }
+.shopping-list .list-actions {
+  margin-top: 2rem;
+}
 .price-reference {
   margin-top: 2rem;
   border-top: 1px solid #c8e6c9;
