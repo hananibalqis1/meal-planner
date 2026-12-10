@@ -66,10 +66,10 @@ it('opens a meal ingredient panel with amounts and calories', async () => {
   expect(panel).toHaveTextContent('Ingredients');
   expect(panel).toHaveTextContent(`${meal.kcal} kcal`);
   expect(panel).toHaveTextContent(sentenceCase(meal.ingredients[0].name));
-  expect(panel).toHaveTextContent(`${meal.ingredients[0].grams} g`);
   expect(panel).toHaveTextContent(formatIngredientMeasure(
     meal.ingredients[0].name, meal.ingredients[0].grams,
   ));
+  expect(panel).not.toHaveTextContent(`${meal.ingredients[0].grams} g`);
   expect(screen.getByRole('button', { name: 'Close ingredients' })).toBeInTheDocument();
 
   await user.click(screen.getByRole('button', { name: 'Close ingredients' }));

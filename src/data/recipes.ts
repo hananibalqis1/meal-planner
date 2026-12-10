@@ -61,19 +61,6 @@ const templates: RecipeTemplate[] = [
     tags: ['halal', 'quick'],
   },
   {
-    id: 'sardine-tomato-potato-breakfast',
-    name: 'Sardine Tomato Potato Bowl',
-    slots: ['breakfast'],
-    proteinFamily: 'fish',
-    ingredients: [
-      { name: 'sardine canned', grams: 100 }, { name: 'potato', grams: 150 },
-      { name: 'tomato', grams: 50 }, { name: 'onion', grams: 20 },
-      { name: 'cabbage', grams: 30 },
-    ],
-    note: 'Serve sardine with tomato, onion, cabbage and potato.',
-    tags: ['halal'],
-  },
-  {
     id: 'egg-vegetable-potato-breakfast',
     name: 'Egg and Vegetable Potato Bowl',
     slots: ['breakfast'],
@@ -85,19 +72,6 @@ const templates: RecipeTemplate[] = [
     ],
     note: 'Serve egg with potato and vegetables.',
     tags: ['halal', 'quick'],
-  },
-  {
-    id: 'potato-egg-vegetable-bowl',
-    name: 'Potato, Egg and Vegetable Bowl',
-    slots: ['breakfast'],
-    proteinFamily: 'egg',
-    ingredients: [
-      { name: 'potato', grams: 180 }, { name: 'egg', grams: 65 },
-      { name: 'cabbage', grams: 80 }, { name: 'carrot', grams: 40 },
-      { name: 'cooking oil', grams: 5 },
-    ],
-    note: 'Serve potato with egg and lightly cooked vegetables.',
-    tags: ['halal', 'filling'],
   },
   {
     id: 'banana-oat-pancakes',
@@ -171,19 +145,6 @@ const templates: RecipeTemplate[] = [
     ],
     note: 'A rice-based quarter-quarter-half style plate.',
     tags: ['halal', 'balanced', 'qqh'],
-  },
-  {
-    id: 'lunch-chicken-rice-bowl',
-    name: 'Chicken Rice Bowl',
-    slots: ['lunch'],
-    proteinFamily: 'chicken',
-    ingredients: [
-      { name: 'chicken breast', grams: 120 }, { name: 'rice', grams: 120 },
-      { name: 'cabbage', grams: 50 }, { name: 'tomato', grams: 50 },
-      { name: 'onion', grams: 20 }, { name: 'low-fat yogurt', grams: 15 },
-    ],
-    note: 'Serve chicken with rice, vegetables and yogurt dressing.',
-    tags: ['halal', 'rice-based'],
   },
   {
     id: 'lunch-fish-rice-bowl',
@@ -567,6 +528,39 @@ const templates: RecipeTemplate[] = [
       { name: 'pineapple', grams: 120 }, { name: 'guava', grams: 80 },
     ],
     note: 'Toss fresh pineapple and guava into a fruit cup.',
+    tags: ['halal', 'light', 'no-cook'],
+  },
+  {
+    id: 'supper-watermelon-grapes',
+    name: 'Watermelon and Grape Cup',
+    slots: ['supper'],
+    proteinFamily: 'egg',
+    ingredients: [
+      { name: 'watermelon', grams: 250 }, { name: 'grapes', grams: 100 },
+    ],
+    note: 'Toss chilled watermelon and grapes into a fruit cup.',
+    tags: ['halal', 'light', 'no-cook'],
+  },
+  {
+    id: 'supper-papaya-guava',
+    name: 'Papaya and Guava Cup',
+    slots: ['supper'],
+    proteinFamily: 'egg',
+    ingredients: [
+      { name: 'papaya', grams: 180 }, { name: 'guava', grams: 100 },
+    ],
+    note: 'Serve ripe papaya and guava as a simple fruit supper.',
+    tags: ['halal', 'light', 'no-cook'],
+  },
+  {
+    id: 'supper-banana-pineapple',
+    name: 'Banana and Pineapple Cup',
+    slots: ['supper'],
+    proteinFamily: 'egg',
+    ingredients: [
+      { name: 'banana', grams: 80 }, { name: 'pineapple', grams: 100 },
+    ],
+    note: 'Combine sliced banana and pineapple for a quick fruit supper.',
     tags: ['halal', 'light', 'no-cook'],
   },
   {
