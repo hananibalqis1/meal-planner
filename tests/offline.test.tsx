@@ -175,13 +175,15 @@ describe('offline hardening zero-network flow', () => {
       const basket = within(screen.getByRole('region', { name: 'Shopping list' }));
       expect(basket.getAllByRole('article').length, 'a priced basket rendered').toBeGreaterThan(0);
 
-      // Both choosers carry the freshness + attribution footer in this path.
+      // Choosers carry no price text; freshness + attribution live once, in the basket footer.
       const areaChooser = document.querySelector('.area-picker');
       const shopChooser = document.querySelector('.store-chooser');
-      expect(areaChooser).toHaveTextContent(/Prices as of/);
-      expect(areaChooser).toHaveTextContent(/CC BY 4\.0/i);
-      expect(shopChooser).toHaveTextContent(/Prices as of/);
-      expect(shopChooser).toHaveTextContent(/CC BY 4\.0/i);
+      expect(areaChooser).not.toHaveTextContent(/Prices as of/);
+      expect(areaChooser).not.toHaveTextContent(/CC BY 4\.0/i);
+      expect(shopChooser).not.toHaveTextContent(/Prices as of/);
+      expect(shopChooser).not.toHaveTextContent(/CC BY 4\.0/i);
+      expect(basket.getByText(/Prices as of/)).toBeInTheDocument();
+      expect(basket.getByText(/CC BY 4\.0/i)).toBeInTheDocument();
       expect(priceData.meta.license).toMatch(/CC BY 4\.0/i);
 
       expect(fetchSpy, 'no fetch in the offline flow').not.toHaveBeenCalled();

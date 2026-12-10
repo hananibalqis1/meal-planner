@@ -1,7 +1,5 @@
 import { titleCaseLabel } from '../lib/display';
 import { Button } from './ui/button';
-import { Checkbox } from './ui/checkbox';
-import { priceData } from '../lib/price-data';
 import { shopsForArea } from '../lib/shops';
 import type { PremisePrice, SelectedArea } from '../lib/types';
 
@@ -37,7 +35,6 @@ export function StoreChooser({ area, selectedCodes, onChange }: StoreChooserProp
   const allSelected = shops.length > 0
     && shops.every(shop => selectedCodes.includes(shop.premiseCode));
   const bulkLabel = allSelected ? 'Clear all selection' : 'Select all shops';
-  const latestDate = [...priceData.meta.sourceDates].sort().reverse()[0] ?? 'unknown';
 
   const toggle = (code: number): void => {
     onChange(
@@ -79,32 +76,33 @@ export function StoreChooser({ area, selectedCodes, onChange }: StoreChooserProp
               const id = `store-${shop.premiseCode}`;
               const checked = selectedCodes.includes(shop.premiseCode);
               return (
-                <div
+                <label
                   key={id}
+                  htmlFor={id}
                   className={
                     checked
                       ? 'area-picker__row store-chooser__row store-chooser__row--selected'
                       : 'area-picker__row store-chooser__row'
                   }
                 >
-                  <Checkbox
+                  <input
+                    type="checkbox"
                     id={id}
+                    className="store-chooser__checkbox"
                     aria-label={`Select ${titleCaseLabel(shop.premise)} — ${titleCaseLabel(shop.address)}`}
                     checked={checked}
-                    onCheckedChange={() => toggle(shop.premiseCode)}
+                    onChange={() => toggle(shop.premiseCode)}
                   />
-                  <label htmlFor={id}>
+                  <span className="store-chooser__text">
                     <span className="store-chooser__name">{titleCaseLabel(shop.premise)}</span>
                     <span className="store-chooser__address">{titleCaseLabel(shop.address)}</span>
-                  </label>
-                </div>
+                  </span>
+                </label>
               );
             })}
           </div>
         </>
       )}
-      <p className="as-of">Prices as of {latestDate}</p>
-      <footer className="attribution">Price data: {priceData.meta.license}</footer>
     </section>
   );
 }

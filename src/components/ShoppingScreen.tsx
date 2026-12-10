@@ -49,6 +49,9 @@ export default function ShoppingScreen({ plan, shopping, onChange }: {
     () => [...new Set(selected.map(shop => shop.asOf))].sort().reverse(),
     [selected],
   );
+  const chosenAreaLabel = area
+    ? [...new Set([area.label, area.state, area.district])].join(' · ')
+    : '';
   const ingredients = useMemo(() => aggregateWeekIngredients(plan), [plan]);
   const comparison = useMemo(() => compareBaskets(plan, selected), [plan, selected]);
   const unknownIngredients = useMemo(
@@ -64,11 +67,17 @@ export default function ShoppingScreen({ plan, shopping, onChange }: {
     return safeBasket(plan, catalog, selectedCodes, shops).stores.flatMap(s => s.lines)
       .filter(line => line.estimated && missing.includes(line.ingredient));
   }, [area, showEstimates, missing, selectedCodes, plan, shops]);
-  const result = useRef<HTMLDivElement>(null);
+  const copySections = useRef<Array<HTMLElement | null>>([]);
+  const [searching, setSearching] = useState(false);
   const [status, setStatus] = useState('');
   const copy = async () => {
     try {
-      await navigator.clipboard.writeText(result.current!.innerText);
+      const text = copySections.current
+        .filter((section): section is HTMLElement => section !== null)
+        .map(section => section.innerText)
+        .filter(Boolean)
+        .join('\n');
+      await navigator.clipboard.writeText(text);
       setStatus('Shopping list copied.');
   } catch { setStatus('Copy unavailable. Select the list and copy it manually.'); }
   };
@@ -88,15 +97,14 @@ export default function ShoppingScreen({ plan, shopping, onChange }: {
   };
   return <section className="shopping-list" aria-label="Shopping list">
     <h1>Shopping list</h1>
-    <div className="shopping-preferences">
-      <AreaPicker value={area} onSelect={next => {
-        if (next.key !== area?.key || next.kind !== area.kind) onChange({ area: next, selectedCodes: [] });
-      }}/>
-      {area && <><p>Grocery area: {area.label}</p>
-        <StoreChooser area={area} selectedCodes={selected.map(shop => shop.premiseCode)} onChange={codes => onChange({ area, selectedCodes: codes })}/></>}
-    </div>
-    <div ref={result}>
-      <h2>Ingredients for this week</h2>
+    <section
+      className="shopping-step"
+      aria-labelledby="shopping-step-ingredients"
+      ref={el => { copySections.current[0] = el; }}
+    >
+      <h2 id="shopping-step-ingredients" className="shopping-step__title">
+        <span aria-hidden="true">1 · </span>Ingredients for this week
+      </h2>
       <p className="weekly-needs-note">Weekly totals</p>
       <ul className="weekly-needs">{ingredients.map((ingredient, index) => <li key={`${ingredient.name}:${ingredient.unit}:${index}`}>
         <div className="ingredient-row">
@@ -111,8 +119,30 @@ export default function ShoppingScreen({ plan, shopping, onChange }: {
             <span className="ingredient-note">Purchase quantity unknown</span>
           )}
       </li>)}</ul>
-      {!ingredients.length ? <p>No ingredients in this saved week. Generate a new week to build a grocery list.</p> :
-        !singles.length ? <p>{area ? 'Select shops above to compare prices.' : 'Choose a grocery area to price these ingredients.'}</p> :
+      {!ingredients.length && <p>No ingredients in this saved week. Generate a new week to build a grocery list.</p>}
+    </section>
+    <div className="shopping-preferences shopping-step" aria-labelledby="shopping-step-area">
+      <h2 id="shopping-step-area" className="shopping-step__title">
+        <span aria-hidden="true">2 · </span>Choose area &amp; shops
+      </h2>
+      <AreaPicker value={area} onSearchChange={setSearching} onSelect={next => {
+        if (next.key !== area?.key || next.kind !== area.kind) onChange({ area: next, selectedCodes: [] });
+      }}/>
+      {area && !searching && <>
+        <p className="chosen-area">Grocery area: {chosenAreaLabel}</p>
+        <StoreChooser area={area} selectedCodes={selected.map(shop => shop.premiseCode)} onChange={codes => onChange({ area, selectedCodes: codes })}/>
+      </>}
+    </div>
+    <section
+      className="shopping-step"
+      aria-labelledby="shopping-step-prices"
+      ref={el => { copySections.current[1] = el; }}
+    >
+      <h2 id="shopping-step-prices" className="shopping-step__title">
+        <span aria-hidden="true">3 · </span>Prices at your shops
+      </h2>
+      {!ingredients.length ? null :
+        !singles.length ? <p>{area ? 'Choose shops in step 2 to compare prices.' : 'Choose a grocery area in step 2 to price these ingredients.'}</p> :
         <>
           <div className="basket-tabs">
             <div className="basket-tab-list" role="tablist" aria-label="Basket comparison">
@@ -147,7 +177,7 @@ export default function ShoppingScreen({ plan, shopping, onChange }: {
               role="tabpanel"
               aria-labelledby="one-trip-tab"
             >
-              <h2>One trip · single-store baskets</h2>
+              <h3>One trip · single-store baskets</h3>
               <div className="basket-comparison">
                 {singles.map(({ shop, lines, missing: gaps, subtotal }) => <Card
                   className="basket-store"
@@ -180,7 +210,7 @@ export default function ShoppingScreen({ plan, shopping, onChange }: {
               role="tabpanel"
               aria-labelledby="split-basket-tab"
             >
-              <h2>Split basket · cheapest per ingredient</h2>
+              <h3>Split basket · cheapest per ingredient</h3>
               <div className="basket-comparison">
                 {split.map(({ shop, lines, subtotal }) => <Card
                   className="basket-store"
@@ -228,7 +258,7 @@ export default function ShoppingScreen({ plan, shopping, onChange }: {
         </p>
         <ul className="source-urls">{priceData.meta.sourceUrls.map(url => <li key={url}><a href={url}>{url}</a></li>)}</ul>
       </footer>
-    </div>
+    </section>
     <div className="list-actions"><Button onClick={copy}>Copy list</Button><Button variant="outline" onClick={() => window.print()}>Print list</Button></div>
     <p className="copy-status" role="status">{status}</p>
   </section>;
