@@ -11,8 +11,8 @@ export const CardHeader = React.forwardRef<HTMLDivElement, React.HTMLAttributes<
   ({ className, ...props }, ref) => <div ref={ref} className={cn('flex flex-col space-y-1 p-4', className)} {...props} />,
 );
 CardHeader.displayName = 'CardHeader';
-export const CardTitle = React.forwardRef<HTMLHeadingElement, React.HTMLAttributes<HTMLHeadingElement>>(
-  ({ className, ...props }, ref) => <h2 ref={ref} className={cn('text-base font-semibold', className)} {...props} />,
+export const CardTitle = React.forwardRef<HTMLHeadingElement, React.HTMLAttributes<HTMLHeadingElement> & { as?: 'h2' | 'h3' | 'h4' }>(
+  ({ className, as: As = 'h2', ...props }, ref) => <As ref={ref} className={cn('text-base font-semibold', className)} {...props} />,
 );
 CardTitle.displayName = 'CardTitle';
 export const CardDescription = React.forwardRef<HTMLParagraphElement, React.HTMLAttributes<HTMLParagraphElement>>(

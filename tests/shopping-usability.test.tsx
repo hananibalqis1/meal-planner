@@ -91,6 +91,18 @@ it('orders the page as ingredients, then area and shops, then prices', () => {
   ).toBeTruthy();
 });
 
+it('nests subordinate headings under their step headings', () => {
+  render(<ShoppingScreen plan={plan} shopping={shopping} onChange={vi.fn()} />);
+  expect(
+    screen.getByRole('heading', { name: 'Shops in your area' }),
+    'shop list heading sits under the step 2 heading',
+  ).toHaveProperty('tagName', 'H3');
+  expect(
+    screen.getByRole('heading', { name: /mydin/i }),
+    'shop basket names sit under the basket panel heading',
+  ).toHaveProperty('tagName', 'H4');
+});
+
 it('shows the price date and attribution exactly once on the whole page', () => {
   render(<ShoppingScreen plan={plan} shopping={shopping} onChange={vi.fn()} />);
   expect(screen.getAllByText(/Prices as of/)).toHaveLength(1);

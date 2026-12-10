@@ -130,7 +130,7 @@ export default function ShoppingScreen({ plan, shopping, onChange }: {
       }}/>
       {area && !searching && <>
         <p className="chosen-area">Grocery area: {chosenAreaLabel}</p>
-        <StoreChooser area={area} selectedCodes={selected.map(shop => shop.premiseCode)} onChange={codes => onChange({ area, selectedCodes: codes })}/>
+        <StoreChooser area={area} headingLevel="h3" selectedCodes={selected.map(shop => shop.premiseCode)} onChange={codes => onChange({ area, selectedCodes: codes })}/>
       </>}
     </div>
     <section
@@ -184,7 +184,7 @@ export default function ShoppingScreen({ plan, shopping, onChange }: {
                   key={shop.premiseCode}
                 >
                   <CardHeader className="basket-store-header">
-                    <CardTitle>{sentenceCaseLabel(shop.premise)}</CardTitle>
+                    <CardTitle as="h4">{sentenceCaseLabel(shop.premise)}</CardTitle>
                     <p className="basket-store-meta">{titleCaseLabel(shop.address)}</p>
                   </CardHeader>
                   <CardContent>
@@ -217,7 +217,7 @@ export default function ShoppingScreen({ plan, shopping, onChange }: {
                   key={shop.premiseCode}
                 >
                   <CardHeader className="basket-store-header">
-                    <CardTitle>{sentenceCaseLabel(shop.premise)}</CardTitle>
+                    <CardTitle as="h4">{sentenceCaseLabel(shop.premise)}</CardTitle>
                     <p className="basket-store-meta">{titleCaseLabel(shop.address)}</p>
                   </CardHeader>
                   <CardContent>

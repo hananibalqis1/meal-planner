@@ -46,6 +46,12 @@ const renderChooser = (selectedCodes: number[] = [], onChange = vi.fn()) =>
   render(<StoreChooser area={area} selectedCodes={selectedCodes} onChange={onChange} />);
 
 describe('StoreChooser', () => {
+  it('defaults the shops heading to h2 for standalone use such as Settings', () => {
+    renderChooser();
+    expect(screen.getByRole('heading', { name: 'Shops in your area' }))
+      .toHaveProperty('tagName', 'H2');
+  });
+
   it('shows the documented empty state for zero valid shops, never a raw error', () => {
     render(<StoreChooser area={null} selectedCodes={[]} onChange={vi.fn()} />);
     expect(screen.getByRole('heading', { name: 'No shops found in this area' }))

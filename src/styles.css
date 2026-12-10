@@ -183,7 +183,7 @@ h2 {
 }
 
 .area-picker__row:focus-visible {
-  outline: 3px solid #ff8f00;
+  outline: 3px solid #b25f00;
   outline-offset: 2px;
 }
 
@@ -239,13 +239,14 @@ button:not([data-ui-button]):focus-visible,
 a:focus-visible,
 input:focus-visible,
 select:focus-visible {
-  outline: 3px solid #ff8f00;
+  outline: 3px solid #b25f00;
   outline-offset: 2px;
 }
 
 /* Store chooser: reuses the area-picker tokens — capped scroll, 44px rows and
    the same selected tint. No design system, icon font or new color. */
-.store-chooser h2 {
+.store-chooser h2,
+.store-chooser h3 {
   margin-top: 0;
 }
 
@@ -303,7 +304,7 @@ select:focus-visible {
 }
 
 .store-chooser__checkbox:focus-visible {
-  outline: 3px solid #ff8f00;
+  outline: 3px solid #b25f00;
   outline-offset: 2px;
 }
 
@@ -349,7 +350,7 @@ select:focus-visible {
 }
 
 .store-chooser__actions button:focus-visible {
-  outline: 3px solid #ff8f00;
+  outline: 3px solid #b25f00;
   outline-offset: 2px;
 }
 

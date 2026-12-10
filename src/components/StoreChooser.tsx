@@ -7,6 +7,8 @@ export interface StoreChooserProps {
   area: SelectedArea | null;
   selectedCodes: number[];
   onChange: (codes: number[]) => void;
+  /** Heading level for "Shops in your area"; h3 when nested under a step heading. */
+  headingLevel?: 'h2' | 'h3';
 }
 
 const HEADING = 'Shops in your area';
@@ -29,7 +31,8 @@ function safeShops(area: SelectedArea | null): { shops: PremisePrice[]; error: b
 }
 
 /** Inline multi-select over the chosen area's shops. Nothing here persists (D-04). */
-export function StoreChooser({ area, selectedCodes, onChange }: StoreChooserProps) {
+export function StoreChooser({ area, selectedCodes, onChange, headingLevel = 'h2' }: StoreChooserProps) {
+  const Heading = headingLevel;
   const { shops, error } = safeShops(area);
   const count = selectedCodes.length;
   const allSelected = shops.length > 0
@@ -46,7 +49,7 @@ export function StoreChooser({ area, selectedCodes, onChange }: StoreChooserProp
 
   return (
     <section className="card store-chooser">
-      <h2>{HEADING}</h2>
+      <Heading>{HEADING}</Heading>
       <p className="store-chooser__count" role="status">
         {count === 0 ? '0 selected' : count === 1 ? '1 selected' : `${count} selected`}
       </p>
