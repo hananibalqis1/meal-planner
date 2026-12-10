@@ -19,9 +19,13 @@ const HOUSEHOLD_MEASURES: Record<string, HouseholdMeasure[]> = {
   'peanut butter': [{ grams: 16, singular: 'tbsp peanut butter', plural: 'tbsp peanut butter' }],
   'wholemeal bread': [{ grams: 28, singular: 'slice wholemeal bread', plural: 'slices wholemeal bread' }],
   'sardine canned': [{ grams: 240, singular: 'tin sardines', plural: 'tins sardines' }],
-  'low-fat yogurt': [{ grams: 240, singular: 'cup yogurt', plural: 'cups yogurt' }],
+  'low-fat yogurt': [
+    { grams: 15, singular: 'tbsp yogurt', plural: 'tbsp yogurt' },
+    { grams: 120, singular: '½ cup yogurt', plural: '½ cup yogurt' },
+    { grams: 240, singular: 'cup yogurt', plural: 'cups yogurt' },
+  ],
   potato: [{ grams: 150, singular: 'medium potato', plural: 'medium potatoes', kind: 'count' }],
-  onion: [{ grams: 110, singular: 'small onion', plural: 'small onions', kind: 'count' }],
+  onion: [{ grams: 110, singular: 'onion', plural: 'onions', kind: 'count' }],
   shallots: [{ grams: 15, singular: 'shallot', plural: 'shallots', kind: 'count' }],
   tomato: [{ grams: 120, singular: 'medium tomato', plural: 'medium tomatoes', kind: 'count' }],
   cabbage: [{ grams: 90, singular: 'cup shredded cabbage', plural: 'cups shredded cabbage' }],
@@ -40,6 +44,11 @@ const HOUSEHOLD_MEASURES: Record<string, HouseholdMeasure[]> = {
   grapes: [{ grams: 150, singular: 'cup grapes', plural: 'cups grapes' }],
   guava: [{ grams: 165, singular: 'medium guava', plural: 'medium guavas', kind: 'count' }],
   'dragon fruit': [{ grams: 150, singular: 'cup dragon fruit', plural: 'cups dragon fruit' }],
+  'coconut milk': [
+    { grams: 15, singular: 'tbsp coconut milk', plural: 'tbsp coconut milk' },
+    { grams: 240, singular: 'cup coconut milk', plural: 'cups coconut milk' },
+  ],
+  'egg noodles': [{ grams: 70, singular: 'cup egg noodles', plural: 'cups egg noodles' }],
 };
 
 const IRREGULAR_PORTIONS: Record<string, (grams: number) => string> = {
@@ -55,6 +64,11 @@ const IRREGULAR_PORTIONS: Record<string, (grams: number) => string> = {
   prawn: grams => grams > 120 ? '2 handfuls of prawns' : 'a handful of prawns',
   tofu: grams => grams > 120 ? '4–6 slices tofu' : '2–3 slices tofu',
   tempeh: grams => grams > 120 ? '4–6 slices tempeh' : '2–3 slices tempeh',
+  onion: grams => grams <= 25 ? 'a few slices onion' : grams <= 70 ? '½ onion' : '1 onion',
+  bayam: grams => `${Math.max(1, Math.round(grams / 40))} handfuls bayam`,
+  lime: () => '1 lime',
+  'cooking oil': grams => grams <= 3.75 ? '½ tsp cooking oil' :
+    grams <= 7.5 ? '1 tsp cooking oil' : `${Math.round(grams / 15)} tbsp cooking oil`,
 };
 
 const FRACTIONS: Array<{ value: number; label: string }> = [
@@ -102,7 +116,7 @@ export function formatIngredientMeasure(name: string, grams: number): string {
       ...candidate,
       fraction: closestFraction(
         candidate.quantity,
-        candidate.measure.kind === 'count' ? 0.2 : 0.08,
+        candidate.measure.kind === 'count' ? 0.2 : 0.15,
         candidate.measure.kind === 'count',
       ),
     }))
@@ -114,7 +128,19 @@ export function formatIngredientMeasure(name: string, grams: number): string {
     );
 
   const best = candidates[0];
-  if (!best) return `a palm-sized portion of ${name}`;
+  if (!best) {
+    const practical = measures
+      .map(measure => ({ measure, quantity: grams / measure.grams }))
+      .filter(candidate => candidate.quantity > 0)
+      .sort((a, b) => Math.abs(a.quantity - Math.round(a.quantity)) -
+        Math.abs(b.quantity - Math.round(b.quantity)))[0];
+    if (practical) {
+      const quantity = Math.max(1, Math.round(practical.quantity));
+      const unit = quantity === 1 ? practical.measure.singular : practical.measure.plural;
+      return `${quantity} ${unit}`;
+    }
+    return `a palm-sized portion of ${name}`;
+  }
 
   const unit = best.fraction.value <= 1 ? best.measure.singular : best.measure.plural;
   return `${best.fraction.label} ${unit}`;
