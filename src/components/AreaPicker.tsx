@@ -45,6 +45,9 @@ export function AreaPicker({ value, onSelect, onSearchChange }: AreaPickerProps)
   const inputRef = useRef<HTMLInputElement>(null);
   const { results, error } = safeSearch(query);
   const searching = query.trim().length > 0;
+  const activeResultId = active >= 0 && results[active]
+    ? `area-result-${results[active].kind}-${results[active].key.replace(/[^a-zA-Z0-9_-]/g, '-')}`
+    : undefined;
 
   const updateQuery = (next: string): void => {
     setQuery(next);
@@ -107,6 +110,10 @@ export function AreaPicker({ value, onSelect, onSearchChange }: AreaPickerProps)
           ref={inputRef}
           className="area-picker__input"
           aria-label="Search area by postcode or town"
+          role="combobox"
+          aria-controls="area-search-results"
+          aria-expanded={searching && results.length > 0}
+          aria-activedescendant={activeResultId}
           value={query}
           onChange={event => updateQuery(event.target.value)}
           onKeyDown={onSearchKeyDown}
@@ -126,16 +133,18 @@ export function AreaPicker({ value, onSelect, onSearchChange }: AreaPickerProps)
           <p className="area-picker__count" role="status">
             {results.length === 1 ? '1 area found' : `${results.length} areas found`}
           </p>
-          <div className="area-picker__list" role="listbox" aria-label="Area search results">
-            {results.map((result, index) => {
-              const selected =
-                value !== null && value.kind === result.kind && value.key === result.key;
-              return (
-                <div
-                  key={`${result.kind}|${result.key}`}
-                  className={`area-picker__row ${active === index ? 'area-picker__row--active' : ''}`}
-                  role="option"
-                  aria-selected={selected} aria-activedescendant={undefined}
+           <div id="area-search-results" className="area-picker__list" role="listbox" aria-label="Area search results">
+             {results.map((result, index) => {
+               const selected =
+                 value !== null && value.kind === result.kind && value.key === result.key;
+               const resultId = `area-result-${result.kind}-${result.key.replace(/[^a-zA-Z0-9_-]/g, '-')}`;
+               return (
+                 <div
+                   key={`${result.kind}|${result.key}`}
+                   id={resultId}
+                   className={`area-picker__row ${active === index ? 'area-picker__row--active' : ''}`}
+                   role="option"
+                   aria-selected={selected}
                   tabIndex={0}
                   onClick={() => choose(result)}
                   onKeyDown={event => onRowKeyDown(event, result)}

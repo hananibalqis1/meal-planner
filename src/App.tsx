@@ -45,18 +45,18 @@ export default function App() {
     {state && <header className="app-header">
       <strong className="app-header__brand">Healthy Meal Planner</strong>
       <nav aria-label="Main navigation">
-        {screen !== 'planner' && <Button
+        <Button
           variant="outline"
           size="sm"
-          aria-current="page"
+          aria-current={screen === 'planner' ? 'page' : undefined}
           onClick={() => setScreen('planner')}
-        >Back to planner</Button>}
-        {screen !== 'profile' && <Button
+        >{screen === 'planner' ? 'Meal plan' : 'Back to planner'}</Button>
+        <Button
           variant="ghost"
           size="sm"
-          aria-current="page"
+          aria-current={screen === 'profile' ? 'page' : undefined}
           onClick={() => setScreen('profile')}
-        >Health profile</Button>}
+        >Health profile</Button>
         {state.shopping.area && <Button
           variant="outline"
           size="sm"
@@ -81,7 +81,7 @@ export default function App() {
     </>}
     </main>
     {pending && <Dialog titleId="replace-title" descriptionId="replace-description" title="Replace this week?"
-      description="Your saved meals and any manual cheat-day log will be replaced. Your grocery preferences stay the same."
+       description="Your saved meals and any manual flexible-day log will be replaced. Your grocery preferences stay the same."
       confirmLabel="Replace week" onConfirm={() => generate(pending)} onCancel={() => setPending(null)}/>}
   </>;
 }

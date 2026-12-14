@@ -4,6 +4,7 @@
 
 - `npm test`: **PASS** — 35 test files, 341 tests.
 - `npm run build`: **PASS** — strict TypeScript build and Vite/PWA output completed.
+- Review-fix pass: **PASS** — 35 test files, 342 tests.
 - Offline behavior remains bundled/local: no runtime network calls were added.
 - Existing price provenance and CC BY 4.0 attribution remain visible in shopping.
 - Existing persistence, basket calculations, recipe data, and dialog behavior remain covered.
@@ -35,3 +36,13 @@
   visible selection counts, and progressive disclosure for technical details.
 - Baymard: shopping keeps the ingredient context, area/shop choices, comparison strategy,
   missing items, totals, and provenance in task order; estimates are not included in totals.
+
+## Review-fix pass
+
+- Area search exposes and highlights the active result with `aria-activedescendant` and stable
+  option IDs.
+- Primary navigation marks only the actual screen with `aria-current="page"`.
+- Legacy flexible-day logging and replacement confirmation use the shared “Flexible day”
+  presentation language while retaining legacy storage fields.
+- Shopping basket rows and unavailable-item messaging consume shared confirmed, estimated, and
+  unavailable price-status copy.

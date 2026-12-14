@@ -22,6 +22,13 @@ it('focuses Cancel first and restores focus when week replacement is cancelled',
   expect(trigger).toHaveFocus();
 });
 
+it('marks only the visible screen as current in primary navigation', () => {
+  start();
+  expect(screen.getByRole('button', { name: 'Meal plan' })).toHaveAttribute('aria-current', 'page');
+  expect(screen.getByRole('button', { name: 'Health profile' }))
+    .not.toHaveAttribute('aria-current');
+});
+
 it('opens on the meal matrix, persists a new variation only on confirmation', () => {
   start();
   expect(screen.getByRole('heading', { name: /plan your week/i })).toBeInTheDocument();
@@ -151,12 +158,12 @@ it('shows the original log until explicitly replacing a legacy week', () => {
     cheatLogKcal: 0, weeklyActualKcal: plan.weeklyActualKcal - 250 };
   localStorage.setItem(STORAGE_KEY, JSON.stringify({ version: 2, profile: { ...state.profile, area, state: area.state, district: area.district }, budget: divergent.budget, plan: divergent, cheatLog: { sunday: 250 }, basket: { stores: [], unpriced: [], grandTotal: 0, sourceNote: '' } }));
   cleanup(); render(<App />);
-  expect(screen.getByLabelText('Cheat kcal')).toHaveValue(250);
+  expect(screen.getByLabelText('Flexible day calories')).toHaveValue(250);
   expect(screen.getByText('Saved target below safety floor')).toBeTruthy();
   click('Generate a new week'); click('Cancel');
   expect(loadPlannerState()!.plan.weeklyActualKcal).toBe(plan.weeklyActualKcal);
-  fireEvent.change(screen.getByLabelText('Cheat kcal'), { target: { value: '300' } });
-  cleanup(); render(<App />); expect(screen.getByLabelText('Cheat kcal')).toHaveValue(300);
+  fireEvent.change(screen.getByLabelText('Flexible day calories'), { target: { value: '300' } });
+  cleanup(); render(<App />); expect(screen.getByLabelText('Flexible day calories')).toHaveValue(300);
   expect(loadPlannerState()!.plan.weeklyActualKcal).toBe(plan.weeklyActualKcal + 50);
   click('Generate a new week'); click('Cancel'); expect(loadPlannerState()!.model).toBe('legacy');
   click('Generate a new week'); click('Replace week'); expect(loadPlannerState()!.model).toBe('balanced');

@@ -141,7 +141,12 @@ describe('AreaPicker', () => {
     await user.type(search, 'a');
     expect(screen.getAllByRole('option').length).toBeGreaterThan(1);
     search.focus();
-    await user.keyboard('{ArrowDown}{Enter}');
+    await user.keyboard('{ArrowDown}');
+    expect(search).toHaveAttribute('aria-activedescendant');
+    const activeId = search.getAttribute('aria-activedescendant');
+    expect(activeId).toBeTruthy();
+    expect(document.getElementById(activeId!)).toHaveClass('area-picker__row--active');
+    await user.keyboard('{Enter}');
     expect(onSelect).toHaveBeenCalledTimes(1);
     expect(screen.getByLabelText(/search area by postcode or town/i)).toHaveFocus();
   });

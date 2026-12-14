@@ -8,6 +8,7 @@ import { priceData } from '../lib/price-data';
 import { addressWithoutPremise, titleCaseLabel } from '../lib/display';
 import { aggregateWeekIngredients, weeklyBuyItems } from '../lib/ingredients';
 import { shopsForArea } from '../lib/shops';
+import { PRICE_STATUS_COPY } from '../lib/ui-copy';
 import type { ShoppingPreferences } from '../lib/storage';
 import type { BasketLine, WeekPlan } from '../lib/types';
 import AreaPicker from './AreaPicker';
@@ -49,8 +50,13 @@ function BasketItemRows({ lines }: { lines: BasketLine[] }) {
           {ingredient.toLowerCase() !== product.toLowerCase() &&
             <small className="basket-item-product">{product}</small>}
         </span>
-        <span className="basket-item-quantity">{line.qty} × {displayUnit(line.unit)}</span>
-        <span className="basket-item-price">{money(line.lineTotal)}</span>
+         <span className="basket-item-quantity">{line.qty} × {displayUnit(line.unit)}</span>
+         <span className="basket-item-price">
+           {money(line.lineTotal)}
+           <small className="basket-item-status">
+             {line.estimated ? PRICE_STATUS_COPY.estimated : PRICE_STATUS_COPY.confirmed}
+           </small>
+         </span>
       </li>;
     })}
   </ul>;
@@ -329,7 +335,8 @@ export default function ShoppingScreen({ plan, shopping, onChange }: {
           </div>
           {!!missing.length && <section className="basket-unpriced-group" aria-label="Items with no price at your selected shops">
             <p className="basket-unpriced">
-              No price at your selected shops: {comparison.unmapped.map(name =>
+               No price at your selected shops: <span className="basket-status-detail">{PRICE_STATUS_COPY.unavailable}</span>{' '}
+               {comparison.unmapped.map(name =>
                 `${sentenceCaseLabel(name)}${unknownIngredients.has(name.trim().toLowerCase()) ? ' (quantity unknown)' : ''}`).join(', ')}
             </p>
             <details className="basket-estimates" open={showEstimates} onToggle={e => setEstimates(e.currentTarget.open)}>

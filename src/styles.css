@@ -213,6 +213,12 @@ h2 {
   background: #f1f8e9;
 }
 
+.area-picker__row--active {
+  border-color: var(--color-focus);
+  background: #fff8e1;
+  box-shadow: 0 0 0 2px rgb(178 95 0 / 18%);
+}
+
 .area-picker__row:focus-visible {
   outline: 3px solid #b25f00;
   outline-offset: 2px;
@@ -1188,6 +1194,15 @@ a {
   color: #26352d;
   text-align: right;
   white-space: nowrap;
+}
+.basket-item-status {
+  display: block;
+  margin-top: var(--space-1);
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+  font-weight: 400;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 .basket-panel-total {
   display: flex;

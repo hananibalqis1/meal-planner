@@ -172,7 +172,7 @@ export default function MealPlanner({ plan, legacy, onLog }: {
     </details>
 
     {legacy && <div className="flexible-day-log">
-      <Label htmlFor="legacy-cheat-log">Cheat kcal</Label>
+      <Label htmlFor="legacy-cheat-log">Flexible day calories</Label>
       <p className="help-text">This is the detailed log for your flexible day.</p>
       <Input
         id="legacy-cheat-log"
