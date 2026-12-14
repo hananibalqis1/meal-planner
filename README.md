@@ -80,7 +80,7 @@ For each selected store and ingredient, find the least expensive pack combinatio
   new version without waiting for a manual reload. The manifest declares the app name, short
   name, `/` start URL, standalone display and green theme colour.
 - The shell and bundled price snapshot are cached, so after the first install the app
-  works with no network. Health profile, week plan, shopping preferences and any legacy cheat log are stored in `localStorage` under the versioned key `meal-planner` and are
+  works with no network. Health profile, week plan, shopping preferences and any legacy flexible-day log are stored in `localStorage` under the versioned key `meal-planner` and are
   restored on reload.
 - Prices are a build-time snapshot, not live. Use `npm run refresh-data` and rebuild to
   update them; a stale snapshot is preferable to a network-dependent app.
