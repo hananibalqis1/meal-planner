@@ -1306,8 +1306,178 @@ a {
   background: var(--color-primary-strong);
 }
 
+.meal-planner {
+  max-width: 76rem;
+}
+
+.meal-planner__intro {
+  margin-bottom: var(--space-6);
+}
+
+.weekly-target-card {
+  margin: 0 0 var(--space-8);
+  border-color: var(--color-primary);
+  background: var(--color-surface-muted);
+}
+
+.weekly-target-card .page-kicker {
+  margin-top: 0;
+}
+
+.weekly-target-card__figures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  align-items: baseline;
+}
+
+.weekly-target-card__figures strong {
+  color: var(--color-primary-strong);
+  font-size: clamp(1.5rem, 4vw, 2rem);
+}
+
+.weekly-target-card__figures span {
+  color: var(--color-text-muted);
+}
+
+.day-overview {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+  align-items: end;
+  margin-bottom: var(--space-3);
+}
+
+.day-overview h2 {
+  margin: 0;
+}
+
+.day-overview .help-text {
+  max-width: 26rem;
+  margin: 0;
+  text-align: right;
+}
+
+.meal-matrix {
+  margin-bottom: var(--space-6);
+}
+
+.meal-matrix table {
+  min-width: 44rem;
+}
+
+.meal-name,
+.meal-kcal,
+.meal-ingredients,
+.meal-note {
+  display: block;
+}
+
+.meal-name {
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+.meal-kcal,
+.meal-note {
+  color: var(--color-text-muted);
+  font-size: 0.8rem;
+}
+
+.meal-ingredients {
+  min-height: 2.75rem;
+}
+
+.meal-matrix [data-cheat='true'] {
+  background: #fff8e1;
+}
+
+.meal-days {
+  display: none;
+}
+
+.supporting-details {
+  margin: var(--space-6) 0;
+  color: var(--color-text-muted);
+}
+
+.supporting-details summary {
+  color: var(--color-text);
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.flexible-day-log {
+  max-width: 24rem;
+  margin: var(--space-6) 0;
+}
+
+.planner-warning {
+  margin: var(--space-3) 0;
+  padding: var(--space-3);
+  border-left: 4px solid var(--color-warning);
+  background: #fff8e1;
+  color: #5f4100;
+}
+
 @media screen and (max-width: 40rem) {
   .benefit-grid {
     grid-template-columns: 1fr;
+  }
+
+  .day-overview {
+    display: block;
+  }
+
+  .day-overview .help-text {
+    margin-top: var(--space-2);
+    text-align: left;
+  }
+
+  .meal-matrix {
+    display: none;
+  }
+
+  .meal-days {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .meal-day-card {
+    margin: 0;
+  }
+
+  .meal-day-card__header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--space-2);
+    align-items: center;
+  }
+
+  .meal-day-card__header h2 {
+    margin: 0;
+  }
+
+  .meal-day-card__header strong {
+    grid-column: 1 / -1;
+    color: var(--color-primary-strong);
+  }
+
+  .meal-day-card__meals {
+    margin-top: var(--space-3);
+  }
+
+  .meal-card-row {
+    display: grid;
+    grid-template-columns: minmax(5rem, 0.35fr) minmax(0, 1fr);
+    gap: var(--space-3);
+    padding: var(--space-3) 0;
+    border-top: 1px solid var(--color-border);
+  }
+
+  .meal-slot {
+    color: var(--color-text-muted);
+    font-size: 0.875rem;
+    font-weight: 700;
   }
 }

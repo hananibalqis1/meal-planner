@@ -24,6 +24,9 @@ it('focuses Cancel first and restores focus when week replacement is cancelled',
 
 it('opens on the meal matrix, persists a new variation only on confirmation', () => {
   start();
+  expect(screen.getByRole('heading', { name: /plan your week/i })).toBeInTheDocument();
+  expect(screen.getByText('Weekly calorie target')).toBeInTheDocument();
+  expect(screen.getByText(/six planned days and one flexible day/i)).toBeInTheDocument();
   const previous = loadPlannerState()!;
   expect(previous.shopping.area).toBeNull();
   const matrix = within(screen.getByRole('table', { name: 'Weekly meal plan' }));
@@ -43,8 +46,8 @@ it('leaves the balanced cheat-day column empty', () => {
   const table = screen.getByRole('table', { name: 'Weekly meal plan' });
   const cheatRow = within(table).getByRole('rowheader', { name: /Sunday/ }).closest('tr')!;
   expect(cheatRow).toHaveAttribute('data-cheat', 'true');
-  expect(cheatRow).toHaveTextContent('Cheat day');
-  expect(cheatRow).toHaveTextContent('Eat whatever you want, but please control your portion.');
+  expect(cheatRow).toHaveTextContent('Flexible day');
+  expect(cheatRow).toHaveTextContent('More room for real life');
   expect(cheatRow).not.toHaveTextContent('no meals planned');
   expect(screen.getAllByText('Supper optional if you’re full.').length).toBeGreaterThan(0);
   expect(screen.queryByText(/You may not need supper today/i)).toBeNull();
