@@ -107,7 +107,8 @@ it('presents weekly ingredients as a compact scan list without repeated status c
   expect(list.querySelectorAll('.ingredient-quantity').length)
     .toBe(list.querySelectorAll('li').length);
   expect(list).not.toHaveTextContent('to buy');
-  expect(screen.getByText('Weekly totals')).toBeInTheDocument();
+  expect(screen.queryByText('Weekly totals'), 'no gram-totals note in Step 1').not.toBeInTheDocument();
+  expect(list).not.toHaveTextContent('Purchase quantity unknown');
 });
 
 it('separates selected-store comparisons into one-trip and split-basket tabs', () => {

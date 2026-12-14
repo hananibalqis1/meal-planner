@@ -277,6 +277,46 @@ it('lists globally unpriced items once at the bottom with quantity-unknown marke
   expect(document.querySelector('.basket-unmapped')).toBeNull();
 });
 
+it('shows Step 1 amounts as buy quantities in shopper units, A-Z, with no gram notes', () => {
+  render(<ShoppingScreen plan={plan} shopping={shopping} onChange={vi.fn()} />);
+
+  const section = screen.getByRole('heading', { name: 'Ingredients for this week' }).closest('section')!;
+  expect(section).not.toHaveTextContent('Weekly totals');
+  expect(section).not.toHaveTextContent('Purchase quantity unknown');
+  const rows = [...section.querySelectorAll('.weekly-needs li')]
+    .map(li => li.textContent?.replace(/\s+/g, ' ').trim());
+  expect(rows).toEqual([
+    'Carrot2 pcs',
+    'Chicken breast100 g',
+    'Oats100 g',
+    'Rice100 g',
+    'Sugar100 g',
+  ]);
+});
+
+it('shows an unknown ingredient by name only in Step 1', () => {
+  const planWithUnknown: WeekPlan = {
+    ...plan,
+    days: [{
+      ...plan.days[0],
+      meals: [{
+        ...plan.days[0].meals[0],
+        ingredients: [
+          { name: 'oats', grams: 100 },
+          { name: 'fish sauce', grams: 50 },
+        ],
+      }],
+    }],
+  };
+  render(<ShoppingScreen plan={planWithUnknown} shopping={{ ...shopping, selectedCodes: [1] }} onChange={vi.fn()} />);
+
+  const section = screen.getByRole('heading', { name: 'Ingredients for this week' }).closest('section')!;
+  const rows = [...section.querySelectorAll('.weekly-needs li')]
+    .map(li => li.textContent?.replace(/\s+/g, ' ').trim());
+  expect(rows).toEqual(['Fish sauce', 'Oats100 g']);
+  expect(section).not.toHaveTextContent('Purchase quantity unknown');
+});
+
 it('puts Copy/Print before the PriceCatcher reference and copies it with the list', async () => {
   const user = userEvent.setup();
   const writeText = vi.fn().mockResolvedValue(undefined);

@@ -5,7 +5,7 @@ interface HouseholdMeasure {
   kind?: 'count';
 }
 
-const HOUSEHOLD_MEASURES: Record<string, HouseholdMeasure[]> = {
+export const HOUSEHOLD_MEASURES: Record<string, HouseholdMeasure[]> = {
   egg: [{ grams: 65, singular: 'egg', plural: 'eggs' }],
   rice: [{ grams: 160, singular: 'cup cooked rice', plural: 'cups cooked rice' }],
   'cooking oil': [

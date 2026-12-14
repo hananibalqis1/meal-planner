@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   aggregateIngredients,
   aggregateWeekIngredients,
+  weeklyBuyItems,
 } from '../src/lib/ingredients';
 import type { WeekPlan } from '../src/lib/types';
 
@@ -72,6 +73,72 @@ describe('ingredient aggregation', () => {
         unitConflict: false,
         incompatibleUnits: [],
       },
+    ]);
+  });
+});
+
+describe('weeklyBuyItems', () => {
+  const week = (entries: Array<[string, number]>) => ({
+    days: [{
+      meals: entries.map(([name, grams]) => ({ ingredients: [{ name, grams }] })),
+    }],
+  }) as Pick<WeekPlan, 'days'>;
+
+  it('shows counted pieces rounded up for banana, egg, and pineapple', () => {
+    expect(weeklyBuyItems(week([
+      ['banana', 100], ['banana', 100],
+      ['egg', 65], ['egg', 10],
+      ['pineapple', 100],
+    ]))).toEqual([
+      { name: 'Banana', amount: '2 pcs' },
+      { name: 'Egg', amount: '2 pcs' },
+      { name: 'Pineapple', amount: '1 pc' },
+    ]);
+  });
+
+  it('shows tins rounded up and litres/millilitres for milk and coconut milk', () => {
+    expect(weeklyBuyItems(week([
+      ['sardine canned', 300],
+      ['milk', 1500],
+      ['coconut milk', 500],
+    ]))).toEqual([
+      { name: 'Coconut milk', amount: '500 ml' },
+      { name: 'Milk', amount: '1.5 L' },
+      { name: 'Sardine canned', amount: '2 tins' },
+    ]);
+  });
+
+  it('converts cooked rice to purchase grams and shows kg/g for weighed items', () => {
+    expect(weeklyBuyItems(week([
+      ['rice', 2500],
+      ['chicken breast', 600],
+      ['sugar', 100],
+    ]))).toEqual([
+      { name: 'Chicken breast', amount: '600 g' },
+      { name: 'Rice', amount: '1 kg' },
+      { name: 'Sugar', amount: '100 g' },
+    ]);
+  });
+
+  it('sorts A-Z and leaves unknown ingredients with no amount', () => {
+    expect(weeklyBuyItems(week([
+      ['sugar', 100],
+      ['fish sauce', 50],
+      ['oats', 80],
+    ]))).toEqual([
+      { name: 'Fish sauce', amount: null },
+      { name: 'Oats', amount: '80 g' },
+      { name: 'Sugar', amount: '100 g' },
+    ]);
+  });
+
+  it('shows counted vegetables in pieces', () => {
+    expect(weeklyBuyItems(week([
+      ['tomato', 130],
+      ['carrot', 60],
+    ]))).toEqual([
+      { name: 'Carrot', amount: '1 pc' },
+      { name: 'Tomato', amount: '2 pcs' },
     ]);
   });
 });

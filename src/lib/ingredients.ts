@@ -1,3 +1,6 @@
+import { nutrition } from '../data/nutrition';
+import { HOUSEHOLD_MEASURES } from './measurements';
+import { gramsForUnit, purchaseGrams } from './nutrition';
 import type { WeekPlan } from './types';
 
 export interface IngredientQuantity {
@@ -159,4 +162,66 @@ export function aggregateWeekIngredients(
     })),
   })));
   return aggregateIngredients(meals);
+}
+
+export interface WeeklyBuyItem {
+  /** Sentence-case ingredient label for display. */
+  name: string;
+  /** Amount to buy in shopper units, or null when no conversion is known. */
+  amount: string | null;
+}
+
+function trimNumber(value: number): string {
+  return String(Math.round(value * 100) / 100);
+}
+
+function formatBuyAmount(key: string, purchase: number): string {
+  const biji = gramsForUnit(key, '1 biji');
+  if (biji) {
+    const count = Math.ceil(purchase / biji);
+    return `${count} ${count === 1 ? 'pc' : 'pcs'}`;
+  }
+  const countMeasure = HOUSEHOLD_MEASURES[key]?.find(measure => measure.kind === 'count');
+  if (countMeasure) {
+    const count = Math.ceil(purchase / countMeasure.grams);
+    return `${count} ${count === 1 ? 'pc' : 'pcs'}`;
+  }
+  const tin = gramsForUnit(key, '1 tin');
+  if (tin) {
+    const count = Math.ceil(purchase / tin);
+    return `${count} ${count === 1 ? 'tin' : 'tins'}`;
+  }
+  const litre = gramsForUnit(key, '1 liter');
+  if (litre) {
+    return purchase >= litre ? `${trimNumber(purchase / litre)} L` : `${purchase} ml`;
+  }
+  return purchase >= 1000 ? `${trimNumber(purchase / 1000)} kg` : `${purchase} g`;
+}
+
+/**
+ * Weekly buy list: summed recipe grams per ingredient, converted to purchase
+ * grams (the same yield conversion Step 3 pricing uses), then shown in
+ * shopper units — pieces/tins rounded up where a curated per-piece weight
+ * exists, litres for liquids with a known litre weight, otherwise kg/g.
+ * Ingredients with no nutrition entry keep their name with no amount rather
+ * than a guessed quantity. Sorted A-Z by ingredient name.
+ */
+export function weeklyBuyItems(plan: Pick<WeekPlan, 'days'>): WeeklyBuyItem[] {
+  const totals = new Map<string, { name: string; grams: number }>();
+  for (const day of plan.days) {
+    for (const meal of day.meals) {
+      for (const ingredient of meal.ingredients) {
+        const key = ingredient.name.trim().toLowerCase();
+        const entry = totals.get(key);
+        if (entry) entry.grams += ingredient.grams;
+        else totals.set(key, { name: sentenceCase(ingredient.name), grams: ingredient.grams });
+      }
+    }
+  }
+  return [...totals.entries()]
+    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+    .map(([key, entry]) => ({
+      name: entry.name,
+      amount: nutrition[key] ? formatBuyAmount(key, purchaseGrams(key, entry.grams)) : null,
+    }));
 }
