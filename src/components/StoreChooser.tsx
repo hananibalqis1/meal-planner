@@ -50,12 +50,11 @@ export function StoreChooser({ area, selectedCodes, onChange, headingLevel = 'h2
   return (
     <section className="card store-chooser">
       <Heading>{HEADING}</Heading>
-      <p className="store-chooser__count" role="status">
-        {count === 0
-          ? 'No shops selected (0 selected)'
-          : count === 1
-            ? '1 shop selected (1 selected)'
-            : `${count} shops selected (${count} selected)`}
+      <p className="store-chooser__count">
+        <span role="status">{count} selected</span>
+        <span className="store-chooser__count-detail">
+          {count === 0 ? 'No shops selected' : count === 1 ? '1 shop selected' : `${count} shops selected`}
+        </span>
       </p>
       {error ? (
         <p className="store-chooser__empty" role="alert">{ERROR_COPY}</p>

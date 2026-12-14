@@ -1377,6 +1377,11 @@ a {
   font-weight: 700;
 }
 
+.store-chooser__count-detail {
+  margin-left: var(--space-2);
+  font-weight: 400;
+}
+
 .meal-planner__intro {
   margin-bottom: var(--space-6);
 }
