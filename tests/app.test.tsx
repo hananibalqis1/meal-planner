@@ -93,7 +93,7 @@ it('moves area and stores into Shopping, persists selection and never changes th
   fireEvent.click(screen.getAllByRole('checkbox')[0]);
   const prefs = loadPlannerState()!.shopping;
   expect(prefs.selectedCodes).toHaveLength(1);
-  cleanup(); render(<App />); click('Shopping cart');
+  cleanup(); render(<App />); click('Shopping cart — Shopping list');
   expect(screen.getAllByRole('checkbox')[0]).toBeChecked();
   fireEvent.change(screen.getByLabelText(/search area by postcode/i), { target: { value: '01000' } });
   fireEvent.click(screen.getAllByRole('option')[0]);
