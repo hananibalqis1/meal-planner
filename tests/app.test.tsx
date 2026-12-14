@@ -7,12 +7,12 @@ import { loadPlannerState, STORAGE_KEY } from '../src/lib/storage';
 
 afterEach(() => { cleanup(); localStorage.clear(); vi.restoreAllMocks(); });
 const click = (name: string) => fireEvent.click(screen.getByRole('button', { name }));
-function start() { render(<App />); click('Start my plan'); }
+function start() { render(<App />); click('Create my weekly plan'); }
 
 it('focuses Cancel first and restores focus when week replacement is cancelled', async () => {
   const user = userEvent.setup();
   render(<App />);
-  click('Start my plan');
+  click('Create my weekly plan');
   const trigger = screen.getByRole('button', { name: 'Generate a new week' });
   await user.click(trigger);
   const cancel = screen.getByRole('button', { name: 'Cancel' });
