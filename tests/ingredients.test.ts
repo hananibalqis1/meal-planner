@@ -132,6 +132,16 @@ describe('weeklyBuyItems', () => {
     ]);
   });
 
+  it('returns name-only for prototype-named unknown ingredients instead of throwing', () => {
+    expect(weeklyBuyItems(week([
+      ['constructor', 50],
+      ['__proto__', 50],
+    ]))).toEqual([
+      { name: '__proto__', amount: null },
+      { name: 'Constructor', amount: null },
+    ]);
+  });
+
   it('shows counted vegetables in pieces', () => {
     expect(weeklyBuyItems(week([
       ['tomato', 130],

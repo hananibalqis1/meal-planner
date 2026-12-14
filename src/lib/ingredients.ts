@@ -222,6 +222,6 @@ export function weeklyBuyItems(plan: Pick<WeekPlan, 'days'>): WeeklyBuyItem[] {
     .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
     .map(([key, entry]) => ({
       name: entry.name,
-      amount: nutrition[key] ? formatBuyAmount(key, purchaseGrams(key, entry.grams)) : null,
+      amount: Object.hasOwn(nutrition, key) ? formatBuyAmount(key, purchaseGrams(key, entry.grams)) : null,
     }));
 }
