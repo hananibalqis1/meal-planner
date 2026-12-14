@@ -131,7 +131,14 @@ export default function ShoppingScreen({ plan, shopping, onChange }: {
     setActiveTab(nextTab.id === 'split-basket-tab' ? 'split-basket' : 'single-basket');
   };
   return <section className="shopping-list" aria-label="Shopping list">
-    <h1>Shopping list</h1>
+    <header className="page-intro shopping-list__intro">
+      <p className="page-intro__kicker">From plan to basket</p>
+      <h1>Shopping list</h1>
+      <p className="page-intro__summary">
+        Turn this week’s meals into a practical grocery trip. Choose the area and shops you actually use,
+        then compare nearby prices.
+      </p>
+    </header>
     <section
       className="shopping-step"
       aria-labelledby="shopping-step-ingredients"
@@ -140,6 +147,7 @@ export default function ShoppingScreen({ plan, shopping, onChange }: {
       <h2 id="shopping-step-ingredients" className="shopping-step__title">
         <span aria-hidden="true">1 · </span>Ingredients for this week
       </h2>
+      <p className="shopping-step__helper">These ingredients come directly from your weekly meal plan.</p>
       <ul className="weekly-needs">{buyItems.map(item => <li key={item.name}>
         <div className="ingredient-row">
           <strong>{item.name}</strong>
@@ -150,13 +158,16 @@ export default function ShoppingScreen({ plan, shopping, onChange }: {
     </section>
     <div className="shopping-preferences shopping-step" aria-labelledby="shopping-step-area">
       <h2 id="shopping-step-area" className="shopping-step__title">
-        <span aria-hidden="true">2 · </span>Choose area &amp; shops
+        <span aria-hidden="true">2 · </span>Choose your grocery area
       </h2>
+      <p className="shopping-step__helper">Start with the place where you usually shop. Your area choice controls which nearby shops and prices appear.</p>
       <AreaPicker value={area} onSearchChange={setSearching} onSelect={next => {
         if (next.key !== area?.key || next.kind !== area.kind) onChange({ area: next, selectedCodes: [] });
       }}/>
       {area && !searching && <>
-        <p className="chosen-area">Grocery area: {chosenAreaLabel}</p>
+        <p className="chosen-area" role="status">
+          <strong>Selected area:</strong> {chosenAreaLabel}
+        </p>
         <StoreChooser area={area} headingLevel="h3" selectedCodes={selected.map(shop => shop.premiseCode)} onChange={codes => onChange({ area, selectedCodes: codes })}/>
       </>}
     </div>
@@ -168,6 +179,10 @@ export default function ShoppingScreen({ plan, shopping, onChange }: {
       <h2 id="shopping-step-prices" className="shopping-step__title">
         <span aria-hidden="true">3 · </span>Prices at your shops
       </h2>
+      <p className="shopping-step__helper">
+        Compare one shop for convenience or split the basket across shops for the lowest combined price.
+        Estimated and nearby prices are shown separately from confirmed totals.
+      </p>
       {!ingredients.length ? null :
         !singles.length ? <p>{area ? 'Tick at least one shop in Step 2 to see prices.' : 'Choose your grocery area in Step 2.'}</p> :
         <>

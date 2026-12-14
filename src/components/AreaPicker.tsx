@@ -101,6 +101,7 @@ export function AreaPicker({ value, onSelect, onSearchChange }: AreaPickerProps)
     <div className="area-picker card">
       <div className="field">
         <Label htmlFor="area-search">Search your grocery area</Label>
+        <p className="help-text">Choose a postcode, town, or district area. You can change it later.</p>
         <Input
           id="area-search"
           ref={inputRef}
