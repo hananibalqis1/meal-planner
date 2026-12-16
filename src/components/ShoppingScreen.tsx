@@ -10,7 +10,7 @@ import { aggregateWeekIngredients, weeklyBuyItems } from '../lib/ingredients';
 import { shopsForArea } from '../lib/shops';
 import { PRICE_STATUS_COPY } from '../lib/ui-copy';
 import type { ShoppingPreferences } from '../lib/storage';
-import type { BasketLine, StoreBasket, WeekPlan } from '../lib/types';
+import type { BasketLine, PremisePrice, WeekPlan } from '../lib/types';
 import AreaPicker from './AreaPicker';
 import StoreChooser from './StoreChooser';
 
@@ -38,11 +38,11 @@ function byIngredient(a: BasketLine, b: BasketLine): number {
   return 0;
 }
 
-function copyStore(store: StoreBasket): string[] {
-  const address = addressWithoutPremise(store.premise, store.address);
+function copyStore(store: { shop: PremisePrice; lines: BasketLine[]; subtotal: number }): string[] {
+  const address = addressWithoutPremise(store.shop.premise, store.shop.address);
   return [
-    `${titleCaseLabel(store.premise)}${address ? ` — ${titleCaseLabel(address)}` : ''}`,
-    `Price date: ${humanDate(store.asOf)}`,
+    `${titleCaseLabel(store.shop.premise)}${address ? ` — ${titleCaseLabel(address)}` : ''}`,
+    `Price date: ${humanDate(store.shop.asOf)}`,
     ...[...store.lines].sort(byIngredient).map(line => {
       const item = titleCaseLabel(line.item);
       const ingredient = sentenceCaseLabel(line.ingredient);
@@ -130,9 +130,7 @@ export default function ShoppingScreen({ plan, shopping, onChange }: {
   const copy = async () => {
     try {
       const stores = activeTab === 'single-basket'
-        ? sortedSingles.map(({ shop, lines, missing: gaps, subtotal }) => ({
-          ...shop, lines, missing: gaps, subtotal,
-        }))
+        ? sortedSingles
         : split;
       const lines = [
         'Healthy Meal Planner — Grocery list',
@@ -148,7 +146,7 @@ export default function ShoppingScreen({ plan, shopping, onChange }: {
       if (activeTab === 'single-basket' && cheapest) {
         lines.push(
           '',
-          `Lowest complete-shop total: ${money(cheapest.subtotal)} at ${sentenceCaseLabel(cheapest.shop.premise)}`,
+          `Lowest complete-shop total: ${money(cheapest.subtotal)} at ${titleCaseLabel(cheapest.shop.premise)}`,
         );
       } else if (activeTab === 'split-basket') {
         lines.push('', `Split basket total: ${money(splitTotal)}`);
@@ -381,7 +379,7 @@ export default function ShoppingScreen({ plan, shopping, onChange }: {
               </div>
             </section>}
           </div>
-          {!!missing.length && <section className="basket-unpriced-group" aria-label="Items with no price at your selected shops">
+         {!!missing.length && <section className="basket-unpriced-group" aria-label="Items with no price at your selected shops">
             <p className="basket-unpriced">
                {PRICE_STATUS_COPY.unavailable} {comparison.unmapped.map(name =>
                 `${sentenceCaseLabel(name)}${unknownIngredients.has(name.trim().toLowerCase()) ? ' (quantity unknown)' : ''}`).join(', ')}
@@ -393,11 +391,14 @@ export default function ShoppingScreen({ plan, shopping, onChange }: {
               </p>)
                 : <p>None found nearby.</p>}
             </details>
-          </section>}
-        </>}
-    </section>
-    <div className="list-actions"><Button onClick={copy}>Copy list</Button><Button variant="outline" onClick={() => window.print()}>Print list</Button></div>
-    <p className="copy-status" role="status">{status}</p>
+           </section>}
+          <div className="list-actions">
+            <Button onClick={copy}>Copy grocery list</Button>
+            <Button variant="outline" onClick={() => window.print()}>Print grocery list</Button>
+          </div>
+         </>}
+     </section>
+     <p className="copy-status" role="status">{status}</p>
     <footer
       className="price-reference"
     >

@@ -1,7 +1,7 @@
 // tests/shopping-usability.test.tsx — step order and search visibility on the
 // live ShoppingScreen, using the real AreaPicker and StoreChooser.
 import { afterEach, expect, it, vi } from 'vitest';
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import ShoppingScreen from '../src/components/ShoppingScreen';
 import { ITEM_ALIASES } from '../src/data/item-aliases';
@@ -331,7 +331,7 @@ it('copies a detailed grocery document rather than rendered page guidance', asyn
   Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
   render(<ShoppingScreen plan={plan} shopping={shopping} onChange={vi.fn()} />);
 
-  const copyButton = screen.getByRole('button', { name: 'Copy list' });
+  const copyButton = screen.getByRole('button', { name: 'Copy grocery list' });
   const footer = document.querySelector('.price-reference');
   expect(footer).not.toBeNull();
   expect(
@@ -383,9 +383,24 @@ it('keeps missing ingredients explicit in copied grocery content', async () => {
     />,
   );
 
-  await user.click(screen.getByRole('button', { name: 'Copy list' }));
+  await user.click(screen.getByRole('button', { name: 'Copy grocery list' }));
 
   const copied = String(writeText.mock.calls[0][0]) as string;
   expect(copied).toContain('Items not fully priced at selected shops');
   expect(copied).toContain('- Fish sauce');
+});
+
+it('shows grocery actions only with priced results and labels them by their output', () => {
+  render(<ShoppingScreen plan={plan} shopping={shopping} onChange={vi.fn()} />);
+
+  const prices = screen.getByRole('heading', { name: 'Prices at your shops' }).closest('section')!;
+  expect(within(prices).getByRole('button', { name: 'Copy grocery list' })).toBeInTheDocument();
+  expect(within(prices).getByRole('button', { name: 'Print grocery list' })).toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: 'Ingredients for this week' }).closest('section'))
+    .not.toHaveTextContent('Copy grocery list');
+
+  cleanup();
+  render(<ShoppingScreen plan={plan} shopping={{ area: null, selectedCodes: [] }} onChange={vi.fn()} />);
+  expect(screen.queryByRole('button', { name: 'Copy grocery list' })).not.toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Print grocery list' })).not.toBeInTheDocument();
 });
