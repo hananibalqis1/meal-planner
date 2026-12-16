@@ -325,7 +325,7 @@ it('shows an unknown ingredient by name only in Step 1', () => {
   expect(section).not.toHaveTextContent('Purchase quantity unknown');
 });
 
-it('puts Copy/Print before the PriceCatcher reference and copies it with the list', async () => {
+it('copies a detailed grocery document rather than rendered page guidance', async () => {
   const user = userEvent.setup();
   const writeText = vi.fn().mockResolvedValue(undefined);
   Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
@@ -344,9 +344,48 @@ it('puts Copy/Print before the PriceCatcher reference and copies it with the lis
   await user.click(copyButton);
   expect(writeText).toHaveBeenCalledTimes(1);
   const copied = String(writeText.mock.calls[0][0]) as string;
+  expect(copied).toContain('Healthy Meal Planner — Grocery list');
+  expect(copied).toContain('Weekly ingredients');
+  expect(copied).toContain('Prices by shop');
+  expect(copied).toContain('Mydin Usj');
+  expect(copied).toContain('- Rice — 1 × 5 kg — RM 25.00');
+  expect(copied).toContain('Subtotal: RM 51.00');
+  expect(copied).toMatch(/total/i);
   expect(copied).toContain('Prices as of 29 Nov 2026');
   expect(copied).toContain('CC BY');
-  expect(copied).toContain('RM 51.00');
+  expect(copied).not.toContain('Compare one shop with a split basket');
   expect(copied).not.toContain('Search your grocery area');
   expect(screen.getByText('Shopping list copied.')).toBeInTheDocument();
+});
+
+it('keeps missing ingredients explicit in copied grocery content', async () => {
+  const user = userEvent.setup();
+  const writeText = vi.fn().mockResolvedValue(undefined);
+  Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+  const planWithUnknown: WeekPlan = {
+    ...plan,
+    days: [{
+      ...plan.days[0],
+      meals: [{
+        ...plan.days[0].meals[0],
+        ingredients: [
+          { name: 'oats', grams: 100 },
+          { name: 'fish sauce', grams: 50 },
+        ],
+      }],
+    }],
+  };
+  render(
+    <ShoppingScreen
+      plan={planWithUnknown}
+      shopping={{ ...shopping, selectedCodes: [3] }}
+      onChange={vi.fn()}
+    />,
+  );
+
+  await user.click(screen.getByRole('button', { name: 'Copy list' }));
+
+  const copied = String(writeText.mock.calls[0][0]) as string;
+  expect(copied).toContain('Items not fully priced at selected shops');
+  expect(copied).toContain('- Fish sauce');
 });

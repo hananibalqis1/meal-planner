@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useMemo, useState } from 'react';
 import type { KeyboardEvent } from 'react';
 import { Button } from './ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
@@ -10,7 +10,7 @@ import { aggregateWeekIngredients, weeklyBuyItems } from '../lib/ingredients';
 import { shopsForArea } from '../lib/shops';
 import { PRICE_STATUS_COPY } from '../lib/ui-copy';
 import type { ShoppingPreferences } from '../lib/storage';
-import type { BasketLine, WeekPlan } from '../lib/types';
+import type { BasketLine, StoreBasket, WeekPlan } from '../lib/types';
 import AreaPicker from './AreaPicker';
 import StoreChooser from './StoreChooser';
 
@@ -36,6 +36,25 @@ function byIngredient(a: BasketLine, b: BasketLine): number {
     if (ka[i] > kb[i]) return 1;
   }
   return 0;
+}
+
+function copyStore(store: StoreBasket): string[] {
+  const address = addressWithoutPremise(store.premise, store.address);
+  return [
+    `${titleCaseLabel(store.premise)}${address ? ` — ${titleCaseLabel(address)}` : ''}`,
+    `Price date: ${humanDate(store.asOf)}`,
+    ...[...store.lines].sort(byIngredient).map(line => {
+      const item = titleCaseLabel(line.item);
+      const ingredient = sentenceCaseLabel(line.ingredient);
+      const itemLabel = item.toLowerCase() === ingredient.toLowerCase()
+        ? item
+        : `${item} for ${ingredient}`;
+      return `- ${itemLabel} — ` +
+      `${line.qty} × ${displayUnit(line.unit)} — ${money(line.unitPrice)} each — ` +
+      `${money(line.lineTotal)}${line.estimated ? ' — estimated' : ''}`;
+    }),
+    `Subtotal: ${money(store.subtotal)}`,
+  ];
 }
 
 function BasketItemRows({ lines }: { lines: BasketLine[] }) {
@@ -101,21 +120,57 @@ export default function ShoppingScreen({ plan, shopping, onChange }: {
   const [activeTab, setActiveTab] = useState<'single-basket' | 'split-basket'>('single-basket');
   const [showEstimates, setEstimates] = useState(false);
   const estimates = useMemo(() => {
-    if (!area || !showEstimates || !missing.length || !selectedCodes.length) return [];
+    if (!area || !missing.length || !selectedCodes.length) return [];
     const catalog = districtCatalog(priceData, area.state, area.district);
     return safeBasket(plan, catalog, selectedCodes, shops).stores.flatMap(s => s.lines)
       .filter(line => line.estimated && missing.includes(line.ingredient));
-  }, [area, showEstimates, missing, selectedCodes, plan, shops]);
-  const copySections = useRef<Array<HTMLElement | null>>([]);
+  }, [area, missing, selectedCodes, plan, shops]);
   const [searching, setSearching] = useState(false);
   const [status, setStatus] = useState('');
   const copy = async () => {
     try {
-      const text = copySections.current
-        .filter((section): section is HTMLElement => section !== null)
-        .map(section => section.innerText || section.textContent || '')
-        .filter(Boolean)
-        .join('\n');
+      const stores = activeTab === 'single-basket'
+        ? sortedSingles.map(({ shop, lines, missing: gaps, subtotal }) => ({
+          ...shop, lines, missing: gaps, subtotal,
+        }))
+        : split;
+      const lines = [
+        'Healthy Meal Planner — Grocery list',
+        '',
+        area ? `Area: ${chosenAreaLabel}` : 'Area: Not selected',
+        '',
+        'Weekly ingredients',
+        ...buyItems.map(item => `- ${sentenceCaseLabel(item.name)}${item.amount ? ` — ${item.amount}` : ''}`),
+        '',
+        activeTab === 'single-basket' ? 'Prices by shop' : 'Split basket',
+        ...stores.flatMap(copyStore),
+      ];
+      if (activeTab === 'single-basket' && cheapest) {
+        lines.push(
+          '',
+          `Lowest complete-shop total: ${money(cheapest.subtotal)} at ${sentenceCaseLabel(cheapest.shop.premise)}`,
+        );
+      } else if (activeTab === 'split-basket') {
+        lines.push('', `Split basket total: ${money(splitTotal)}`);
+      }
+      if (missing.length) {
+        lines.push('', 'Items not fully priced at selected shops', ...missing.map(name => `- ${sentenceCaseLabel(name)}`));
+      }
+      if (estimates.length) {
+        lines.push(
+          '',
+          'Nearby estimates (not included in totals)',
+          ...estimates.map(line =>
+            `- ${sentenceCaseLabel(line.ingredient)} — ${line.qty} × ${displayUnit(line.unit)} — about ${money(line.lineTotal)}`),
+        );
+      }
+      lines.push(
+        '',
+        `Prices as of ${priceDates.length ? priceDates.map(humanDate).join(', ') : 'date unavailable'}`,
+        `Price data: ${priceData.meta.license}`,
+        ...priceData.meta.sourceUrls,
+      );
+      const text = lines.join('\n');
       await navigator.clipboard.writeText(text);
       setStatus('Shopping list copied.');
   } catch { setStatus('Could not copy. Select the list and copy it manually.'); }
@@ -145,7 +200,6 @@ export default function ShoppingScreen({ plan, shopping, onChange }: {
     <section
       className="shopping-step"
       aria-labelledby="shopping-step-ingredients"
-      ref={el => { copySections.current[0] = el; }}
     >
       <h2 id="shopping-step-ingredients" className="shopping-step__title">
         <span aria-hidden="true">1 · </span>Ingredients for this week
@@ -176,7 +230,6 @@ export default function ShoppingScreen({ plan, shopping, onChange }: {
     <section
       className="shopping-step"
       aria-labelledby="shopping-step-prices"
-      ref={el => { copySections.current[1] = el; }}
     >
       <h2 id="shopping-step-prices" className="shopping-step__title">
         <span aria-hidden="true">3 · </span>Prices at your shops
@@ -347,7 +400,6 @@ export default function ShoppingScreen({ plan, shopping, onChange }: {
     <p className="copy-status" role="status">{status}</p>
     <footer
       className="price-reference"
-      ref={el => { copySections.current[2] = el; }}
     >
       <p className="price-provenance">
         <span>PriceCatcher · </span>
