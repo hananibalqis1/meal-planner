@@ -95,13 +95,13 @@ describe('04-04-02 presentation and long-text backstop', () => {
   });
 
   it('keeps the approved summary typography with a sole bold grand total', () => {
-    expect(ruleBody('.store-card h2')).toMatch(/font-size:\s*1rem/);
+    expect(ruleBody('.store-card h2')).toContain('font-size: var(--font-size-body)');
     expect(ruleBody('.store-card h2')).toMatch(/font-weight:\s*600/);
-    expect(ruleBody('.summary-figures .label')).toMatch(/font-size:\s*0?\.9rem/);
+    expect(ruleBody('.summary-figures .label')).toContain('font-size: var(--font-size-small)');
     expect(ruleBody('.summary-figures .label')).toMatch(/font-weight:\s*600/);
-    expect(ruleBody('.summary-figures .value')).toMatch(/font-size:\s*1rem/);
+    expect(ruleBody('.summary-figures .value')).toContain('font-size: var(--font-size-body)');
     expect(ruleBody('.summary-figures .value')).toMatch(/font-weight:\s*600/);
-    expect(ruleBody('.grand-total')).toMatch(/font-size:\s*1\.3rem/);
+    expect(ruleBody('.grand-total')).toContain('font-size: var(--font-size-title)');
     expect(ruleBody('.grand-total')).toMatch(/font-weight:\s*700/);
     expect(ruleBody('.subtotal')).toMatch(/font-weight:\s*600/);
   });
@@ -172,7 +172,7 @@ describe('04-04-02 presentation and long-text backstop', () => {
     expect(ruleBody('.basket-item-price')).toContain('text-align: right');
     expect(ruleBody('.basket-item-name')).toContain('overflow-wrap: anywhere');
     expect(ruleBody('.basket-store')).toContain('overflow: hidden');
-    expect(ruleBody('.basket-store-total-value')).toContain('font-size: 1.25rem');
+    expect(ruleBody('.basket-store-total-value')).toContain('font-size: var(--font-size-title)');
     expect(ruleBody('.basket-summary__row')).toContain('border-bottom: 1px solid');
     expect(ruleBody('.basket-tab-list .basket-tab')).toContain('background: transparent');
     expect(ruleBody('.basket-tab-list .basket-tab'), 'global button margin must not leak into tabs')

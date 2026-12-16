@@ -36,7 +36,7 @@ function Meal({
       type="button"
       variant="tertiary"
       size="sm"
-      className="meal-ingredients mt-1 h-auto px-0 text-left text-xs"
+              className="meal-ingredients mt-1 h-auto px-0 text-left text-sm"
       onClick={event => onViewIngredients(meal, event.currentTarget)}
     >
       View ingredients
