@@ -1601,6 +1601,17 @@ main.app-content {
   padding: var(--space-6) var(--space-4) var(--space-8);
 }
 
+.app-content > .onboarding,
+.app-content > .dashboard,
+.app-content > .week-plan,
+.app-content > .shopping-list,
+.app-content > .settings,
+.app-content > .meal-planner {
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+
 .cards,
 .store-list {
   gap: var(--space-3);

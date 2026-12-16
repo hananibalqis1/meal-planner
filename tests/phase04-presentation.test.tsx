@@ -200,4 +200,10 @@ describe('04-04-02 presentation and long-text backstop', () => {
       'padding: var(--space-6) var(--space-4) var(--space-8)',
     );
   });
+
+  it('uses one shared shell inset instead of nested page padding', () => {
+    expect(css).toMatch(
+      /\.app-content > \.(?:onboarding|dashboard|week-plan|shopping-list|settings|meal-planner)[\s\S]*?padding: 0/,
+    );
+  });
 });
