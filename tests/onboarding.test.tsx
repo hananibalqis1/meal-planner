@@ -31,6 +31,16 @@ describe('Onboarding', () => {
     expect(screen.queryByLabelText(/cheat day/i)).toBeNull();
   });
 
+  it('places the sex helper text below its select control', () => {
+    render(<Onboarding onComplete={vi.fn()} />);
+    const select = screen.getByLabelText(/sex used for your calorie estimate/i);
+    const helper = screen.getByText(/this helps estimate how much energy your body uses/i);
+
+    expect(select.compareDocumentPosition(helper)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(select).toHaveAttribute('aria-describedby', 'sex-help');
+    expect(helper).toHaveAttribute('id', 'sex-help');
+  });
+
   it('shows live BMI and calls onComplete with the selected flexible day', async () => {
     const fn = vi.fn();
     render(<Onboarding onComplete={fn} />);

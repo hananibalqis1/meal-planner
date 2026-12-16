@@ -1313,6 +1313,8 @@ a {
   margin: var(--space-1) 0 0;
   color: var(--color-text-muted);
   font-size: 0.875rem;
+  font-weight: 400;
+  line-height: 1.4;
 }
 
 .benefit-grid {

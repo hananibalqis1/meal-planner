@@ -93,11 +93,18 @@ export function Onboarding({ initial, onComplete }: OnboardingProps) {
         <p className="form-group-title" id="body-details-title">1 · YOUR DETAILS</p>
         <div className="field">
           <Label htmlFor="sex">Sex used for your calorie estimate</Label>
-          <p className="help-text">This helps estimate how much energy your body uses.</p>
-          <select id="sex" value={sex} onChange={event => { edited(); setSex(event.target.value as Sex); }}>
+          <select
+            id="sex"
+            value={sex}
+            aria-describedby="sex-help"
+            onChange={event => { edited(); setSex(event.target.value as Sex); }}
+          >
             <option value="male">Male</option>
             <option value="female">Female</option>
           </select>
+          <p className="help-text" id="sex-help">
+            This helps estimate how much energy your body uses.
+          </p>
         </div>
         <div className="field">
           <Label htmlFor="age">Age</Label>
