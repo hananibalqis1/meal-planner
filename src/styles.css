@@ -1475,7 +1475,21 @@ a {
 }
 
 .meal-matrix table {
-  min-width: 44rem;
+   min-width: 44rem;
+  table-layout: fixed;
+}
+
+.meal-matrix table thead th:first-child {
+  width: 12%;
+}
+
+.meal-matrix table thead th:not(:first-child):not(:last-child) {
+  width: 16%;
+}
+
+.meal-matrix table thead th:last-child {
+  width: 24%;
+  text-align: right;
 }
 
 .meal-name,
@@ -1486,7 +1500,7 @@ a {
 }
 
 .meal-name {
-  font-weight: var(--font-weight-emphasis);
+  font-weight: var(--font-weight-regular);
   overflow-wrap: anywhere;
 }
 

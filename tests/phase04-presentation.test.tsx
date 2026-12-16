@@ -158,6 +158,15 @@ describe('04-04-02 presentation and long-text backstop', () => {
     expect(ruleBody(".basket-table th[scope='row']")).toContain('overflow-wrap: anywhere');
   });
 
+  it('gives the weekly plan more room for calories and keeps meal names regular', () => {
+    expect(ruleBody('.meal-matrix table')).toContain('table-layout: fixed');
+    expect(ruleBody('.meal-matrix table thead th:first-child')).toContain('width: 12%');
+    expect(ruleBody('.meal-matrix table thead th:not(:first-child):not(:last-child)'))
+      .toContain('width: 16%');
+    expect(ruleBody('.meal-matrix table thead th:last-child')).toContain('width: 24%');
+    expect(ruleBody('.meal-name')).toContain('font-weight: var(--font-weight-regular)');
+  });
+
   it('shows labels and releases table widths and pinned headers on phones', () => {
     const mobile = css.split('@media screen and (max-width: 48rem)')[1]?.split('@media print')[0];
     expect(mobile).toMatch(/\.week-table,\s*\.basket-table\s*\{[^}]*min-width: 0/);
