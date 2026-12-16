@@ -1597,6 +1597,10 @@ a {
 /* Shared page spacing contract: small gaps keep related information together;
    16px separates controls and groups; 24px separates sections; 32px separates
    major page steps. Keep new page styles on this rhythm. */
+main.app-content {
+  padding: var(--space-6) var(--space-4) var(--space-8);
+}
+
 .cards,
 .store-list {
   gap: var(--space-3);

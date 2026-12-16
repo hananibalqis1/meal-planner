@@ -194,4 +194,10 @@ describe('04-04-02 presentation and long-text backstop', () => {
     expect(ruleBody('.weekly-target-card')).toContain('padding: var(--space-4)');
     expect(ruleBody('.meal-day-card')).toContain('padding: var(--space-4)');
   });
+
+  it('keeps the app content inset from the header and viewport edge', () => {
+    expect(ruleBody('main.app-content')).toContain(
+      'padding: var(--space-6) var(--space-4) var(--space-8)',
+    );
+  });
 });
