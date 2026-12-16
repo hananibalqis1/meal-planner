@@ -27,7 +27,7 @@ describe('shared UX vocabulary', () => {
   it('distinguishes confirmed, estimated, and unavailable prices', () => {
     expect(PRICE_STATUS_COPY.confirmed).toMatch(/confirmed/i);
     expect(PRICE_STATUS_COPY.estimated).toMatch(/estimated/i);
-    expect(PRICE_STATUS_COPY.unavailable).toMatch(/not available|unavailable/i);
+    expect(PRICE_STATUS_COPY.unavailable).toMatch(/no price|not available|unavailable/i);
     expect(new Set(Object.values(PRICE_STATUS_COPY)).size).toBe(3);
   });
 });

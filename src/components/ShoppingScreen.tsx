@@ -141,8 +141,7 @@ export default function ShoppingScreen({ plan, shopping, onChange }: {
       <p className="page-intro__kicker">From plan to basket</p>
       <h1>Shopping list</h1>
       <p className="page-intro__summary">
-        Turn this week’s meals into a practical grocery trip. Choose the area and shops you actually use,
-        then compare nearby prices.
+        Choose your area and shops, then compare nearby prices.
       </p>
     </header>
     <section
@@ -153,7 +152,6 @@ export default function ShoppingScreen({ plan, shopping, onChange }: {
       <h2 id="shopping-step-ingredients" className="shopping-step__title">
         <span aria-hidden="true">1 · </span>Ingredients for this week
       </h2>
-      <p className="shopping-step__helper">These ingredients come directly from your weekly meal plan.</p>
       <ul className="weekly-needs">{buyItems.map(item => <li key={item.name}>
         <div className="ingredient-row">
           <strong>{item.name}</strong>
@@ -166,7 +164,7 @@ export default function ShoppingScreen({ plan, shopping, onChange }: {
       <h2 id="shopping-step-area" className="shopping-step__title">
         <span aria-hidden="true">2 · </span>Choose your grocery area
       </h2>
-      <p className="shopping-step__helper">Start with the place where you usually shop. Your area choice controls which nearby shops and prices appear.</p>
+      <p className="shopping-step__helper">Choose your area to see nearby shops and prices.</p>
       <AreaPicker value={area} onSearchChange={setSearching} onSelect={next => {
         if (next.key !== area?.key || next.kind !== area.kind) onChange({ area: next, selectedCodes: [] });
       }}/>
@@ -186,8 +184,7 @@ export default function ShoppingScreen({ plan, shopping, onChange }: {
         <span aria-hidden="true">3 · </span>Prices at your shops
       </h2>
       <p className="shopping-step__helper">
-        Compare one shop for convenience or split the basket across shops for the lowest combined price.
-        Estimated and nearby prices are shown separately from confirmed totals.
+        Compare one shop with a split basket. Estimates are separate from confirmed totals.
       </p>
       {!ingredients.length ? null :
         !singles.length ? <p>{area ? 'Tick at least one shop in Step 2 to see prices.' : 'Choose your grocery area in Step 2.'}</p> :
@@ -335,8 +332,7 @@ export default function ShoppingScreen({ plan, shopping, onChange }: {
           </div>
           {!!missing.length && <section className="basket-unpriced-group" aria-label="Items with no price at your selected shops">
             <p className="basket-unpriced">
-               No price at your selected shops: <span className="basket-status-detail">{PRICE_STATUS_COPY.unavailable}</span>{' '}
-               {comparison.unmapped.map(name =>
+               {PRICE_STATUS_COPY.unavailable} {comparison.unmapped.map(name =>
                 `${sentenceCaseLabel(name)}${unknownIngredients.has(name.trim().toLowerCase()) ? ' (quantity unknown)' : ''}`).join(', ')}
             </p>
             <details className="basket-estimates" open={showEstimates} onToggle={e => setEstimates(e.currentTarget.open)}>

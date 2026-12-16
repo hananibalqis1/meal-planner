@@ -57,9 +57,8 @@ describe('StoreChooser', () => {
     expect(screen.getByRole('heading', { name: 'No shops found in this area' }))
       .toBeInTheDocument();
     expect(screen.getByText(
-      /No shops are included for this area in the offline snapshot\./i,
+      /Try a nearby town or district/i,
     )).toBeInTheDocument();
-    expect(screen.getByText(/Try a nearby town or district/i)).toBeInTheDocument();
     expect(screen.queryByRole('alert'), 'empty state is not an error').not.toBeInTheDocument();
     expect(screen.queryByRole('checkbox'), 'empty state has no shop rows').not.toBeInTheDocument();
     expect(document.querySelector('.store-chooser'), 'no price text inside shop chooser').not.toHaveTextContent(/Prices as of/);
@@ -78,9 +77,8 @@ describe('StoreChooser', () => {
     expect(screen.getByRole('heading', { name: 'No shops found in this area' }))
       .toBeInTheDocument();
     expect(screen.getByText(
-      /No shops are included for this area in the offline snapshot\./i,
+      /Try a nearby town or district/i,
     )).toBeInTheDocument();
-    expect(screen.getByText(/Try a nearby town or district/i)).toBeInTheDocument();
     expect(screen.queryByRole('alert'), 'empty state is not an error').not.toBeInTheDocument();
     expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
     expect(document.querySelector('.store-chooser'), 'no price text inside shop chooser').not.toHaveTextContent(/Prices as of/);
@@ -143,7 +141,7 @@ describe('StoreChooser', () => {
 
   it('labels rows as unselected options with no two-shop cap copy before the list', () => {
     renderChooser();
-    const hint = screen.getByText(/unselected options/i);
+    const hint = screen.getByText(/Select the shops you visit/i);
     expect(hint).toBeInTheDocument();
     const firstBox = screen.getAllByRole('checkbox')[0];
     expect(

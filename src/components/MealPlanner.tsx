@@ -93,7 +93,7 @@ export default function MealPlanner({ plan, legacy, onLog }: {
         <span>planned of {budget.weeklyBudget.toLocaleString()} kcal</span>
       </div>
       {!legacy && <p className="help-text">
-        Regular days average {budget.plannedDayTarget.toLocaleString()} kcal. Your total comes from the meal portions below.
+        Regular days average {budget.plannedDayTarget.toLocaleString()} kcal.
       </p>}
     </Card>
 
@@ -102,7 +102,7 @@ export default function MealPlanner({ plan, legacy, onLog }: {
         <p className="page-kicker">Seven-day overview</p>
         <h2>Scan your meals by day</h2>
       </div>
-      <p className="help-text">Daily calories are shown beside each day so you can compare portions at a glance.</p>
+      <p className="help-text">Compare daily calories at a glance.</p>
     </div>
 
     <div className="meal-matrix">
@@ -168,12 +168,12 @@ export default function MealPlanner({ plan, legacy, onLog }: {
     <details className="supporting-details">
       <summary>How the flexible day and calorie target work</summary>
       <p>{explanation}</p>
-      <p className="help-text">BMI {budget.bmi} and TDEE {budget.tdee.toLocaleString()} kcal/day support the calculation but are not the plan itself.</p>
+      <p className="help-text">BMI and TDEE support the calculation.</p>
     </details>
 
     {legacy && <div className="flexible-day-log">
       <Label htmlFor="legacy-cheat-log">Flexible day calories</Label>
-      <p className="help-text">This is the detailed log for your flexible day.</p>
+      <p className="help-text">Log your flexible-day calories.</p>
       <Input
         id="legacy-cheat-log"
         type="number"

@@ -14,10 +14,10 @@ export interface AreaPickerProps {
 }
 
 const EMPTY_HEADING = 'No areas found';
-const EMPTY_BODY = 'Try a 5-digit postcode such as 01000, or type a town or district name.';
+const EMPTY_BODY = 'Try a 5-digit postcode, town, or district name.';
 const ERROR_COPY =
-  "We couldn't read that search. Try a 5-digit postcode (for example 01000) or a shorter town name.";
-const PLACEHOLDER_COPY = 'Search by postcode or town, e.g. 01000 or Batu Pahat';
+  "Search failed. Try a 5-digit postcode or shorter town name.";
+const PLACEHOLDER_COPY = 'Postcode or town, e.g. 01000';
 const DISTRICT_FALLBACK_LABEL = 'District area — includes shops without a reliable postcode';
 
 function badge(kind: AreaSearchResult['kind']): string {
@@ -104,7 +104,7 @@ export function AreaPicker({ value, onSelect, onSearchChange }: AreaPickerProps)
     <div className="area-picker card">
       <div className="field">
         <Label htmlFor="area-search">Search your grocery area</Label>
-        <p className="help-text">Choose a postcode, town, or district area. You can change it later.</p>
+        <p className="help-text">Postcode, town, or district.</p>
         <Input
           id="area-search"
           ref={inputRef}

@@ -35,7 +35,7 @@ describe('AreaPicker', () => {
     const { container } = render(<AreaPicker value={null} onSelect={vi.fn()} />);
     await user.type(input(), '@#');
     expect(screen.getByText('No areas found')).toBeInTheDocument();
-    expect(screen.getByText(/Try a 5-digit postcode such as 01000/)).toBeInTheDocument();
+    expect(screen.getByText(/Try a 5-digit postcode, town, or district name/)).toBeInTheDocument();
     expect(screen.queryByRole('option')).not.toBeInTheDocument();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     expect(container, 'no price or attribution text inside the area search').not.toHaveTextContent(/Prices as of/);
@@ -90,7 +90,7 @@ describe('AreaPicker', () => {
     render(<AreaPicker value={null} onSelect={vi.fn()} />);
     expect(screen.getByText('Search your grocery area')).toBeInTheDocument();
     const placeholder = input().getAttribute('placeholder') ?? '';
-    expect(placeholder, 'placeholder states both search modes').toMatch(/postcode or town/);
+    expect(placeholder, 'placeholder states both search modes').toMatch(/Postcode or town/);
     expect(placeholder, 'placeholder offers a postcode example').toMatch(/\d{5}/);
     expect(placeholder, 'placeholder offers a town example').toMatch(/[A-Za-z]/);
     expect(screen.queryByText('Search by postcode or town')).not.toBeInTheDocument();

@@ -27,7 +27,7 @@ describe('Onboarding', () => {
     expect(screen.getByText(/how active are you/i)).toBeInTheDocument();
     expect(screen.getByText(/regular exercise or an active routine/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/flexible day/i)).toBeInTheDocument();
-    expect(screen.getByText(/more room for real life/i)).toBeInTheDocument();
+    expect(screen.getByText(/one flexible day\. six days follow your meal plan/i)).toBeInTheDocument();
     expect(screen.queryByLabelText(/cheat day/i)).toBeNull();
   });
 

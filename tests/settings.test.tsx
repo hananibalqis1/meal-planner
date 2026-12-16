@@ -76,7 +76,7 @@ describe('Settings dialog and validation', () => {
         selectedCodes={[]} onSelectionChange={vi.fn()}
       />,
     );
-    await user.selectOptions(screen.getByLabelText(/cheat day/i), 'tuesday');
+    await user.selectOptions(screen.getByLabelText(/flexible day/i), 'tuesday');
     await user.click(screen.getByRole('button', { name: /save settings/i }));
     expect(screen.getByRole('dialog')).toBeInTheDocument();
     expect(onChange).not.toHaveBeenCalled();
@@ -122,7 +122,7 @@ describe('Settings dialog and validation', () => {
         selectedCodes={[]} onSelectionChange={vi.fn()}
       />,
     );
-    await user.selectOptions(screen.getByLabelText(/cheat day/i), 'tuesday');
+    await user.selectOptions(screen.getByLabelText(/flexible day/i), 'tuesday');
     const save = screen.getByRole('button', { name: /save settings/i });
     await user.click(save);
     expect(screen.getByRole('dialog')).toContainElement(document.activeElement as HTMLElement);
@@ -141,13 +141,13 @@ describe('Settings dialog and validation', () => {
         selectedCodes={[]} onSelectionChange={vi.fn()}
       />,
     );
-    await user.selectOptions(screen.getByLabelText(/cheat day/i), 'friday');
+    await user.selectOptions(screen.getByLabelText(/flexible day/i), 'friday');
     await user.click(screen.getByRole('button', { name: /save settings/i }));
     expect(screen.getByRole('dialog')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /cancel/i }));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(onChange).not.toHaveBeenCalled();
-    expect(screen.getByLabelText(/cheat day/i)).toHaveValue('friday'); // draft remains editable
+    expect(screen.getByLabelText(/flexible day/i)).toHaveValue('friday'); // draft remains editable
   });
 
   it('saves a body-stat-only edit immediately without a dialog', async () => {
@@ -199,7 +199,7 @@ describe('Settings body-stat save through App', () => {
     expect(saved.cheatLog.sunday).toBe(900);
     await user.click(screen.getByRole('button', { name: 'Replace week' }));
     expect(JSON.parse(localStorage.getItem(STORAGE_KEY)!).profile.weightKg).toBe(78);
-    expect(screen.queryByLabelText('Cheat kcal')).toBeNull();
+    expect(screen.queryByLabelText('Flexible day calories')).toBeNull();
   });
 });
 

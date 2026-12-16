@@ -269,7 +269,7 @@ it('lists globally unpriced items once at the bottom with quantity-unknown marke
   render(<ShoppingScreen plan={planWithUnknowns} shopping={{ ...shopping, selectedCodes: [1] }} onChange={vi.fn()} />);
 
   const lead = document.querySelector('.basket-unpriced');
-  expect(lead).toHaveTextContent('No price at your selected shops:');
+  expect(lead).toHaveTextContent('No price at selected shops.');
   expect(lead).toHaveTextContent('Tofu');
   expect(lead).toHaveTextContent('Fish sauce (quantity unknown)');
   expect(screen.getByText('Nearby prices (not in totals)')).toBeInTheDocument();
