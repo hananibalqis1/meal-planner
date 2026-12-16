@@ -28,6 +28,7 @@ it('uses specific household labels for irregular ingredients', () => {
 it('uses category-appropriate measures for partial and missing ingredients', () => {
   expect(formatIngredientMeasure('milk', 100)).toBe('½ cup milk');
   expect(formatIngredientMeasure('low-fat yogurt', 30)).toBe('2 tbsp yogurt');
+  expect(formatIngredientMeasure('low-fat yogurt', 203)).toBe('¾ cup yogurt');
   expect(formatIngredientMeasure('cooking oil', 3)).toBe('½ tsp cooking oil');
   expect(formatIngredientMeasure('onion', 20)).toBe('a few slices onion');
   expect(formatIngredientMeasure('bayam', 80)).toBe('2 handfuls bayam');

@@ -21,7 +21,6 @@ export const HOUSEHOLD_MEASURES: Record<string, HouseholdMeasure[]> = {
   'sardine canned': [{ grams: 240, singular: 'tin sardines', plural: 'tins sardines' }],
   'low-fat yogurt': [
     { grams: 15, singular: 'tbsp yogurt', plural: 'tbsp yogurt' },
-    { grams: 120, singular: '½ cup yogurt', plural: '½ cup yogurt' },
     { grams: 240, singular: 'cup yogurt', plural: 'cups yogurt' },
   ],
   potato: [{ grams: 150, singular: 'medium potato', plural: 'medium potatoes', kind: 'count' }],
