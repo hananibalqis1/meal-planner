@@ -121,6 +121,14 @@ it('orders the page as ingredients, then area and shops, then prices', () => {
   ).toBeTruthy();
 });
 
+it('explains the default price source without repeating confirmed on every row', () => {
+  render(<ShoppingScreen plan={plan} shopping={shopping} onChange={vi.fn()} />);
+
+  expect(screen.getByText(/Prices are from your selected shops unless marked estimated\./))
+    .toBeInTheDocument();
+  expect(screen.queryByText('Confirmed shop price.')).not.toBeInTheDocument();
+});
+
 it('nests subordinate headings under their step headings', () => {
   render(<ShoppingScreen plan={plan} shopping={shopping} onChange={vi.fn()} />);
   expect(

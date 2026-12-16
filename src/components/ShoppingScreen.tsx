@@ -51,12 +51,10 @@ function BasketItemRows({ lines }: { lines: BasketLine[] }) {
             <small className="basket-item-product">{product}</small>}
         </span>
          <span className="basket-item-quantity">{line.qty} × {displayUnit(line.unit)}</span>
-         <span className="basket-item-price">
-           {money(line.lineTotal)}
-           <small className="basket-item-status">
-             {line.estimated ? PRICE_STATUS_COPY.estimated : PRICE_STATUS_COPY.confirmed}
-           </small>
-         </span>
+          <span className="basket-item-price">
+            {money(line.lineTotal)}
+            {line.estimated && <small className="basket-item-status">{PRICE_STATUS_COPY.estimated}</small>}
+          </span>
       </li>;
     })}
   </ul>;
@@ -184,7 +182,7 @@ export default function ShoppingScreen({ plan, shopping, onChange }: {
         <span aria-hidden="true">3 · </span>Prices at your shops
       </h2>
       <p className="shopping-step__helper">
-        Compare one shop with a split basket. Estimates are separate from confirmed totals.
+        Compare one shop with a split basket. Prices are from your selected shops unless marked estimated.
       </p>
       {!ingredients.length ? null :
         !singles.length ? <p>{area ? 'Tick at least one shop in Step 2 to see prices.' : 'Choose your grocery area in Step 2.'}</p> :
