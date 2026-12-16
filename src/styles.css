@@ -1422,8 +1422,13 @@ a {
 
 .weekly-target-card {
   margin: 0 0 var(--space-8);
+  padding: var(--space-4);
   border-color: var(--color-primary);
   background: var(--color-surface-muted);
+}
+
+.meal-day-card {
+  padding: var(--space-4);
 }
 
 .weekly-target-card .page-kicker {

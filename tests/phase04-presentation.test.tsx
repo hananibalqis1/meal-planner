@@ -189,4 +189,9 @@ describe('04-04-02 presentation and long-text backstop', () => {
     expect(mobile).toMatch(/\.basket-item-price\s*\{[^}]*text-align:\s*left/);
     expect(mobile).toMatch(/\.basket-item-name\s*\{[^}]*white-space:\s*normal/);
   });
+
+  it('gives meal-plan cards the same internal padding as shared cards', () => {
+    expect(ruleBody('.weekly-target-card')).toContain('padding: var(--space-4)');
+    expect(ruleBody('.meal-day-card')).toContain('padding: var(--space-4)');
+  });
 });
