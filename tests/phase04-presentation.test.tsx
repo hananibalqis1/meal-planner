@@ -162,8 +162,10 @@ describe('04-04-02 presentation and long-text backstop', () => {
     expect(ruleBody('.meal-matrix table')).toContain('table-layout: fixed');
     expect(ruleBody('.meal-matrix table thead th:first-child')).toContain('width: 12%');
     expect(ruleBody('.meal-matrix table thead th:not(:first-child):not(:last-child)'))
-      .toContain('width: 16%');
-    expect(ruleBody('.meal-matrix table thead th:last-child')).toContain('width: 24%');
+      .toContain('width: 18%');
+    expect(ruleBody('.meal-matrix table thead th:last-child')).toContain('width: 16%');
+    expect(ruleBody(".meal-matrix table tbody td[data-label='Daily kcal']"))
+      .toContain('text-align: right');
     expect(ruleBody('.meal-name')).toContain('font-weight: var(--font-weight-regular)');
   });
 

@@ -135,7 +135,7 @@ export default function MealPlanner({ plan, legacy, onLog }: {
                   onViewIngredients={viewIngredients}
                 />
               </TableCell>)}
-                <TableCell data-label="Daily kcal">{actual(day).toLocaleString()} kcal</TableCell>
+                 <TableCell data-label="Daily kcal">{actual(day).toLocaleString()}</TableCell>
               </>}
           </TableRow>)}
         </TableBody>

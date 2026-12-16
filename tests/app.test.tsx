@@ -40,6 +40,10 @@ it('opens on the meal matrix, persists a new variation only on confirmation', ()
   expect(matrix.getAllByRole('columnheader')).toHaveLength(6);
   expect(matrix.getByRole('columnheader', { name: 'Breakfast' })).toBeTruthy();
   expect(matrix.getByRole('rowheader', { name: 'Monday' })).toBeTruthy();
+  const monday = matrix.getByRole('rowheader', { name: 'Monday' }).closest('tr')!;
+  const dailyKcal = within(monday).getAllByRole('cell').at(-1)!;
+  expect(dailyKcal.textContent).toMatch(/^\d[\d,]*$/);
+  expect(dailyKcal).not.toHaveTextContent('kcal');
   click('Generate a new week'); click('Cancel');
   expect(loadPlannerState()).toEqual(previous);
   click('Generate a new week'); click('Replace week');

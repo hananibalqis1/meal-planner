@@ -1484,12 +1484,17 @@ a {
 }
 
 .meal-matrix table thead th:not(:first-child):not(:last-child) {
-  width: 16%;
+  width: 18%;
 }
 
 .meal-matrix table thead th:last-child {
-  width: 24%;
+  width: 16%;
   text-align: right;
+}
+
+.meal-matrix table tbody td[data-label='Daily kcal'] {
+  text-align: right;
+  white-space: nowrap;
 }
 
 .meal-name,
