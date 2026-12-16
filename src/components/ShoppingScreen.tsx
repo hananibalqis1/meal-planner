@@ -112,6 +112,7 @@ export default function ShoppingScreen({ plan, shopping, onChange }: {
     if (a.subtotal !== b.subtotal) return a.subtotal - b.subtotal;
     return a.shop.premiseCode - b.shop.premiseCode;
   });
+  const hasPricedResults = singles.some(store => store.lines.length > 0);
   const savingsLine = cheapest && savings !== null
     ? <p className="basket-savings">{savings > 0
         ? `You save ${money(savings)} by buying from ${split.length} shops.`
@@ -392,10 +393,10 @@ export default function ShoppingScreen({ plan, shopping, onChange }: {
                 : <p>None found nearby.</p>}
             </details>
            </section>}
-          <div className="list-actions">
+          {hasPricedResults && <div className="list-actions">
             <Button onClick={copy}>Copy grocery list</Button>
             <Button variant="outline" onClick={() => window.print()}>Print grocery list</Button>
-          </div>
+          </div>}
          </>}
      </section>
      <p className="copy-status" role="status">{status}</p>

@@ -404,3 +404,26 @@ it('shows grocery actions only with priced results and labels them by their outp
   expect(screen.queryByRole('button', { name: 'Copy grocery list' })).not.toBeInTheDocument();
   expect(screen.queryByRole('button', { name: 'Print grocery list' })).not.toBeInTheDocument();
 });
+
+it('hides grocery actions when selected shops have no priced items', () => {
+  const unpriceablePlan: WeekPlan = {
+    ...plan,
+    days: [{
+      ...plan.days[0],
+      meals: [{
+        ...plan.days[0].meals[0],
+        ingredients: [{ name: 'fish sauce', grams: 50 }],
+      }],
+    }],
+  };
+  render(
+    <ShoppingScreen
+      plan={unpriceablePlan}
+      shopping={{ ...shopping, selectedCodes: [3] }}
+      onChange={vi.fn()}
+    />,
+  );
+
+  expect(screen.queryByRole('button', { name: 'Copy grocery list' })).not.toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Print grocery list' })).not.toBeInTheDocument();
+});
