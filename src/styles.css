@@ -1588,3 +1588,77 @@ a {
     font-weight: 700;
   }
 }
+
+/* Shared page spacing contract: small gaps keep related information together;
+   16px separates controls and groups; 24px separates sections; 32px separates
+   major page steps. Keep new page styles on this rhythm. */
+.cards,
+.store-list {
+  gap: var(--space-3);
+  margin: var(--space-4) 0;
+}
+
+.card {
+  margin: var(--space-4) 0;
+  padding: var(--space-4);
+}
+
+.field {
+  gap: var(--space-1);
+  margin: var(--space-3) 0;
+}
+
+.section-shell {
+  margin: var(--space-8) 0;
+}
+
+.page-intro,
+.meal-planner__intro,
+.shopping-list__intro {
+  margin-bottom: var(--space-8);
+}
+
+.shopping-step {
+  margin-top: var(--space-8);
+}
+
+.shopping-list > .shopping-step:first-of-type {
+  margin-top: var(--space-4);
+}
+
+.shopping-step__title {
+  margin: 0 0 var(--space-2);
+}
+
+.shopping-step__helper {
+  margin: 0 0 var(--space-4);
+}
+
+.chosen-area {
+  margin: var(--space-4) 0;
+  padding: var(--space-3);
+}
+
+.basket-comparison {
+  gap: var(--space-4);
+  margin-top: var(--space-6);
+}
+
+.basket-tab-helper {
+  margin: var(--space-3) 0 var(--space-4);
+}
+
+.basket-unpriced-group,
+.price-reference {
+  margin-top: var(--space-6);
+  padding-top: var(--space-4);
+}
+
+.list-actions {
+  gap: var(--space-2);
+  margin: var(--space-4) 0;
+}
+
+.shopping-list .list-actions {
+  margin-top: var(--space-6);
+}
