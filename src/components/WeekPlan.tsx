@@ -119,7 +119,7 @@ export function WeekPlanView({ plan, profile, budget, catalog, onChange }: WeekP
       <h1>Your week</h1>
 
       <div className="field">
-        <label htmlFor="cheat-day-select">Cheat day</label>
+        <label htmlFor="cheat-day-select">Flexible day</label>
         <select
           id="cheat-day-select"
           value={pendingDay ?? cheatDay}
@@ -156,10 +156,10 @@ export function WeekPlanView({ plan, profile, budget, catalog, onChange }: WeekP
                 >
                   <th scope="row">{titleCase(day)}</th>
                   {isCheat ? (
-                    <td colSpan={5} data-label="Cheat day">
-                      <p className="cheat-badge">Cheat day · no meals planned</p>
+                        <td colSpan={5} data-label="Flexible day">
+                          <p className="cheat-badge">Flexible day · no meals planned</p>
                       <div className="cheat-log">
-                        <label htmlFor="cheat-kcal">Cheat kcal</label>
+                          <label htmlFor="cheat-kcal">Flexible day calories</label>
                         <input
                           id="cheat-kcal"
                           type="number"
@@ -250,9 +250,9 @@ export function WeekPlanView({ plan, profile, budget, catalog, onChange }: WeekP
         <Dialog
           titleId="move-cheat-title"
           descriptionId="move-cheat-desc"
-          title="Move cheat day?"
+          title="Move flexible day?"
           description={
-            `Moving the cheat day to ${titleCase(pendingDay)} regenerates the week and ` +
+            `Moving the flexible day to ${titleCase(pendingDay)} regenerates the week and ` +
             'resets the logged cheat kcal to zero.'
           }
           confirmLabel="Move and reset log"

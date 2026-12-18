@@ -76,7 +76,7 @@ describe('Settings dialog and validation', () => {
         selectedCodes={[]} onSelectionChange={vi.fn()}
       />,
     );
-    await user.selectOptions(screen.getByLabelText(/cheat day/i), 'tuesday');
+    await user.selectOptions(screen.getByLabelText(/flexible day/i), 'tuesday');
     await user.click(screen.getByRole('button', { name: /save settings/i }));
     expect(screen.getByRole('dialog')).toBeInTheDocument();
     expect(onChange).not.toHaveBeenCalled();
@@ -122,7 +122,7 @@ describe('Settings dialog and validation', () => {
         selectedCodes={[]} onSelectionChange={vi.fn()}
       />,
     );
-    await user.selectOptions(screen.getByLabelText(/cheat day/i), 'tuesday');
+    await user.selectOptions(screen.getByLabelText(/flexible day/i), 'tuesday');
     const save = screen.getByRole('button', { name: /save settings/i });
     await user.click(save);
     expect(screen.getByRole('dialog')).toContainElement(document.activeElement as HTMLElement);
@@ -141,13 +141,13 @@ describe('Settings dialog and validation', () => {
         selectedCodes={[]} onSelectionChange={vi.fn()}
       />,
     );
-    await user.selectOptions(screen.getByLabelText(/cheat day/i), 'friday');
+    await user.selectOptions(screen.getByLabelText(/flexible day/i), 'friday');
     await user.click(screen.getByRole('button', { name: /save settings/i }));
     expect(screen.getByRole('dialog')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /cancel/i }));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(onChange).not.toHaveBeenCalled();
-    expect(screen.getByLabelText(/cheat day/i)).toHaveValue('friday'); // draft remains editable
+    expect(screen.getByLabelText(/flexible day/i)).toHaveValue('friday'); // draft remains editable
   });
 
   it('saves a body-stat-only edit immediately without a dialog', async () => {
@@ -199,12 +199,12 @@ describe('Settings body-stat save through App', () => {
     expect(saved.cheatLog.sunday).toBe(900);
     await user.click(screen.getByRole('button', { name: 'Replace week' }));
     expect(JSON.parse(localStorage.getItem(STORAGE_KEY)!).profile.weightKg).toBe(78);
-    expect(screen.queryByLabelText('Cheat kcal')).toBeNull();
+    expect(screen.queryByLabelText('Flexible day calories')).toBeNull();
   });
 });
 
 describe('Settings shop chooser', () => {
-  it('renders the chooser inline after the picker with an initial 0 selected count', async () => {
+  it('renders the chooser inline after the picker with a clear empty selection status', async () => {
     const user = userEvent.setup();
     render(
       <Settings
@@ -215,11 +215,13 @@ describe('Settings shop chooser', () => {
     expect(screen.queryByRole('heading', { name: 'Shops in your area' }), 'hidden before entry')
       .not.toBeInTheDocument();
     await choosePostcode(user, '47500');
-    const heading = screen.getByRole('heading', { name: 'Shops in your area' });
+    const chooser = document.querySelector('.store-chooser');
     const picker = screen.getByLabelText(/search area by postcode or town/i);
-    expect(picker.compareDocumentPosition(heading) & Node.DOCUMENT_POSITION_FOLLOWING)
+    expect(chooser).not.toBeNull();
+    expect(picker.compareDocumentPosition(chooser!) & Node.DOCUMENT_POSITION_FOLLOWING)
       .toBeTruthy();
-    expect(screen.getByText('0 selected')).toHaveAttribute('role', 'status');
+    expect(within(document.querySelector('.store-chooser')!).getByRole('status'))
+      .toHaveTextContent('No shops selected');
   });
 
   it('selects shops without putting them in the draft Profile passed to onChange', async () => {
@@ -247,7 +249,8 @@ describe('Settings shop chooser', () => {
         selectedCodes={[shopCode]} onSelectionChange={onSelectionChange}
       />,
     );
-    expect(screen.getByText('1 selected')).toHaveAttribute('role', 'status');
+    expect(within(document.querySelector('.store-chooser')!).getByRole('status'))
+      .toHaveTextContent('1 shop selected');
 
     await user.click(screen.getByRole('button', { name: /save settings/i }));
     // Entering an area changes its key, so this save goes through the existing

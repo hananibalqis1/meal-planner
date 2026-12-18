@@ -7,17 +7,13 @@ export interface StoreChooserProps {
   area: SelectedArea | null;
   selectedCodes: number[];
   onChange: (codes: number[]) => void;
-  /** Heading level for "Shops in your area"; h3 when nested under a step heading. */
+  /** Heading level for the empty-state heading; h3 when nested under a step heading. */
   headingLevel?: 'h2' | 'h3';
 }
 
-const HEADING = 'Shops in your area';
 const EMPTY_HEADING = 'No shops found in this area';
-const SELECTION_HINT =
-  'These are unselected options — tick the shops you actually visit to include them in your price comparison.';
 const EMPTY_BODY =
-  'No shops are included for this area in the offline snapshot. Try a nearby town '
-  + 'or district, then tick the shops you actually visit.';
+  'Try a nearby town or district.';
 const ERROR_COPY = "We couldn't load shops for this area. Choose another area and try again.";
 
 /** Resolution is synchronous over bundled JSON; keep documented copy off raw errors. */
@@ -32,7 +28,7 @@ function safeShops(area: SelectedArea | null): { shops: PremisePrice[]; error: b
 
 /** Inline multi-select over the chosen area's shops. Nothing here persists (D-04). */
 export function StoreChooser({ area, selectedCodes, onChange, headingLevel = 'h2' }: StoreChooserProps) {
-  const Heading = headingLevel;
+  const EmptyHeading = headingLevel;
   const { shops, error } = safeShops(area);
   const count = selectedCodes.length;
   const allSelected = shops.length > 0
@@ -49,20 +45,20 @@ export function StoreChooser({ area, selectedCodes, onChange, headingLevel = 'h2
 
   return (
     <section className="card store-chooser">
-      <Heading>{HEADING}</Heading>
-      <p className="store-chooser__count" role="status">
-        {count === 0 ? '0 selected' : count === 1 ? '1 selected' : `${count} selected`}
+      <p className="store-chooser__count">
+        <span role="status">
+          {count === 0 ? 'No shops selected' : count === 1 ? '1 shop selected' : `${count} shops selected`}
+        </span>
       </p>
       {error ? (
         <p className="store-chooser__empty" role="alert">{ERROR_COPY}</p>
       ) : shops.length === 0 ? (
         <div className="store-chooser__empty">
-          <h3>{EMPTY_HEADING}</h3>
+          <EmptyHeading>{EMPTY_HEADING}</EmptyHeading>
           <p>{EMPTY_BODY}</p>
         </div>
       ) : (
         <>
-          <p className="store-chooser__hint">{SELECTION_HINT}</p>
           <div className="store-chooser__actions">
             <Button
               type="button"

@@ -16,6 +16,11 @@ export default function App() {
   const [screen, setScreen] = useState<'planner' | 'shopping' | 'profile'>('planner');
   const [pending, setPending] = useState<HealthProfile | null>(null);
   const [error, setError] = useState('');
+  const openShopping = () => {
+    if (!state) return;
+    persist({ ...state, shopping: { ...state.shopping, listCreated: true } });
+    setScreen('shopping');
+  };
   const persist = (next: PlannerState) => {
     setState(next);
     try { saveState(next); setError(''); }
@@ -42,24 +47,34 @@ export default function App() {
         status: Math.abs(delta) <= plan.budget.weeklyBudget * 0.01 ? 'met' : delta > 0 ? 'over' : 'under' } });
   };
   return <>
-    {state && <header className="app-header"><strong>Healthy Meal Planner</strong><nav aria-label="Main navigation">
-      {screen !== 'planner' && <Button variant="outline" size="sm" onClick={() => setScreen('planner')}>Back to planner</Button>}
-      {screen !== 'profile' && <Button variant="ghost" size="sm" onClick={() => setScreen('profile')}>Health profile</Button>}
-      {state.shopping.area && <Button variant="outline" size="icon" aria-label="Shopping cart" title="Shopping list" onClick={() => setScreen('shopping')}>🛒</Button>}
-    </nav></header>}
+    {state && <header className="app-header">
+      <strong className="app-header__brand">Healthy Meal Planner</strong>
+      <nav aria-label="Main navigation">
+        <Button
+          variant="ghost"
+          size="sm"
+          aria-current={screen === 'profile' ? 'page' : undefined}
+          onClick={() => setScreen('profile')}
+        >Health profile</Button>
+      </nav>
+    </header>}
     {error && <p role="alert" className="storage-error">{error}</p>}
+    <main className="app-content">
     {!state || screen === 'profile' ? <Onboarding initial={state?.profile} onComplete={profile => {
       if (!state) generate(profile);
       else if (JSON.stringify(profile) === JSON.stringify(state.profile)) setScreen('planner');
       else setPending(profile);
     }}/> : screen === 'shopping' ? <ShoppingScreen plan={state.plan} shopping={state.shopping}
-      onChange={shopping => persist({ ...state, shopping })}/> : <main>
-      <MealPlanner plan={state.plan} legacy={state.model === 'legacy'} onLog={updateLog}/>
-      <div className="plan-actions"><Button onClick={() => setScreen('shopping')}>Build shopping list</Button>
-        <Button data-replace-trigger variant="outline" onClick={() => setPending(state.profile)}>Generate a new week</Button></div>
-    </main>}
+       onBack={() => setScreen('planner')} onChange={shopping => persist({ ...state, shopping })}/> : <>
+       <MealPlanner plan={state.plan} legacy={state.model === 'legacy'} onLog={updateLog}/>
+       <div className="plan-actions"><Button onClick={openShopping}>
+         {state.shopping.listCreated ? 'View shopping list' : 'Build shopping list'}
+       </Button>
+         <Button data-replace-trigger variant="outline" onClick={() => setPending(state.profile)}>Generate a new week</Button></div>
+    </>}
+    </main>
     {pending && <Dialog titleId="replace-title" descriptionId="replace-description" title="Replace this week?"
-      description="Your saved meals and any manual cheat-day log will be replaced. Your grocery preferences stay the same."
+       description="Your saved meals and any manual flexible-day log will be replaced. Your grocery preferences stay the same."
       confirmLabel="Replace week" onConfirm={() => generate(pending)} onCancel={() => setPending(null)}/>}
   </>;
 }

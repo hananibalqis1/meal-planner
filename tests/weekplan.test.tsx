@@ -42,8 +42,8 @@ describe('WeekPlanView', () => {
       .toEqual(WEEKDAYS.map(title));
     const cheatRow = screen.getByRole('rowheader', { name: /Sunday/i }).closest('tr')!;
     expect(cheatRow).toHaveAttribute('data-cheat', 'true');
-    expect(cheatRow.querySelector('td')).toHaveAttribute('data-label', 'Cheat day');
-    expect(within(cheatRow).getByLabelText(/cheat kcal/i)).toBeInTheDocument();
+    expect(cheatRow.querySelector('td')).toHaveAttribute('data-label', 'Flexible day');
+    expect(within(cheatRow).getByLabelText(/flexible day calories/i)).toBeInTheDocument();
   });
 
   it('explains the zero-kcal no-supper choice in the meal table', () => {
@@ -108,8 +108,8 @@ describe('WeekPlanView', () => {
       .not.toContain('cheat-bucket--selected');
     expect(light).toHaveAttribute('aria-pressed', 'false');
     expect(generous).toHaveAttribute('aria-pressed', 'false');
-    await user.clear(screen.getByLabelText(/cheat kcal/i));
-    await user.type(screen.getByLabelText(/cheat kcal/i), '999');
+    await user.clear(screen.getByLabelText(/flexible day calories/i));
+    await user.type(screen.getByLabelText(/flexible day calories/i), '999');
     expect(buckets.map(button => button.getAttribute('aria-pressed')))
       .toEqual(['false', 'false', 'false']);
   });
@@ -118,14 +118,14 @@ describe('WeekPlanView', () => {
     const user = userEvent.setup();
     const fn = vi.fn();
     render(<WeekPlanView plan={plan} profile={profile} budget={budget} catalog={catalog} onChange={fn} />);
-    await user.click(screen.getByLabelText(/cheat day/i));
-    await user.selectOptions(screen.getByLabelText(/cheat day/i), 'wednesday');
+    await user.click(screen.getByLabelText('Flexible day'));
+    await user.selectOptions(screen.getByLabelText('Flexible day'), 'wednesday');
     expect(screen.getByRole('dialog')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /move and reset log/i }));
     expect(fn).toHaveBeenCalled();
     expect(screen.getByText(/Wednesday/i)).toBeInTheDocument();
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-    expect(screen.getByLabelText(/cheat day/i)).toHaveValue('wednesday');
+    expect(screen.getByLabelText('Flexible day')).toHaveValue('wednesday');
     const [movedPlan, movedLog] = fn.mock.calls[0] as [WeekPlan, Record<Weekday, number>];
     expect(movedPlan.days.find(day => day.isCheat)?.day).toBe('wednesday');
     expect(movedPlan.cheatLogKcal).toBe(0);
@@ -136,10 +136,10 @@ describe('WeekPlanView', () => {
     const user = userEvent.setup();
     const fn = vi.fn();
     render(<WeekPlanView plan={plan} profile={profile} budget={budget} catalog={catalog} onChange={fn} />);
-    await user.selectOptions(screen.getByLabelText(/cheat day/i), 'wednesday');
+    await user.selectOptions(screen.getByLabelText('Flexible day'), 'wednesday');
     await user.click(screen.getByRole('button', { name: /cancel/i }));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-    expect(screen.getByLabelText(/cheat day/i)).toHaveValue('sunday');
+    expect(screen.getByLabelText('Flexible day')).toHaveValue('sunday');
     expect(fn).not.toHaveBeenCalled();
   });
 
@@ -147,7 +147,7 @@ describe('WeekPlanView', () => {
     const user = userEvent.setup();
     const fn = vi.fn();
     render(<WeekPlanView plan={plan} profile={profile} budget={budget} catalog={catalog} onChange={fn} />);
-    const select = screen.getByLabelText(/cheat day/i);
+    const select = screen.getByLabelText('Flexible day');
     await user.selectOptions(select, 'wednesday');
     const dialog = screen.getByRole('dialog');
     expect(dialog).toContainElement(document.activeElement as HTMLElement);
@@ -165,9 +165,9 @@ describe('WeekPlanView', () => {
     const user = userEvent.setup();
     const fn = vi.fn();
     render(<WeekPlanView plan={plan} profile={profile} budget={budget} catalog={catalog} onChange={fn} />);
-    await user.type(screen.getByLabelText(/cheat kcal/i), '3200');
+    await user.type(screen.getByLabelText(/flexible day calories/i), '3200');
     expect(screen.getByText(/over by/i)).toBeInTheDocument();
-    expect(screen.getByLabelText(/cheat kcal/i)).toHaveValue(3200);
+    expect(screen.getByLabelText(/flexible day calories/i)).toHaveValue(3200);
     expect(screen.getByText(/logged without blocking/i)).toBeInTheDocument();
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     const [loggedPlan, loggedLog] = fn.mock.calls.at(-1) as [WeekPlan, Record<Weekday, number>];
@@ -186,7 +186,7 @@ describe('WeekPlanView', () => {
     expect(rollup).toHaveTextContent(String(Math.round(planned)));
     expect(rollup).toHaveTextContent(String(budget.weeklyBudget));
     expect(statusPill).toHaveTextContent(/under/i);
-    await user.type(screen.getByLabelText(/cheat kcal/i), String(overage));
+    await user.type(screen.getByLabelText(/flexible day calories/i), String(overage));
     expect(rollup).toHaveTextContent(String(Math.round(planned) + overage));
     expect(statusPill).toHaveTextContent(/over/i);
     expect(rollup).toHaveTextContent(/how this week compares with your weekly budget/i);
@@ -197,13 +197,13 @@ describe('WeekPlanView', () => {
     const user = userEvent.setup();
     const fn = vi.fn();
     render(<WeekPlanView plan={plan} profile={profile} budget={budget} catalog={catalog} onChange={fn} />);
-    await user.type(screen.getByLabelText(/cheat kcal/i), '3200');
-    await user.selectOptions(screen.getByLabelText(/cheat day/i), 'wednesday');
+    await user.type(screen.getByLabelText(/flexible day calories/i), '3200');
+    await user.selectOptions(screen.getByLabelText('Flexible day'), 'wednesday');
     await user.click(screen.getByRole('button', { name: /move and reset log/i }));
     const [, log] = fn.mock.calls.at(-1) as [WeekPlan, Record<Weekday, number>];
     expect(log.sunday).toBe(0);
     expect(log.wednesday).toBe(0);
-    expect((screen.getByLabelText(/cheat kcal/i) as HTMLInputElement).value).toBe('');
+    expect((screen.getByLabelText(/flexible day calories/i) as HTMLInputElement).value).toBe('');
   });
 
   it('shows plan warnings and explains a maintenance overage', () => {

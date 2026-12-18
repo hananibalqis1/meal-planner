@@ -156,7 +156,7 @@ export function Settings({
         )}
         <p className="form-group-title">3 · YOUR PLAN</p>
         <div className="field">
-          <label htmlFor="settings-cheat-day">Cheat day</label>
+          <label htmlFor="settings-cheat-day">Flexible day</label>
           <select id="settings-cheat-day" value={draft.cheatDay}
             onChange={event => update({ cheatDay: event.target.value as Weekday })}>
             {WEEKDAYS.map(day =>
@@ -193,8 +193,8 @@ export function Settings({
           descriptionId="settings-regenerate-desc"
           title="Regenerate your plan?"
           description={
-            'Changing the cheat day, area, state or district regenerates the week and ' +
-            'resets the logged cheat kcal to zero. Your other profile changes are saved too.'
+            'Changing the flexible day, area, state or district regenerates the week and ' +
+            'resets the logged flexible-day calories to zero. Your other profile changes are saved too.'
           }
           confirmLabel="Regenerate plan"
           onCancel={() => setPending(null)}

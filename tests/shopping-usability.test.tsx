@@ -1,7 +1,7 @@
 // tests/shopping-usability.test.tsx — step order and search visibility on the
 // live ShoppingScreen, using the real AreaPicker and StoreChooser.
 import { afterEach, expect, it, vi } from 'vitest';
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import ShoppingScreen from '../src/components/ShoppingScreen';
 import { ITEM_ALIASES } from '../src/data/item-aliases';
@@ -115,21 +115,61 @@ it('orders the page as ingredients, then area and shops, then prices', () => {
     'prices follow search',
   ).toBeTruthy();
   expect(
-    prices.compareDocumentPosition(screen.getByRole('tab', { name: 'Single basket' }))
+    prices.compareDocumentPosition(screen.getByRole('tab', { name: 'Single shop' }))
       & Node.DOCUMENT_POSITION_FOLLOWING,
     'basket tabs sit inside the prices step',
   ).toBeTruthy();
 });
 
+it('groups area search and shops in one Step 2 panel', () => {
+  render(<ShoppingScreen plan={plan} shopping={shopping} onChange={vi.fn()} />);
+
+  const panel = document.querySelector('.shopping-preferences__panel')!;
+  const title = screen.getByRole('heading', { name: 'Choose your grocery area' });
+  const search = screen.getByLabelText('Search area by postcode or town');
+  const selectedArea = screen.getByText(/Selected area:/);
+  const subheading = screen.getByRole('heading', { name: 'Shops in this area' });
+  const firstShop = screen.getAllByRole('checkbox')[0];
+
+  expect(panel.contains(title), 'step title sits outside the panel, like other steps').toBe(false);
+  expect(
+    title.compareDocumentPosition(panel) & Node.DOCUMENT_POSITION_FOLLOWING,
+    'title comes before the panel',
+  ).toBeTruthy();
+  expect(panel.contains(search), 'search sits inside the Step 2 panel').toBe(true);
+  expect(panel.contains(subheading), 'shop subheading sits inside the same panel').toBe(true);
+  expect(subheading).toHaveProperty('tagName', 'H3');
+  expect(
+    search.compareDocumentPosition(selectedArea) & Node.DOCUMENT_POSITION_FOLLOWING,
+    'selected area follows the search',
+  ).toBeTruthy();
+  expect(
+    selectedArea.compareDocumentPosition(subheading) & Node.DOCUMENT_POSITION_FOLLOWING,
+    'shop subheading follows the selected area',
+  ).toBeTruthy();
+  expect(
+    subheading.compareDocumentPosition(firstShop) & Node.DOCUMENT_POSITION_FOLLOWING,
+    'shop list follows the subheading, still inside Step 2',
+  ).toBeTruthy();
+});
+
+it('does not repeat price-source guidance inside the comparison tabs', () => {
+  render(<ShoppingScreen plan={plan} shopping={shopping} onChange={vi.fn()} />);
+
+  expect(screen.queryByText(/Prices are from your selected shops unless marked estimated\./))
+    .not.toBeInTheDocument();
+  expect(screen.queryByText('Confirmed shop price.')).not.toBeInTheDocument();
+});
+
 it('nests subordinate headings under their step headings', () => {
   render(<ShoppingScreen plan={plan} shopping={shopping} onChange={vi.fn()} />);
-  expect(
-    screen.getByRole('heading', { name: 'Shops in your area' }),
-    'shop list heading sits under the step 2 heading',
-  ).toHaveProperty('tagName', 'H3');
+  expect(screen.queryByText('Choose your area to see nearby shops and prices.'))
+    .not.toBeInTheDocument();
+  expect(screen.queryByRole('heading', { name: 'Shops in your area' }))
+    .not.toBeInTheDocument();
   expect(
     screen.getByRole('heading', { name: /mydin/i }),
-    'shop basket names sit under the basket panel heading',
+    'shop basket names remain the smallest visible headings in the comparison',
   ).toHaveProperty('tagName', 'H4');
 });
 
@@ -173,19 +213,19 @@ it('clears the shop selection when a new area is picked from the search', async 
   ).toHaveValue('');
 });
 
-it('uses Single/Split basket names with linked helper text in both tabs', async () => {
+it('uses outcome-focused tab names without duplicate helper headings', async () => {
   const user = userEvent.setup();
   render(<ShoppingScreen plan={plan} shopping={shopping} onChange={vi.fn()} />);
 
-  expect(screen.getByRole('tab', { name: 'Single basket' })).toBeInTheDocument();
-  expect(screen.queryByRole('tab', { name: 'One trip' })).not.toBeInTheDocument();
-  expect(screen.getByText("Buy all items at one shop. See each shop's total.")).toBeInTheDocument();
-  expect(screen.getByRole('heading', { name: 'Prices at each shop' })).toBeInTheDocument();
+  expect(screen.getByRole('tab', { name: 'Single shop' })).toBeInTheDocument();
+  expect(screen.getByRole('tab', { name: 'Cheapest per item' })).toBeInTheDocument();
+  expect(screen.queryByText(/Buy all items at one shop/)).not.toBeInTheDocument();
+  expect(screen.queryByRole('heading', { name: 'Prices at each shop' })).not.toBeInTheDocument();
 
-  await user.click(screen.getByRole('tab', { name: 'Split basket' }));
-  expect(screen.getByText("Buy each item where it's cheapest. See the total for everything."))
-    .toBeInTheDocument();
-  expect(screen.getByRole('heading', { name: 'Cheapest shop for each item' })).toBeInTheDocument();
+  await user.click(screen.getByRole('tab', { name: 'Cheapest per item' }));
+  expect(screen.queryByText("Buy each item where it's cheapest. See the total for everything."))
+    .not.toBeInTheDocument();
+  expect(screen.queryByRole('heading', { name: 'Cheapest shop for each item' })).not.toBeInTheDocument();
 });
 
 it('shows a clean summary in cheapest-complete order with the incomplete shop last', () => {
@@ -193,41 +233,32 @@ it('shows a clean summary in cheapest-complete order with the incomplete shop la
 
   const rows = document.querySelectorAll('.basket-summary__row');
   expect(rows).toHaveLength(3);
-  expect(rows[0]).toHaveTextContent('Mydin usj');
+  expect(rows[0]).toHaveTextContent('Mydin Usj');
   expect(rows[0]).toHaveTextContent('RM 51.00');
-  expect(rows[0]).toHaveTextContent('Cheapest shop with everything');
-  expect(rows[1]).toHaveTextContent('Giant subang');
+  expect(rows[0]).toHaveTextContent('Cheapest complete shop');
+  expect(rows[1]).toHaveTextContent('Giant Subang');
   expect(rows[1]).toHaveTextContent('RM 51.50');
-  expect(rows[2]).toHaveTextContent('Pasar awam batu pahat');
+  expect(rows[2]).toHaveTextContent('Pasar Awam Batu Pahat');
   expect(rows[2]).toHaveTextContent('RM 23.60');
-  expect(rows[2]).toHaveTextContent(/Missing:/);
-  expect(screen.getByText('Pasar awam batu pahat covers 3 of 5 items only.')).toBeInTheDocument();
+  expect(rows[2]).toHaveTextContent('Missing 2 items');
+  expect(screen.queryByText('Pasar Awam Batu Pahat covers 3 of 5 items only.')).not.toBeInTheDocument();
   expect(document.querySelector('.basket-summary__row--cheapest')).toBe(rows[0]);
 });
 
-it('sorts card items A-Z, puts the total at the card top, and strips a repeated shop name from the address', () => {
+it('sorts card items A-Z, removes repeated card metadata, and strips a repeated shop name from the address', () => {
   render(<ShoppingScreen plan={plan} shopping={shopping} onChange={vi.fn()} />);
 
   const cards = document.querySelectorAll('.basket-store');
   expect(cards).toHaveLength(3);
   const first = cards[0];
-  expect(first.querySelector('.basket-store-total')).toHaveTextContent('RM 51.00');
-  expect(
-    first.querySelector('.basket-store-total')!.compareDocumentPosition(first.querySelector('.basket-item-row')!)
-      & Node.DOCUMENT_POSITION_FOLLOWING,
-    'total sits above the item rows',
-  ).toBeTruthy();
-  expect(first.querySelector('.basket-store-total')!.compareDocumentPosition(first.querySelector('.basket-completeness')!)
-    & Node.DOCUMENT_POSITION_FOLLOWING,
-  ).toBeTruthy();
+  expect(first.querySelector('.basket-store-total')).toBeNull();
+  expect(first.querySelector('.basket-completeness')).toBeNull();
   const names = [...first.querySelectorAll('.basket-item-name')]
     .map(el => el.childNodes[0]?.textContent?.trim().toLowerCase());
   expect(names).toEqual(['carrot', 'chicken breast', 'oats', 'rice', 'sugar']);
 
   const third = cards[2];
-  expect(third.querySelector('.basket-completeness')).toHaveTextContent(/Missing 2 items:/);
-  expect(third.querySelector('.basket-completeness')).toHaveTextContent(/rice/i);
-  expect(third.querySelector('.basket-completeness')).toHaveTextContent(/sugar/i);
+  expect(third.querySelector('.basket-completeness')).toBeNull();
   expect(third.querySelector('.basket-store-meta')).toHaveTextContent('Jalan Ibrahim');
   expect(third.querySelector('.basket-store-meta')).not.toHaveTextContent('Pasar Awam Batu Pahat');
   expect(document.querySelectorAll('.basket-subtotal')).toHaveLength(0);
@@ -246,8 +277,8 @@ it('shows the short savings line for the save, no-save, and no-complete-shop cas
 
   render(<ShoppingScreen plan={plan} shopping={{ ...shopping, selectedCodes: [3] }} onChange={vi.fn()} />);
   expect(screen.getByText('No shop covers your full list.')).toBeInTheDocument();
-  expect(screen.getByRole('tab', { name: 'Single basket' })).toBeInTheDocument();
-  await user.click(screen.getByRole('tab', { name: 'Split basket' }));
+  expect(screen.getByRole('tab', { name: 'Single shop' })).toBeInTheDocument();
+  await user.click(screen.getByRole('tab', { name: 'Cheapest per item' }));
   expect(screen.getByText('No shop covers your full list.')).toBeInTheDocument();
 });
 
@@ -266,14 +297,15 @@ it('lists globally unpriced items once at the bottom with quantity-unknown marke
       }],
     }],
   };
-  render(<ShoppingScreen plan={planWithUnknowns} shopping={{ ...shopping, selectedCodes: [1] }} onChange={vi.fn()} />);
+  // Two selected shops: items missing everywhere belong in the bottom note.
+  render(<ShoppingScreen plan={planWithUnknowns} shopping={{ ...shopping, selectedCodes: [1, 2] }} onChange={vi.fn()} />);
 
   const lead = document.querySelector('.basket-unpriced');
-  expect(lead).toHaveTextContent('No price at your selected shops:');
+  expect(lead).toHaveTextContent('No price at selected shops.');
   expect(lead).toHaveTextContent('Tofu');
   expect(lead).toHaveTextContent('Fish sauce (quantity unknown)');
-  expect(screen.getByText('Nearby prices (not in totals)')).toBeInTheDocument();
-  expect(screen.getByText('None found nearby.')).toBeInTheDocument();
+  expect(screen.queryByText('Nearby prices (not in totals)')).not.toBeInTheDocument();
+  expect(screen.queryByText('None found nearby.')).not.toBeInTheDocument();
   expect(document.querySelector('.basket-unmapped')).toBeNull();
 });
 
@@ -317,13 +349,13 @@ it('shows an unknown ingredient by name only in Step 1', () => {
   expect(section).not.toHaveTextContent('Purchase quantity unknown');
 });
 
-it('puts Copy/Print before the PriceCatcher reference and copies it with the list', async () => {
+it('copies a detailed grocery document rather than rendered page guidance', async () => {
   const user = userEvent.setup();
   const writeText = vi.fn().mockResolvedValue(undefined);
   Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
   render(<ShoppingScreen plan={plan} shopping={shopping} onChange={vi.fn()} />);
 
-  const copyButton = screen.getByRole('button', { name: 'Copy list' });
+  const copyButton = screen.getByRole('button', { name: 'Copy grocery list' });
   const footer = document.querySelector('.price-reference');
   expect(footer).not.toBeNull();
   expect(
@@ -332,13 +364,93 @@ it('puts Copy/Print before the PriceCatcher reference and copies it with the lis
   ).toBeTruthy();
   expect(footer).toHaveTextContent('Prices as of 29 Nov 2026');
   expect(footer).toHaveTextContent(/CC BY 4\.0/);
+  expect(footer?.querySelector('.source-urls')).toBeNull();
+  expect(footer?.querySelectorAll('a')).toHaveLength(0);
 
   await user.click(copyButton);
   expect(writeText).toHaveBeenCalledTimes(1);
   const copied = String(writeText.mock.calls[0][0]) as string;
+  expect(copied).toContain('Healthy Meal Planner — Grocery list');
+  expect(copied).toContain('Weekly ingredients');
+  expect(copied).toContain('Prices by shop');
+  expect(copied).toContain('Mydin Usj');
+  expect(copied).toContain('- Rice — 1 × 5 kg — RM 25.00');
+  expect(copied).toContain('Subtotal: RM 51.00');
+  expect(copied).toMatch(/total/i);
   expect(copied).toContain('Prices as of 29 Nov 2026');
   expect(copied).toContain('CC BY');
-  expect(copied).toContain('RM 51.00');
+  expect(copied).not.toContain('Compare one shop with a split basket');
+  expect(copied).not.toContain('Nearby estimates');
   expect(copied).not.toContain('Search your grocery area');
   expect(screen.getByText('Shopping list copied.')).toBeInTheDocument();
+});
+
+it('keeps missing ingredients explicit in copied grocery content', async () => {
+  const user = userEvent.setup();
+  const writeText = vi.fn().mockResolvedValue(undefined);
+  Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+  const planWithUnknown: WeekPlan = {
+    ...plan,
+    days: [{
+      ...plan.days[0],
+      meals: [{
+        ...plan.days[0].meals[0],
+        ingredients: [
+          { name: 'oats', grams: 100 },
+          { name: 'fish sauce', grams: 50 },
+        ],
+      }],
+    }],
+  };
+  render(
+    <ShoppingScreen
+      plan={planWithUnknown}
+      shopping={{ ...shopping, selectedCodes: [3] }}
+      onChange={vi.fn()}
+    />,
+  );
+
+  await user.click(screen.getByRole('button', { name: 'Copy grocery list' }));
+
+  const copied = String(writeText.mock.calls[0][0]) as string;
+  expect(copied).toContain('Items not fully priced at selected shops');
+  expect(copied).toContain('- Fish sauce');
+});
+
+it('shows grocery actions only with priced results and labels them by their output', () => {
+  render(<ShoppingScreen plan={plan} shopping={shopping} onChange={vi.fn()} />);
+
+  const prices = screen.getByRole('heading', { name: 'Prices at your shops' }).closest('section')!;
+  expect(within(prices).getByRole('button', { name: 'Copy grocery list' })).toBeInTheDocument();
+  expect(within(prices).getByRole('button', { name: 'Print grocery list' })).toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: 'Ingredients for this week' }).closest('section'))
+    .not.toHaveTextContent('Copy grocery list');
+
+  cleanup();
+  render(<ShoppingScreen plan={plan} shopping={{ area: null, selectedCodes: [] }} onChange={vi.fn()} />);
+  expect(screen.queryByRole('button', { name: 'Copy grocery list' })).not.toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Print grocery list' })).not.toBeInTheDocument();
+});
+
+it('hides grocery actions when selected shops have no priced items', () => {
+  const unpriceablePlan: WeekPlan = {
+    ...plan,
+    days: [{
+      ...plan.days[0],
+      meals: [{
+        ...plan.days[0].meals[0],
+        ingredients: [{ name: 'fish sauce', grams: 50 }],
+      }],
+    }],
+  };
+  render(
+    <ShoppingScreen
+      plan={unpriceablePlan}
+      shopping={{ ...shopping, selectedCodes: [3] }}
+      onChange={vi.fn()}
+    />,
+  );
+
+  expect(screen.queryByRole('button', { name: 'Copy grocery list' })).not.toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Print grocery list' })).not.toBeInTheDocument();
 });

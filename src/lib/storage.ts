@@ -6,6 +6,8 @@ export const STATE_VERSION = 2;
 export interface ShoppingPreferences {
   area: SelectedArea | null;
   selectedCodes: number[];
+  /** True after the user has opened the shopping list from the meal plan. */
+  listCreated?: boolean;
 }
 
 export interface PlannerState {
@@ -218,7 +220,7 @@ export function loadPlannerState(): PlannerState | null {
         status: Math.abs(delta) <= plan.budget.weeklyBudget * 0.01 ? 'met' : delta > 0 ? 'over' : 'under' };
     }
     return { version: 3, model: 'legacy', seed: 0, profile, plan,
-      shopping: { area, selectedCodes: [] }, cheatLog: saved.cheatLog };
+      shopping: { area, selectedCodes: [], listCreated: area !== null }, cheatLog: saved.cheatLog };
   }
   if (!isRecord(saved) || saved.version !== 3 ||
       (saved.model !== 'legacy' && saved.model !== 'balanced') ||
@@ -226,6 +228,14 @@ export function loadPlannerState(): PlannerState | null {
       !isHealthProfile(saved.profile) || !isWeekPlan(saved.plan) || !isCheatLog(saved.cheatLog)) return null;
   const prefs = saved.shopping;
   if (!isRecord(prefs) || (prefs.area !== null && !isSelectedArea(prefs.area)) ||
-      !Array.isArray(prefs.selectedCodes) || !prefs.selectedCodes.every(Number.isSafeInteger)) return null;
-  return saved as unknown as PlannerState;
+      !Array.isArray(prefs.selectedCodes) || !prefs.selectedCodes.every(Number.isSafeInteger) ||
+      (prefs.listCreated !== undefined && typeof prefs.listCreated !== 'boolean')) return null;
+  return {
+    ...saved,
+    shopping: {
+      area: prefs.area,
+      selectedCodes: prefs.selectedCodes,
+      listCreated: prefs.listCreated === true || prefs.area !== null,
+    },
+  } as unknown as PlannerState;
 }

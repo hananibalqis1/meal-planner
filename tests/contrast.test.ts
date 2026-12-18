@@ -65,6 +65,18 @@ describe('focus indicator contrast', () => {
   });
 });
 
+describe('semantic visual tokens', () => {
+  it('defines the shared surface, text, action, warning, error, and focus tokens', () => {
+    expect(css).toMatch(/--color-surface:\s*#[0-9a-fA-F]{6}/);
+    expect(css).toMatch(/--color-text:\s*#[0-9a-fA-F]{6}/);
+    expect(css).toMatch(/--color-text-muted:\s*#[0-9a-fA-F]{6}/);
+    expect(css).toMatch(/--color-primary:\s*#[0-9a-fA-F]{6}/);
+    expect(css).toMatch(/--color-warning:\s*#[0-9a-fA-F]{6}/);
+    expect(css).toMatch(/--color-error:\s*#[0-9a-fA-F]{6}/);
+    expect(css).toMatch(/--color-focus:\s*#[0-9a-fA-F]{6}/);
+  });
+});
+
 describe('pressed-state WCAG contrast', () => {
   for (const selector of PRESSED_SELECTORS) {
     it(`keeps ${selector} at or above WCAG AA ${MIN_RATIO}:1`, () => {

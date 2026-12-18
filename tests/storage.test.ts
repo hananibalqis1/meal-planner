@@ -71,7 +71,7 @@ describe('versioned localStorage state', () => {
     expect(migrated.model).toBe('legacy');
     expect(migrated.plan).toEqual(plan);
     expect(migrated.cheatLog).toEqual(cheatLog);
-    expect(migrated.shopping).toEqual({ area: profile.area, selectedCodes: [] });
+    expect(migrated.shopping).toEqual({ area: profile.area, selectedCodes: [], listCreated: true });
     saveState(migrated);
     expect(loadPlannerState()).toEqual(migrated);
   });

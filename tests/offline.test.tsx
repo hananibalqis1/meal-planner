@@ -162,7 +162,7 @@ describe('offline hardening zero-network flow', () => {
           name: name => name.includes(fixtureDistrict) && name.includes('District area'),
         }));
       };
-      await user.click(screen.getByRole('button', { name: 'Start my plan' }));
+      await user.click(screen.getByRole('button', { name: 'Create my weekly plan' }));
       await user.click(screen.getByRole('button', { name: 'Build shopping list' }));
 
       // One premise code: the first priced premise in that same area record.

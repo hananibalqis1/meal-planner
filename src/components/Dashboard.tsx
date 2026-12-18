@@ -30,7 +30,6 @@ export function Dashboard({ budget, plan }: DashboardProps) {
     <section className="dashboard" aria-label="Dashboard">
       <p className="section-label">Your daily plan</p>
       <section className="card hero-plan" aria-label="Today's plan">
-        <p className="hero-plan__eyebrow">Today's plan</p>
         <p className="hero-plan__value">{budget.plannedDayTarget} kcal</p>
         <p className={`status-ring status-${plan.status}`} data-status={plan.status}>
           {STATUS_WORD[plan.status]}

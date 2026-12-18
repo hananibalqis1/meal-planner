@@ -46,10 +46,10 @@ const renderChooser = (selectedCodes: number[] = [], onChange = vi.fn()) =>
   render(<StoreChooser area={area} selectedCodes={selectedCodes} onChange={onChange} />);
 
 describe('StoreChooser', () => {
-  it('defaults the shops heading to h2 for standalone use such as Settings', () => {
+  it('does not add a redundant shops heading in the chooser card', () => {
     renderChooser();
-    expect(screen.getByRole('heading', { name: 'Shops in your area' }))
-      .toHaveProperty('tagName', 'H2');
+    expect(screen.queryByRole('heading', { name: 'Shops in your area' }))
+      .not.toBeInTheDocument();
   });
 
   it('shows the documented empty state for zero valid shops, never a raw error', () => {
@@ -57,13 +57,25 @@ describe('StoreChooser', () => {
     expect(screen.getByRole('heading', { name: 'No shops found in this area' }))
       .toBeInTheDocument();
     expect(screen.getByText(
-      /No shops are included for this area in the offline snapshot\./i,
+      /Try a nearby town or district/i,
     )).toBeInTheDocument();
-    expect(screen.getByText(/Try a nearby town or district/i)).toBeInTheDocument();
     expect(screen.queryByRole('alert'), 'empty state is not an error').not.toBeInTheDocument();
     expect(screen.queryByRole('checkbox'), 'empty state has no shop rows').not.toBeInTheDocument();
     expect(document.querySelector('.store-chooser'), 'no price text inside shop chooser').not.toHaveTextContent(/Prices as of/);
     expect(document.querySelector('.store-chooser'), 'no price-data text inside shop chooser').not.toHaveTextContent(/CC BY 4\.0/i);
+  });
+
+  it('keeps the empty-state heading below its parent section', () => {
+    render(
+      <StoreChooser
+        area={null}
+        selectedCodes={[]}
+        onChange={vi.fn()}
+        headingLevel="h3"
+      />,
+    );
+    expect(screen.getByRole('heading', { name: 'No shops found in this area' }))
+      .toHaveProperty('tagName', 'H3');
   });
 
   it('shows the same empty state for an area whose premise codes all go unresolved', () => {
@@ -78,9 +90,8 @@ describe('StoreChooser', () => {
     expect(screen.getByRole('heading', { name: 'No shops found in this area' }))
       .toBeInTheDocument();
     expect(screen.getByText(
-      /No shops are included for this area in the offline snapshot\./i,
+      /Try a nearby town or district/i,
     )).toBeInTheDocument();
-    expect(screen.getByText(/Try a nearby town or district/i)).toBeInTheDocument();
     expect(screen.queryByRole('alert'), 'empty state is not an error').not.toBeInTheDocument();
     expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
     expect(document.querySelector('.store-chooser'), 'no price text inside shop chooser').not.toHaveTextContent(/Prices as of/);
@@ -123,13 +134,14 @@ describe('StoreChooser', () => {
     expect(document.querySelector('.store-chooser'), 'no price-data text inside shop chooser').not.toHaveTextContent(/CC BY 4\.0/i);
   });
 
-  it('mirrors zero, one and many selections in the live role=status count', () => {
+  it('uses one clear live selection status for zero, one and many selections', () => {
     const { rerender } = renderChooser([]);
     expect(screen.getByRole('status'), 'count before any selection')
-      .toHaveTextContent('0 selected');
+      .toHaveTextContent('No shops selected');
+    expect(document.querySelector('.store-chooser__count-detail')).toBeNull();
     rerender(<StoreChooser area={area} selectedCodes={[first.premiseCode]} onChange={vi.fn()} />);
     expect(screen.getByRole('status'), 'count with one selection')
-      .toHaveTextContent('1 selected');
+      .toHaveTextContent('1 shop selected');
     rerender(
       <StoreChooser
         area={area}
@@ -138,18 +150,12 @@ describe('StoreChooser', () => {
       />,
     );
     expect(screen.getByRole('status'), 'count with two selections')
-      .toHaveTextContent('2 selected');
+      .toHaveTextContent('2 shops selected');
   });
 
-  it('labels rows as unselected options with no two-shop cap copy before the list', () => {
+  it('shows shop rows without a helper hint or two-shop cap copy', () => {
     renderChooser();
-    const hint = screen.getByText(/unselected options/i);
-    expect(hint).toBeInTheDocument();
-    const firstBox = screen.getAllByRole('checkbox')[0];
-    expect(
-      firstBox.compareDocumentPosition(hint) & Node.DOCUMENT_POSITION_PRECEDING,
-      'selection instruction precedes the first shop row',
-    ).toBeTruthy();
+    expect(screen.queryByText(/Select the shops you visit/i)).not.toBeInTheDocument();
     expect(
       document.querySelector('.store-chooser')?.textContent,
       'no two-shop cap claim remains in the chooser',

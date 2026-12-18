@@ -95,13 +95,13 @@ describe('04-04-02 presentation and long-text backstop', () => {
   });
 
   it('keeps the approved summary typography with a sole bold grand total', () => {
-    expect(ruleBody('.store-card h2')).toMatch(/font-size:\s*1rem/);
+    expect(ruleBody('.store-card h2')).toContain('font-size: var(--font-size-body)');
     expect(ruleBody('.store-card h2')).toMatch(/font-weight:\s*600/);
-    expect(ruleBody('.summary-figures .label')).toMatch(/font-size:\s*0?\.9rem/);
+    expect(ruleBody('.summary-figures .label')).toContain('font-size: var(--font-size-small)');
     expect(ruleBody('.summary-figures .label')).toMatch(/font-weight:\s*600/);
-    expect(ruleBody('.summary-figures .value')).toMatch(/font-size:\s*1rem/);
+    expect(ruleBody('.summary-figures .value')).toContain('font-size: var(--font-size-body)');
     expect(ruleBody('.summary-figures .value')).toMatch(/font-weight:\s*600/);
-    expect(ruleBody('.grand-total')).toMatch(/font-size:\s*1\.3rem/);
+    expect(ruleBody('.grand-total')).toContain('font-size: var(--font-size-title)');
     expect(ruleBody('.grand-total')).toMatch(/font-weight:\s*700/);
     expect(ruleBody('.subtotal')).toMatch(/font-weight:\s*600/);
   });
@@ -158,6 +158,17 @@ describe('04-04-02 presentation and long-text backstop', () => {
     expect(ruleBody(".basket-table th[scope='row']")).toContain('overflow-wrap: anywhere');
   });
 
+  it('gives the weekly plan more room for calories and keeps meal names regular', () => {
+    expect(ruleBody('.meal-matrix table')).toContain('table-layout: fixed');
+    expect(ruleBody('.meal-matrix table thead th:first-child')).toContain('width: 12%');
+    expect(ruleBody('.meal-matrix table thead th:not(:first-child):not(:last-child)'))
+      .toContain('width: 18%');
+    expect(ruleBody('.meal-matrix table thead th:last-child')).toContain('width: 16%');
+    expect(ruleBody(".meal-matrix table tbody td[data-label='Daily kcal']"))
+      .toContain('text-align: right');
+    expect(ruleBody('.meal-name')).toContain('font-weight: var(--font-weight-regular)');
+  });
+
   it('shows labels and releases table widths and pinned headers on phones', () => {
     const mobile = css.split('@media screen and (max-width: 48rem)')[1]?.split('@media print')[0];
     expect(mobile).toMatch(/\.week-table,\s*\.basket-table\s*\{[^}]*min-width: 0/);
@@ -172,7 +183,7 @@ describe('04-04-02 presentation and long-text backstop', () => {
     expect(ruleBody('.basket-item-price')).toContain('text-align: right');
     expect(ruleBody('.basket-item-name')).toContain('overflow-wrap: anywhere');
     expect(ruleBody('.basket-store')).toContain('overflow: hidden');
-    expect(ruleBody('.basket-store-total-value')).toContain('font-size: 1.25rem');
+    expect(ruleBody('.basket-store-total-value')).toContain('font-size: var(--font-size-title)');
     expect(ruleBody('.basket-summary__row')).toContain('border-bottom: 1px solid');
     expect(ruleBody('.basket-tab-list .basket-tab')).toContain('background: transparent');
     expect(ruleBody('.basket-tab-list .basket-tab'), 'global button margin must not leak into tabs')
@@ -188,5 +199,22 @@ describe('04-04-02 presentation and long-text backstop', () => {
     expect(mobile).toMatch(/\.basket-item-row\s*\{[^}]*grid-template-columns:\s*1fr/);
     expect(mobile).toMatch(/\.basket-item-price\s*\{[^}]*text-align:\s*left/);
     expect(mobile).toMatch(/\.basket-item-name\s*\{[^}]*white-space:\s*normal/);
+  });
+
+  it('gives meal-plan cards the same internal padding as shared cards', () => {
+    expect(ruleBody('.weekly-target-card')).toContain('padding: var(--space-4)');
+    expect(ruleBody('.meal-day-card')).toContain('padding: var(--space-4)');
+  });
+
+  it('keeps the app content inset from the header and viewport edge', () => {
+    expect(ruleBody('main.app-content')).toContain(
+      'padding: var(--space-6) var(--space-4) var(--space-8)',
+    );
+  });
+
+  it('uses one shared shell inset instead of nested page padding', () => {
+    expect(css).toMatch(
+      /\.app-content > \.(?:onboarding|dashboard|week-plan|shopping-list|settings|meal-planner)[\s\S]*?padding: 0/,
+    );
   });
 });
