@@ -1,5 +1,7 @@
 # Healthy Meal Planner
 
+**Live demo:** https://meal-planner-6rv.pages.dev/ — open it on your phone and install it as an app; after the first visit it works fully offline.
+
 An offline-first, installable PWA for Malaysian adults that turns body stats into a safe
 weekly calorie budget, seven days of halal meals, and a priced, store-grouped grocery list.
 There is no backend, no account and no runtime price API: prices come from a bundled
