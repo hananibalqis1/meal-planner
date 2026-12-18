@@ -102,10 +102,9 @@ export function AreaPicker({ value, onSelect, onSearchChange }: AreaPickerProps)
 
   return (
     <div className="area-picker card">
-      <div className="field">
-        <Label htmlFor="area-search">Search your grocery area</Label>
-        <p className="help-text">Postcode, town, or district.</p>
-        <Input
+        <div className="field">
+          <Label htmlFor="area-search">Search your grocery area</Label>
+          <Input
           id="area-search"
           ref={inputRef}
           className="area-picker__input"

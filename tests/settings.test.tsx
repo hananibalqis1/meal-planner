@@ -204,7 +204,7 @@ describe('Settings body-stat save through App', () => {
 });
 
 describe('Settings shop chooser', () => {
-  it('renders the chooser inline after the picker with an initial 0 selected count', async () => {
+  it('renders the chooser inline after the picker with a clear empty selection status', async () => {
     const user = userEvent.setup();
     render(
       <Settings
@@ -215,11 +215,13 @@ describe('Settings shop chooser', () => {
     expect(screen.queryByRole('heading', { name: 'Shops in your area' }), 'hidden before entry')
       .not.toBeInTheDocument();
     await choosePostcode(user, '47500');
-    const heading = screen.getByRole('heading', { name: 'Shops in your area' });
+    const chooser = document.querySelector('.store-chooser');
     const picker = screen.getByLabelText(/search area by postcode or town/i);
-    expect(picker.compareDocumentPosition(heading) & Node.DOCUMENT_POSITION_FOLLOWING)
+    expect(chooser).not.toBeNull();
+    expect(picker.compareDocumentPosition(chooser!) & Node.DOCUMENT_POSITION_FOLLOWING)
       .toBeTruthy();
-    expect(screen.getByText('0 selected')).toHaveAttribute('role', 'status');
+    expect(within(document.querySelector('.store-chooser')!).getByRole('status'))
+      .toHaveTextContent('No shops selected');
   });
 
   it('selects shops without putting them in the draft Profile passed to onChange', async () => {
@@ -247,7 +249,8 @@ describe('Settings shop chooser', () => {
         selectedCodes={[shopCode]} onSelectionChange={onSelectionChange}
       />,
     );
-    expect(screen.getByText('1 selected')).toHaveAttribute('role', 'status');
+    expect(within(document.querySelector('.store-chooser')!).getByRole('status'))
+      .toHaveTextContent('1 shop selected');
 
     await user.click(screen.getByRole('button', { name: /save settings/i }));
     // Entering an area changes its key, so this save goes through the existing

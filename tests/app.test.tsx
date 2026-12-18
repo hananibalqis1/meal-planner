@@ -6,7 +6,7 @@ import { formatIngredientMeasure } from '../src/lib/measurements';
 import { loadPlannerState, STORAGE_KEY } from '../src/lib/storage';
 
 afterEach(() => { cleanup(); localStorage.clear(); vi.restoreAllMocks(); });
-const click = (name: string) => fireEvent.click(screen.getByRole('button', { name }));
+const click = (name: string | RegExp) => fireEvent.click(screen.getByRole('button', { name }));
 function start() { render(<App />); click('Create my weekly plan'); }
 
 it('focuses Cancel first and restores focus when week replacement is cancelled', async () => {
@@ -24,9 +24,20 @@ it('focuses Cancel first and restores focus when week replacement is cancelled',
 
 it('marks only the visible screen as current in primary navigation', () => {
   start();
-  expect(screen.getByRole('button', { name: 'Meal plan' })).toHaveAttribute('aria-current', 'page');
+  expect(screen.queryByRole('button', { name: 'Meal plan' })).not.toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Health profile' }))
     .not.toHaveAttribute('aria-current');
+  expect(screen.queryByRole('button', { name: /Shopping list/ })).not.toBeInTheDocument();
+});
+
+it('returns from Shopping to the meal plan and changes the CTA after first use', () => {
+  start();
+  click('Build shopping list');
+  expect(screen.getByRole('button', { name: 'Back to meal planner' })).toBeInTheDocument();
+  click('Back to meal planner');
+  expect(screen.getByRole('heading', { name: /Plan your week/i })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'View shopping list' })).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Build shopping list' })).not.toBeInTheDocument();
 });
 
 it('opens on the meal matrix, persists a new variation only on confirmation', () => {
@@ -104,12 +115,13 @@ it('moves area and stores into Shopping, persists selection and never changes th
   fireEvent.click(screen.getAllByRole('checkbox')[0]);
   const prefs = loadPlannerState()!.shopping;
   expect(prefs.selectedCodes).toHaveLength(1);
-  cleanup(); render(<App />); click('Shopping cart — Shopping list');
+  cleanup(); render(<App />); click('View shopping list');
   expect(screen.getAllByRole('checkbox')[0]).toBeChecked();
   fireEvent.change(screen.getByLabelText(/search area by postcode/i), { target: { value: '01000' } });
   fireEvent.click(screen.getAllByRole('option')[0]);
   expect(loadPlannerState()!.shopping.selectedCodes).toEqual([]);
-  click('Back to planner'); expect(loadPlannerState()!.plan).toEqual(original);
+  click('Back to meal planner'); expect(loadPlannerState()!.plan).toEqual(original);
+  expect(screen.getByRole('button', { name: 'View shopping list' })).toBeInTheDocument();
 });
 
 it('presents weekly ingredients as a compact scan list without repeated status copy', () => {
@@ -117,7 +129,7 @@ it('presents weekly ingredients as a compact scan list without repeated status c
   click('Build shopping list');
 
   const list = document.querySelector('.weekly-needs')!;
-  expect(list.querySelectorAll('strong').length).toBeGreaterThan(0);
+  expect(list.querySelectorAll('strong').length, 'ingredient names are regular weight').toBe(0);
   expect(list.querySelectorAll('.ingredient-quantity').length)
     .toBe(list.querySelectorAll('li').length);
   expect(list).not.toHaveTextContent('to buy');
@@ -125,7 +137,7 @@ it('presents weekly ingredients as a compact scan list without repeated status c
   expect(list).not.toHaveTextContent('Purchase quantity unknown');
 });
 
-it('separates selected-store comparisons into one-trip and split-basket tabs', () => {
+it('separates selected-store comparisons into single-shop and cheapest-item tabs', () => {
   start();
   click('Build shopping list');
   fireEvent.change(screen.getByLabelText(/search area by postcode/i), { target: { value: 'Batu Pahat' } });
@@ -134,22 +146,22 @@ it('separates selected-store comparisons into one-trip and split-basket tabs', (
   const selectedStoreCount = screen.getAllByRole('checkbox').length;
 
   expect(screen.getAllByRole('tab')).toHaveLength(2);
-  expect(screen.getByRole('tab', { name: 'Single basket' })).toHaveAttribute('aria-selected', 'true');
-  expect(screen.getByRole('tabpanel', { name: 'Single basket' })).toBeVisible();
-  expect(screen.getByRole('tabpanel', { name: 'Single basket' }).querySelectorAll('.basket-store'))
+  expect(screen.getByRole('tab', { name: 'Single shop' })).toHaveAttribute('aria-selected', 'true');
+  expect(screen.getByRole('tabpanel', { name: 'Single shop' })).toBeVisible();
+  expect(screen.getByRole('tabpanel', { name: 'Single shop' }).querySelectorAll('.basket-store'))
     .toHaveLength(selectedStoreCount);
 
-  const oneTripTab = screen.getByRole('tab', { name: 'Single basket' });
+  const oneTripTab = screen.getByRole('tab', { name: 'Single shop' });
   oneTripTab.focus();
   fireEvent.keyDown(oneTripTab, { key: 'ArrowRight' });
-  expect(screen.getByRole('tab', { name: 'Split basket' })).toHaveAttribute('aria-selected', 'true');
+  expect(screen.getByRole('tab', { name: 'Cheapest per item' })).toHaveAttribute('aria-selected', 'true');
 
-  const splitPanel = screen.getByRole('tabpanel', { name: 'Split basket' });
+  const splitPanel = screen.getByRole('tabpanel', { name: 'Cheapest per item' });
   expect(splitPanel).toBeVisible();
 
-  fireEvent.click(screen.getByRole('tab', { name: 'Single basket' }));
-  const oneTripPanel = screen.getByRole('tabpanel', { name: 'Single basket' });
-  expect(screen.queryByRole('tabpanel', { name: 'Split basket' })).toBeNull();
+  fireEvent.click(screen.getByRole('tab', { name: 'Single shop' }));
+  const oneTripPanel = screen.getByRole('tabpanel', { name: 'Single shop' });
+  expect(screen.queryByRole('tabpanel', { name: 'Cheapest per item' })).toBeNull();
   expect(oneTripPanel).toBeVisible();
 });
 

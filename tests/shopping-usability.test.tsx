@@ -115,29 +115,61 @@ it('orders the page as ingredients, then area and shops, then prices', () => {
     'prices follow search',
   ).toBeTruthy();
   expect(
-    prices.compareDocumentPosition(screen.getByRole('tab', { name: 'Single basket' }))
+    prices.compareDocumentPosition(screen.getByRole('tab', { name: 'Single shop' }))
       & Node.DOCUMENT_POSITION_FOLLOWING,
     'basket tabs sit inside the prices step',
   ).toBeTruthy();
 });
 
-it('explains the default price source without repeating confirmed on every row', () => {
+it('groups area search and shops in one Step 2 panel', () => {
   render(<ShoppingScreen plan={plan} shopping={shopping} onChange={vi.fn()} />);
 
-  expect(screen.getByText(/Prices are from your selected shops unless marked estimated\./))
-    .toBeInTheDocument();
+  const panel = document.querySelector('.shopping-preferences__panel')!;
+  const title = screen.getByRole('heading', { name: 'Choose your grocery area' });
+  const search = screen.getByLabelText('Search area by postcode or town');
+  const selectedArea = screen.getByText(/Selected area:/);
+  const subheading = screen.getByRole('heading', { name: 'Shops in this area' });
+  const firstShop = screen.getAllByRole('checkbox')[0];
+
+  expect(panel.contains(title), 'step title sits outside the panel, like other steps').toBe(false);
+  expect(
+    title.compareDocumentPosition(panel) & Node.DOCUMENT_POSITION_FOLLOWING,
+    'title comes before the panel',
+  ).toBeTruthy();
+  expect(panel.contains(search), 'search sits inside the Step 2 panel').toBe(true);
+  expect(panel.contains(subheading), 'shop subheading sits inside the same panel').toBe(true);
+  expect(subheading).toHaveProperty('tagName', 'H3');
+  expect(
+    search.compareDocumentPosition(selectedArea) & Node.DOCUMENT_POSITION_FOLLOWING,
+    'selected area follows the search',
+  ).toBeTruthy();
+  expect(
+    selectedArea.compareDocumentPosition(subheading) & Node.DOCUMENT_POSITION_FOLLOWING,
+    'shop subheading follows the selected area',
+  ).toBeTruthy();
+  expect(
+    subheading.compareDocumentPosition(firstShop) & Node.DOCUMENT_POSITION_FOLLOWING,
+    'shop list follows the subheading, still inside Step 2',
+  ).toBeTruthy();
+});
+
+it('does not repeat price-source guidance inside the comparison tabs', () => {
+  render(<ShoppingScreen plan={plan} shopping={shopping} onChange={vi.fn()} />);
+
+  expect(screen.queryByText(/Prices are from your selected shops unless marked estimated\./))
+    .not.toBeInTheDocument();
   expect(screen.queryByText('Confirmed shop price.')).not.toBeInTheDocument();
 });
 
 it('nests subordinate headings under their step headings', () => {
   render(<ShoppingScreen plan={plan} shopping={shopping} onChange={vi.fn()} />);
-  expect(
-    screen.getByRole('heading', { name: 'Shops in your area' }),
-    'shop list heading sits under the step 2 heading',
-  ).toHaveProperty('tagName', 'H3');
+  expect(screen.queryByText('Choose your area to see nearby shops and prices.'))
+    .not.toBeInTheDocument();
+  expect(screen.queryByRole('heading', { name: 'Shops in your area' }))
+    .not.toBeInTheDocument();
   expect(
     screen.getByRole('heading', { name: /mydin/i }),
-    'shop basket names sit under the basket panel heading',
+    'shop basket names remain the smallest visible headings in the comparison',
   ).toHaveProperty('tagName', 'H4');
 });
 
@@ -181,19 +213,19 @@ it('clears the shop selection when a new area is picked from the search', async 
   ).toHaveValue('');
 });
 
-it('uses Single/Split basket names with linked helper text in both tabs', async () => {
+it('uses outcome-focused tab names without duplicate helper headings', async () => {
   const user = userEvent.setup();
   render(<ShoppingScreen plan={plan} shopping={shopping} onChange={vi.fn()} />);
 
-  expect(screen.getByRole('tab', { name: 'Single basket' })).toBeInTheDocument();
-  expect(screen.queryByRole('tab', { name: 'One trip' })).not.toBeInTheDocument();
-  expect(screen.getByText("Buy all items at one shop. See each shop's total.")).toBeInTheDocument();
-  expect(screen.getByRole('heading', { name: 'Prices at each shop' })).toBeInTheDocument();
+  expect(screen.getByRole('tab', { name: 'Single shop' })).toBeInTheDocument();
+  expect(screen.getByRole('tab', { name: 'Cheapest per item' })).toBeInTheDocument();
+  expect(screen.queryByText(/Buy all items at one shop/)).not.toBeInTheDocument();
+  expect(screen.queryByRole('heading', { name: 'Prices at each shop' })).not.toBeInTheDocument();
 
-  await user.click(screen.getByRole('tab', { name: 'Split basket' }));
-  expect(screen.getByText("Buy each item where it's cheapest. See the total for everything."))
-    .toBeInTheDocument();
-  expect(screen.getByRole('heading', { name: 'Cheapest shop for each item' })).toBeInTheDocument();
+  await user.click(screen.getByRole('tab', { name: 'Cheapest per item' }));
+  expect(screen.queryByText("Buy each item where it's cheapest. See the total for everything."))
+    .not.toBeInTheDocument();
+  expect(screen.queryByRole('heading', { name: 'Cheapest shop for each item' })).not.toBeInTheDocument();
 });
 
 it('shows a clean summary in cheapest-complete order with the incomplete shop last', () => {
@@ -201,41 +233,32 @@ it('shows a clean summary in cheapest-complete order with the incomplete shop la
 
   const rows = document.querySelectorAll('.basket-summary__row');
   expect(rows).toHaveLength(3);
-  expect(rows[0]).toHaveTextContent('Mydin usj');
+  expect(rows[0]).toHaveTextContent('Mydin Usj');
   expect(rows[0]).toHaveTextContent('RM 51.00');
-  expect(rows[0]).toHaveTextContent('Cheapest shop with everything');
-  expect(rows[1]).toHaveTextContent('Giant subang');
+  expect(rows[0]).toHaveTextContent('Cheapest complete shop');
+  expect(rows[1]).toHaveTextContent('Giant Subang');
   expect(rows[1]).toHaveTextContent('RM 51.50');
-  expect(rows[2]).toHaveTextContent('Pasar awam batu pahat');
+  expect(rows[2]).toHaveTextContent('Pasar Awam Batu Pahat');
   expect(rows[2]).toHaveTextContent('RM 23.60');
-  expect(rows[2]).toHaveTextContent(/Missing:/);
-  expect(screen.getByText('Pasar awam batu pahat covers 3 of 5 items only.')).toBeInTheDocument();
+  expect(rows[2]).toHaveTextContent('Missing 2 items');
+  expect(screen.queryByText('Pasar Awam Batu Pahat covers 3 of 5 items only.')).not.toBeInTheDocument();
   expect(document.querySelector('.basket-summary__row--cheapest')).toBe(rows[0]);
 });
 
-it('sorts card items A-Z, puts the total at the card top, and strips a repeated shop name from the address', () => {
+it('sorts card items A-Z, removes repeated card metadata, and strips a repeated shop name from the address', () => {
   render(<ShoppingScreen plan={plan} shopping={shopping} onChange={vi.fn()} />);
 
   const cards = document.querySelectorAll('.basket-store');
   expect(cards).toHaveLength(3);
   const first = cards[0];
-  expect(first.querySelector('.basket-store-total')).toHaveTextContent('RM 51.00');
-  expect(
-    first.querySelector('.basket-store-total')!.compareDocumentPosition(first.querySelector('.basket-item-row')!)
-      & Node.DOCUMENT_POSITION_FOLLOWING,
-    'total sits above the item rows',
-  ).toBeTruthy();
-  expect(first.querySelector('.basket-store-total')!.compareDocumentPosition(first.querySelector('.basket-completeness')!)
-    & Node.DOCUMENT_POSITION_FOLLOWING,
-  ).toBeTruthy();
+  expect(first.querySelector('.basket-store-total')).toBeNull();
+  expect(first.querySelector('.basket-completeness')).toBeNull();
   const names = [...first.querySelectorAll('.basket-item-name')]
     .map(el => el.childNodes[0]?.textContent?.trim().toLowerCase());
   expect(names).toEqual(['carrot', 'chicken breast', 'oats', 'rice', 'sugar']);
 
   const third = cards[2];
-  expect(third.querySelector('.basket-completeness')).toHaveTextContent(/Missing 2 items:/);
-  expect(third.querySelector('.basket-completeness')).toHaveTextContent(/rice/i);
-  expect(third.querySelector('.basket-completeness')).toHaveTextContent(/sugar/i);
+  expect(third.querySelector('.basket-completeness')).toBeNull();
   expect(third.querySelector('.basket-store-meta')).toHaveTextContent('Jalan Ibrahim');
   expect(third.querySelector('.basket-store-meta')).not.toHaveTextContent('Pasar Awam Batu Pahat');
   expect(document.querySelectorAll('.basket-subtotal')).toHaveLength(0);
@@ -254,8 +277,8 @@ it('shows the short savings line for the save, no-save, and no-complete-shop cas
 
   render(<ShoppingScreen plan={plan} shopping={{ ...shopping, selectedCodes: [3] }} onChange={vi.fn()} />);
   expect(screen.getByText('No shop covers your full list.')).toBeInTheDocument();
-  expect(screen.getByRole('tab', { name: 'Single basket' })).toBeInTheDocument();
-  await user.click(screen.getByRole('tab', { name: 'Split basket' }));
+  expect(screen.getByRole('tab', { name: 'Single shop' })).toBeInTheDocument();
+  await user.click(screen.getByRole('tab', { name: 'Cheapest per item' }));
   expect(screen.getByText('No shop covers your full list.')).toBeInTheDocument();
 });
 
@@ -274,14 +297,15 @@ it('lists globally unpriced items once at the bottom with quantity-unknown marke
       }],
     }],
   };
-  render(<ShoppingScreen plan={planWithUnknowns} shopping={{ ...shopping, selectedCodes: [1] }} onChange={vi.fn()} />);
+  // Two selected shops: items missing everywhere belong in the bottom note.
+  render(<ShoppingScreen plan={planWithUnknowns} shopping={{ ...shopping, selectedCodes: [1, 2] }} onChange={vi.fn()} />);
 
   const lead = document.querySelector('.basket-unpriced');
   expect(lead).toHaveTextContent('No price at selected shops.');
   expect(lead).toHaveTextContent('Tofu');
   expect(lead).toHaveTextContent('Fish sauce (quantity unknown)');
-  expect(screen.getByText('Nearby prices (not in totals)')).toBeInTheDocument();
-  expect(screen.getByText('None found nearby.')).toBeInTheDocument();
+  expect(screen.queryByText('Nearby prices (not in totals)')).not.toBeInTheDocument();
+  expect(screen.queryByText('None found nearby.')).not.toBeInTheDocument();
   expect(document.querySelector('.basket-unmapped')).toBeNull();
 });
 
@@ -340,6 +364,8 @@ it('copies a detailed grocery document rather than rendered page guidance', asyn
   ).toBeTruthy();
   expect(footer).toHaveTextContent('Prices as of 29 Nov 2026');
   expect(footer).toHaveTextContent(/CC BY 4\.0/);
+  expect(footer?.querySelector('.source-urls')).toBeNull();
+  expect(footer?.querySelectorAll('a')).toHaveLength(0);
 
   await user.click(copyButton);
   expect(writeText).toHaveBeenCalledTimes(1);
@@ -354,6 +380,7 @@ it('copies a detailed grocery document rather than rendered page guidance', asyn
   expect(copied).toContain('Prices as of 29 Nov 2026');
   expect(copied).toContain('CC BY');
   expect(copied).not.toContain('Compare one shop with a split basket');
+  expect(copied).not.toContain('Nearby estimates');
   expect(copied).not.toContain('Search your grocery area');
   expect(screen.getByText('Shopping list copied.')).toBeInTheDocument();
 });

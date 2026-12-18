@@ -16,6 +16,11 @@ export default function App() {
   const [screen, setScreen] = useState<'planner' | 'shopping' | 'profile'>('planner');
   const [pending, setPending] = useState<HealthProfile | null>(null);
   const [error, setError] = useState('');
+  const openShopping = () => {
+    if (!state) return;
+    persist({ ...state, shopping: { ...state.shopping, listCreated: true } });
+    setScreen('shopping');
+  };
   const persist = (next: PlannerState) => {
     setState(next);
     try { saveState(next); setError(''); }
@@ -46,25 +51,11 @@ export default function App() {
       <strong className="app-header__brand">Healthy Meal Planner</strong>
       <nav aria-label="Main navigation">
         <Button
-          variant="outline"
-          size="sm"
-          aria-current={screen === 'planner' ? 'page' : undefined}
-          onClick={() => setScreen('planner')}
-        >{screen === 'planner' ? 'Meal plan' : 'Back to planner'}</Button>
-        <Button
           variant="ghost"
           size="sm"
           aria-current={screen === 'profile' ? 'page' : undefined}
           onClick={() => setScreen('profile')}
         >Health profile</Button>
-        {state.shopping.area && <Button
-          variant="outline"
-          size="sm"
-          aria-label="Shopping cart — Shopping list"
-          title="Shopping list"
-          aria-current={screen === 'shopping' ? 'page' : undefined}
-          onClick={() => setScreen('shopping')}
-        ><span aria-hidden="true">🛒</span><span>Shopping list</span></Button>}
       </nav>
     </header>}
     {error && <p role="alert" className="storage-error">{error}</p>}
@@ -74,9 +65,11 @@ export default function App() {
       else if (JSON.stringify(profile) === JSON.stringify(state.profile)) setScreen('planner');
       else setPending(profile);
     }}/> : screen === 'shopping' ? <ShoppingScreen plan={state.plan} shopping={state.shopping}
-       onChange={shopping => persist({ ...state, shopping })}/> : <>
+       onBack={() => setScreen('planner')} onChange={shopping => persist({ ...state, shopping })}/> : <>
        <MealPlanner plan={state.plan} legacy={state.model === 'legacy'} onLog={updateLog}/>
-       <div className="plan-actions"><Button onClick={() => setScreen('shopping')}>Build shopping list</Button>
+       <div className="plan-actions"><Button onClick={openShopping}>
+         {state.shopping.listCreated ? 'View shopping list' : 'Build shopping list'}
+       </Button>
          <Button data-replace-trigger variant="outline" onClick={() => setPending(state.profile)}>Generate a new week</Button></div>
     </>}
     </main>

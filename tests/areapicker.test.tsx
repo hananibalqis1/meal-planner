@@ -94,6 +94,7 @@ describe('AreaPicker', () => {
     expect(placeholder, 'placeholder offers a postcode example').toMatch(/\d{5}/);
     expect(placeholder, 'placeholder offers a town example').toMatch(/[A-Za-z]/);
     expect(screen.queryByText('Search by postcode or town')).not.toBeInTheDocument();
+    expect(screen.queryByText('Postcode, town, or district.')).not.toBeInTheDocument();
     expect(screen.queryByText('Postcodes include a leading zero, e.g. 01000.'))
       .not.toBeInTheDocument();
     // The aria-label query used across the suite must still resolve the input.
